@@ -80,6 +80,8 @@ Keys live in `keys/` (git-ignored):
 
 On a host such as Vercel, the server reads `MAYBEE_RESOLVER_SECRET` and `MAYBEE_FAUCET_SECRET` instead.
 
+The robot also runs on GitHub Actions (`.github/workflows/robot.yml`): one pass every 10 minutes, so weather and price questions settle on time even when nobody has the app open. It needs the repository secret `MAYBEE_RESOLVER_SECRET`.
+
 To build and test the program (WSL or Linux, with Anchor 1.2.2 and Agave 4.x):
 
 ```bash
@@ -117,6 +119,7 @@ anchor build && cargo test -p maybee
 /programs/maybee   Anchor program (rules.rs = every parent rule, pyth.rs = on-chain price check)
 /app               Next.js app: storybook landing (/), parent dashboard, kid zone, curator studio, /api/fund, /api/resolve-weather
 /resolver          robot.mjs: settles weather questions (Open-Meteo, resolver key) and price questions (Pyth) on time
+/.github           workflows/robot.yml: runs the robot every 10 minutes
 /scripts           seed.mjs (devnet setup + demo family), curator.mjs (list/resolve/cancel), wsl-build.sh
 /docs              architecture.md (diagram), demo-script.md (3-minute video plan), submission.md (form text)
 DECISIONS.md       choices made along the way
