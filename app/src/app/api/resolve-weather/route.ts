@@ -6,14 +6,20 @@ import { configPda, marketPda } from "@/lib/maybee/chain/pdas";
 import idl from "@/lib/maybee/idl/maybee.json";
 import { DEVNET_RPC, weatherOutcome } from "@/lib/maybee/oracles";
 import { resolverKeypair } from "@/lib/maybee/server/keys";
+import { clientIp, RateLimit } from "@/lib/maybee/server/limits";
 import type { WeatherMetric, Comparator } from "@/lib/maybee/types";
 
 // The weather robot: settles a due weather question from Open-Meteo, signed
 // with the program's `resolver` key. The resolver bot uses the same logic.
+// One settlement per question at a time, and a per-IP limit, so nobody can make the
+// robot pay for a pile of duplicate transactions.
+const inFlight = new Set<number>();
+const perIp = new RateLimit(20, 60_000);
 
 export async function POST(request: Request) {
   const resolver = resolverKeypair();
   if (!resolver) return Response.json({ error: "Weather robot is not configured" }, { status: 503 });
+  if (!perIp.take(clientIp(request))) return Response.json({ error: "Too many checks, wait a minute" }, { status: 429 });
 
   let marketId: number;
   try {
@@ -41,7 +47,9 @@ export async function POST(request: Request) {
   if (Math.floor(Date.now() / 1000) < (market.resolveAfterTs as BN).toNumber()) {
     return Response.json({ error: "Too early to check the weather" }, { status: 425 });
   }
+  if (inFlight.has(marketId)) return Response.json({ error: "The robot is already checking this one" }, { status: 409 });
 
+  inFlight.add(marketId);
   try {
     const result = await weatherOutcome({
       kind: "resolver",
@@ -60,5 +68,7 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, outcome: result.outcome, value: result.value, signature });
   } catch (e) {
     return Response.json({ error: e instanceof Error ? e.message : "Could not settle" }, { status: 500 });
+  } finally {
+    inFlight.delete(marketId);
   }
 }

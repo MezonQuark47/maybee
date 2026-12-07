@@ -1,7 +1,7 @@
 "use client";
 
 import { QRCodeSVG } from "qrcode.react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { Button, Card, Stepper } from "@/components/ui";
 import { encryptChildKey, inviteLink, isValidPin, newChildKeypair } from "@/lib/maybee/crypto";
@@ -10,6 +10,7 @@ import {
   DEFAULT_CHILD_FEE_SOL,
   DEFAULT_POLICY,
   DEFAULT_STARTING_POINTS,
+  localOffsetMinutes,
   NICKNAME_MAX,
 } from "@/lib/maybee/policy";
 import { backend } from "@/lib/maybee/backend";
@@ -17,12 +18,14 @@ import type { Policy } from "@/lib/maybee/types";
 
 import { LimitEditor, TopicToggles } from "./PolicyEditor";
 
+const noopSubscribe = () => () => {};
+
 export function InviteCard({ link, nickname, avatar, onDone }: { link: string; nickname: string; avatar: string; onDone: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <Card className="pop p-8">
       <div className="grid items-center gap-8 md:grid-cols-[auto_1fr]">
-        <div className="rounded-3xl border-2 border-line bg-paper p-4">
+        <div className="rounded-3xl bg-white p-4 shadow-[var(--shadow-soft)] ring-1 ring-[var(--edge)]">
           <QRCodeSVG value={link} size={220} level="L" marginSize={1} />
         </div>
         <div>
@@ -63,6 +66,9 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
   const [pin2, setPin2] = useState("");
   const [points, setPoints] = useState(DEFAULT_STARTING_POINTS);
   const [policy, setPolicy] = useState<Policy>(DEFAULT_POLICY);
+  // Play hours follow the parent's own clock (the server render uses the default zone).
+  const zone = useSyncExternalStore(noopSubscribe, localOffsetMinutes, () => DEFAULT_POLICY.utcOffsetMinutes);
+  const effectivePolicy: Policy = { ...policy, utcOffsetMinutes: zone };
   const [showLimits, setShowLimits] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,10 +83,10 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
     try {
       const keypair = newChildKeypair();
       const child = await backend.createChild(parent, {
-        nickname,
+        nickname: nickname.trim(),
         avatarId,
         childSigner: keypair.publicKey.toBase58(),
-        policy,
+        policy: effectivePolicy,
         startingPoints: points,
       });
       const payload = await encryptChildKey(keypair, pin, {
@@ -201,7 +207,7 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
           </button>
           {showLimits && (
             <div className="mt-3">
-              <LimitEditor policy={policy} onChange={setPolicy} />
+              <LimitEditor policy={effectivePolicy} onChange={setPolicy} />
             </div>
           )}
         </div>

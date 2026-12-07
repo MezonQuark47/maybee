@@ -30,12 +30,17 @@ function CreateFamilyQuestion({ parent }: { parent: string }) {
 
   const submit = async () => {
     setError(null);
+    const closeTs = fromInput(close);
+    const resolveAfterTs = fromInput(resolve);
+    if (!Number.isFinite(closeTs) || !Number.isFinite(resolveAfterTs)) return setError("Pick both times first.");
+    if (closeTs <= Math.floor(Date.now() / 1000) + 60) return setError("Guesses should close at least a minute from now.");
+    if (resolveAfterTs < closeTs) return setError("You can only answer after guesses close.");
     try {
       await backend.createMarket(parent, "family", {
         category: Category.Family,
         question: question.trim(),
-        closeTs: fromInput(close),
-        resolveAfterTs: fromInput(resolve),
+        closeTs,
+        resolveAfterTs,
         source: { kind: "manual" },
       });
       setQuestion("");
@@ -60,7 +65,7 @@ function CreateFamilyQuestion({ parent }: { parent: string }) {
               setClose(toInput(t.closeTs));
               setResolve(toInput(t.resolveAfterTs));
             }}
-            className="rounded-full border-2 border-line bg-paper px-3 py-1.5 text-sm font-bold hover:bg-cream"
+            className="rounded-full bg-white/70 px-3 py-1.5 text-sm font-bold shadow-[inset_0_0_0_1px_rgba(51,38,29,0.1)] transition duration-300 hover:-translate-y-0.5 hover:bg-honey-soft"
           >
             {t.question}
           </button>

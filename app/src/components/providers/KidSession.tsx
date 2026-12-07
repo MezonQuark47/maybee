@@ -25,6 +25,54 @@ interface KidSessionValue {
 
 const IDB_KEY = "maybee:kids";
 
+// A sibling guessing PINs: after 5 wrong tries the pad waits 30 s, doubling up to 15 minutes.
+// Kept per kid in localStorage, so reloading the page does not reset it.
+const GUARD_KEY = "maybee:pinGuard";
+const FREE_TRIES = 5;
+type Guard = Record<string, { fails: number; until: number }>;
+
+const readGuard = (): Guard => {
+  try {
+    return JSON.parse(localStorage.getItem(GUARD_KEY) ?? "{}") as Guard;
+  } catch {
+    return {};
+  }
+};
+const writeGuard = (guard: Guard) => {
+  try {
+    localStorage.setItem(GUARD_KEY, JSON.stringify(guard));
+  } catch {
+    /* private mode: no lockout memory */
+  }
+};
+
+export class PinLockedError extends Error {
+  constructor(public seconds: number) {
+    super("PinLocked");
+  }
+}
+
+const withPinGuard = async <T,>(childId: string, attempt: () => Promise<T>): Promise<T> => {
+  const guard = readGuard();
+  const entry = guard[childId] ?? { fails: 0, until: 0 };
+  const wait = Math.ceil((entry.until - Date.now()) / 1000);
+  if (wait > 0) throw new PinLockedError(wait);
+  try {
+    const result = await attempt();
+    delete guard[childId];
+    writeGuard(guard);
+    return result;
+  } catch (e) {
+    if (e instanceof Error && e.message === "WrongPin") {
+      const fails = entry.fails + 1;
+      const until = fails >= FREE_TRIES ? Date.now() + Math.min(30_000 * 2 ** (fails - FREE_TRIES), 15 * 60_000) : 0;
+      guard[childId] = { fails, until };
+      writeGuard(guard);
+    }
+    throw e;
+  }
+};
+
 const KidSessionContext = createContext<KidSessionValue | null>(null);
 
 export function KidSessionProvider({ children }: { children: ReactNode }) {
@@ -46,7 +94,7 @@ export function KidSessionProvider({ children }: { children: ReactNode }) {
 
   const importInvite = useCallback(
     async (payload: InvitePayload, pin: string) => {
-      const signer = await decryptChildKey(payload, pin);
+      const signer = await withPinGuard(payload.child, () => decryptChildKey(payload, pin));
       const rest = kids.filter((k) => k.childId !== payload.child);
       await save([{ childId: payload.child, payload, addedAt: Date.now() }, ...rest]);
       setActive({ childId: payload.child, signer });
@@ -58,7 +106,7 @@ export function KidSessionProvider({ children }: { children: ReactNode }) {
     async (childId: string, pin: string) => {
       const stored = kids.find((k) => k.childId === childId);
       if (!stored) throw new Error("NotFound");
-      const signer = await decryptChildKey(stored.payload, pin);
+      const signer = await withPinGuard(childId, () => decryptChildKey(stored.payload, pin));
       setActive({ childId, signer });
     },
     [kids]

@@ -173,7 +173,7 @@ export function MarketCard({
         <div className="panel mt-5 p-4 text-center">
           {missedPriceWindow(market, now) ? (
             <>
-              <p className="font-bold text-ink-soft">Nobody checked the price in time, so this question is cancelled.</p>
+              <p className="font-bold text-ink-soft">Nobody checked the price in time, so this one can&apos;t be settled. Everyone gets their points back.</p>
               <Button tone="grape" className="mt-3" disabled={checking} onClick={giveBack}>
                 {checking ? "Saving…" : "↩️ Get the points back"}
               </Button>
@@ -184,7 +184,7 @@ export function MarketCard({
                 {checking ? "Checking…" : "🔍 Check result"}
               </Button>
               {market.source.kind === "pyth" && (
-                <p className="mt-2 text-xs font-bold text-muted">Uses a Pyth price from just after the deadline.</p>
+                <p className="mt-2 text-xs font-bold text-muted">Settled by Pyth&apos;s live price, read just after the deadline.</p>
               )}
             </>
           ) : isAutomatic(market) ? (

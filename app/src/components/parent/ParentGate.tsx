@@ -64,6 +64,10 @@ export function ParentGate({ children }: { children: (parent: string) => ReactNo
               ? "No wallet handy? Try it on devnet without one"
               : "No wallet handy? Try the local demo"}
         </button>
+        <p className="mx-auto mt-2 max-w-sm text-xs text-muted">
+          The test key stays in this browser. On a device your kids also use, connect a wallet, so only you can change
+          their rules.
+        </p>
       </Card>
     );
   }

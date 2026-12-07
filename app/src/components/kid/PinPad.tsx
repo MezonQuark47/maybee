@@ -35,11 +35,11 @@ export function PinPad({
     const onKey = (e: KeyboardEvent) => {
       if (/^\d$/.test(e.key)) setPin((p) => (p.length < 6 ? p + e.key : p));
       if (e.key === "Backspace") setPin((p) => p.slice(0, -1));
-      if (e.key === "Enter" && pin.length >= 4) onSubmit(pin);
+      if (e.key === "Enter" && pin.length >= 4 && !busy) onSubmit(pin);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pin, onSubmit]);
+  }, [pin, onSubmit, busy]);
 
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓"];
 

@@ -66,6 +66,7 @@ export const assertCanPredict = (params: {
   if (market.scope.kind === "goal") {
     if (market.scope.child !== child.id) throw new MaybeeError("NotYourGoal");
     if (!side) throw new MaybeeError("GoalYesOnly");
+    throw new MaybeeError("GoalStakeLocked");
   }
 
   if (!isAllowed(p.allowedCategories, market.category)) {
@@ -84,8 +85,8 @@ export const assertCanPredict = (params: {
   if (!existing && stats.openPositions >= p.maxOpenPositions) {
     throw new MaybeeError("TooManyOpenPredictions", { count: stats.openPositions });
   }
-  // Goal stakes are not "at risk" in the gambling sense (see DECISIONS.md).
-  if (market.scope.kind !== "goal" && stats.weekAtRisk + stats.weekLost + amount > p.weeklyLossCap) {
+  // Goals never get here (their stake is set at proposal) and are not "at risk" anyway (see DECISIONS.md).
+  if (stats.weekAtRisk + stats.weekLost + amount > p.weeklyLossCap) {
     throw new MaybeeError("WeeklyLossCapReached", { daysLeft: daysUntilNextWeek(ts) });
   }
   if (child.points < amount) throw new MaybeeError("InsufficientPoints", { points: child.points });

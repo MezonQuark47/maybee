@@ -5,7 +5,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { Bee } from "@/components/Bee";
 import { PinPad } from "@/components/kid/PinPad";
-import { useKidSession } from "@/components/providers/KidSession";
+import { PinLockedError, useKidSession } from "@/components/providers/KidSession";
 import { Card } from "@/components/ui";
 import { parseInviteFragment, type InvitePayload } from "@/lib/maybee/crypto";
 import { Loading } from "@/components/Loading";
@@ -15,6 +15,15 @@ import { avatarEmoji } from "@/lib/maybee/policy";
 const subscribeToHash = (onChange: () => void) => {
   window.addEventListener("hashchange", onChange);
   return () => window.removeEventListener("hashchange", onChange);
+};
+
+const pinMessage = (e: unknown) => {
+  if (e instanceof PinLockedError) {
+    const wait = e.seconds < 60 ? `${e.seconds} seconds` : `${Math.ceil(e.seconds / 60)} minutes`;
+    return `Too many tries! Take a little break and try again in ${wait}.`;
+  }
+  if (e instanceof Error && e.message === "Revoked") return "This invite was replaced by a newer one. Ask your parent.";
+  return "Oops, that PIN didn't work. Try again!";
 };
 
 export default function JoinPage() {
@@ -48,8 +57,7 @@ export default function JoinPage() {
       }
       finish();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "";
-      setError(msg === "Revoked" ? "This invite was replaced by a newer one. Ask your parent." : "Oops, that PIN didn't work. Try again!");
+      setError(pinMessage(e));
     } finally {
       setBusy(false);
     }
@@ -93,8 +101,8 @@ export default function JoinPage() {
                     try {
                       await session.unlock(kid.childId, pin);
                       finish();
-                    } catch {
-                      setError("Oops, that PIN didn't work. Try again!");
+                    } catch (e) {
+                      setError(pinMessage(e));
                     } finally {
                       setBusy(false);
                     }

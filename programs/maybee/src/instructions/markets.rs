@@ -5,7 +5,7 @@ use anchor_lang::prelude::*;
 use crate::constants::*;
 use crate::errors::MaybeeError;
 use crate::events::*;
-use crate::pyth::read_price_update;
+use crate::pyth::{read_price_update, sponsored_feed_address};
 use crate::rules::*;
 use crate::state::*;
 
@@ -251,18 +251,24 @@ pub fn handle_resolve_by_resolver(ctx: Context<ResolveMarket>, outcome: bool, ev
 pub struct ResolveByPyth<'info> {
     #[account(mut, seeds = [MARKET_SEED, &market.id.to_le_bytes()], bump = market.bump)]
     pub market: Account<'info, Market>,
-    /// CHECK: Pyth `PriceUpdateV2` account; owner, discriminator, verification and feed are checked in the handler.
+    /// CHECK: The feed's sponsored Pyth `PriceUpdateV2` account; address, owner, discriminator,
+    /// verification and feed are checked in the handler.
     pub price_update: UncheckedAccount<'info>,
 }
 
 /// Permissionless: anyone, even a kid, can settle a price question once a fresh price exists.
 pub fn handle_resolve_by_pyth(ctx: Context<ResolveByPyth>) -> Result<()> {
     let ts = Clock::get()?.unix_timestamp;
-    let price = read_price_update(&ctx.accounts.price_update.to_account_info())?;
     let market = &mut ctx.accounts.market;
     let ResolutionSource::Pyth { feed_id, threshold, expo, comparator, max_age_secs } = market.source.clone() else {
         return err!(MaybeeError::WrongSource);
     };
+    require_keys_eq!(
+        ctx.accounts.price_update.key(),
+        sponsored_feed_address(&feed_id),
+        MaybeeError::PythNotSponsoredFeed
+    );
+    let price = read_price_update(&ctx.accounts.price_update.to_account_info())?;
     require!(price.feed_id == feed_id, MaybeeError::PythWrongFeed);
     require!(price.expo == expo, MaybeeError::PythWrongFeed);
     // The settlement price must be published inside [deadline, deadline + window]. Nobody can

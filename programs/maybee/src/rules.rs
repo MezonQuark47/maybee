@@ -82,6 +82,9 @@ pub fn check_prediction(
         Scope::Goal { child: owner, .. } => {
             require_keys_eq!(*owner, *child_key, MaybeeError::NotYourGoal);
             require!(side, MaybeeError::GoalYesOnly);
+            // The stake is fixed when the goal is proposed. The parent approved a bonus on that
+            // amount, so adding points later would grow the bonus without the parent's say.
+            return err!(MaybeeError::GoalStakeLocked);
         }
     }
 

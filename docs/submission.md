@@ -36,7 +36,7 @@ Kids grow up surrounded by guessing games built to keep them playing, and parent
   - They guess YES or NO with points on parimutuel pools with seeded liquidity, and see live odds and the payout they'd get.
   - When a rule says no, they get a friendly explanation and can ask a parent.
 - **Results:**
-  - Price questions settle permissionlessly from Pyth `PriceUpdateV2` accounts. The price must come from a fixed window right after the deadline, so nobody can wait for a better one. A missed window means a full refund.
+  - Price questions settle permissionlessly from Pyth `PriceUpdateV2` accounts. The price must come from the feed's sponsored Pyth account, inside a fixed window right after the deadline, so nobody can wait for a better one or bring a hand-picked update. A missed window means a full refund.
   - Weather questions are settled by a robot key using Open-Meteo, with the request URL stored on-chain as evidence.
   - Family questions are settled by the parent.
 
@@ -51,7 +51,8 @@ Kids grow up surrounded by guessing games built to keep them playing, and parent
 
 - **Anchor 1.2.2 program on devnet.**
   - 23 instructions.
-  - 24 LiteSVM tests: one for every refusal rule, plus goals, requests, the Pyth window and refunds.
+  - 26 LiteSVM tests: one for every refusal rule, plus goals, requests, the Pyth window, refunds and two attack cases.
+  - An attacker review (DECISIONS.md #23) fixed two program issues and hardened the faucet, PIN entry and framing.
 - **Next.js 16 web app** with three areas:
   - a parent dashboard;
   - the kid zone;

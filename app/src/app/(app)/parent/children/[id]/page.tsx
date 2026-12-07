@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { PublicKey } from "@solana/web3.js";
+import { Suspense, useEffect, useState } from "react";
 
 import { ActivityFeed } from "@/components/ActivityFeed";
 import { InviteCard } from "@/components/parent/CreateChildWizard";
@@ -13,8 +14,9 @@ import { categoryInfo } from "@/lib/maybee/categories";
 import { encryptChildKey, inviteLink, isValidPin, newChildKeypair } from "@/lib/maybee/crypto";
 import { clockTime, REASONS } from "@/lib/maybee/errors";
 import { countdown, useMaybee, useNow } from "@/lib/maybee/hooks";
-import { avatarEmoji } from "@/lib/maybee/policy";
-import { backend } from "@/lib/maybee/backend";
+import { devnet } from "@/lib/maybee/oracles";
+import { avatarEmoji, DEFAULT_CHILD_FEE_SOL } from "@/lib/maybee/policy";
+import { backend, NETWORK } from "@/lib/maybee/backend";
 import { describeLimit, positionKey } from "@/lib/maybee/store";
 import type { ChildProfile, Market, Policy } from "@/lib/maybee/types";
 
@@ -199,6 +201,47 @@ function GoalsPanel({ parent, child }: { parent: string; child: ChildProfile }) 
   );
 }
 
+/** Each guess, goal and request costs the kid's device key a little devnet SOL (rent and fees). */
+function DeviceFees({ parent, child }: { parent: string; child: ChildProfile }) {
+  const [balance, setBalance] = useState<number | null>(null);
+  const [checks, setChecks] = useState(0);
+  useEffect(() => {
+    let live = true;
+    devnet()
+      .getBalance(new PublicKey(child.childSigner))
+      .then((lamports) => {
+        if (live) setBalance(lamports / 1e9);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [child.childSigner, checks]);
+  const low = balance !== null && balance < 0.01;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4 panel px-5 py-4">
+      <div>
+        <div className="font-display text-lg font-bold">
+          Device fees {low && <Pill className="ml-1 bg-no-soft text-no-deep">Low</Pill>}
+        </div>
+        <div className="text-sm text-ink-soft">
+          {balance === null ? "Checking…" : `${balance.toFixed(3)} devnet SOL`} on {child.nickname}&apos;s key pays for
+          guesses and requests. Test SOL only.
+        </div>
+      </div>
+      <Button
+        tone="ghost"
+        onClick={async () => {
+          await backend.topUpChildFees(parent, child.id);
+          setChecks((n) => n + 1);
+        }}
+      >
+        ⛽ Add {DEFAULT_CHILD_FEE_SOL} SOL
+      </Button>
+    </div>
+  );
+}
+
 function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile }) {
   const [grant, setGrant] = useState(20);
   const [rotateOpen, setRotateOpen] = useState(false);
@@ -245,6 +288,7 @@ function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile 
             <Button onClick={() => backend.grantPoints(parent, child.id, grant)}>Give</Button>
           </div>
         </div>
+        {NETWORK === "devnet" && <DeviceFees parent={parent} child={child} />}
         <div className="flex items-center justify-between gap-4 panel px-5 py-4">
           <div>
             <div className="font-display text-lg font-bold">New device key</div>

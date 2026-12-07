@@ -66,4 +66,8 @@ pub enum MaybeeError {
     MathOverflow,
     #[msg("The Pyth price was published after the settlement window")]
     PythWindowMissed,
+    #[msg("Only the feed's sponsored Pyth price account can settle a question")]
+    PythNotSponsoredFeed,
+    #[msg("A goal's points are set when it is proposed")]
+    GoalStakeLocked,
 }

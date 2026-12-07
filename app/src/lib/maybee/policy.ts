@@ -15,6 +15,9 @@ export const DEFAULT_POLICY: Policy = {
   refundOnFailBps: 5_000,
 };
 
+/** The browser's UTC offset in minutes, within the ±14 h the program accepts. */
+export const localOffsetMinutes = () => Math.max(-840, Math.min(840, -new Date().getTimezoneOffset()));
+
 export const DEFAULT_STARTING_POINTS = 100;
 
 /** Devnet SOL the parent sends to a new child key for fees and rent. */

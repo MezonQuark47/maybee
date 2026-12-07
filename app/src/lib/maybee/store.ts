@@ -318,6 +318,11 @@ class LocalMaybee {
     });
   }
 
+  async topUpChildFees(parent: Pubkey, childId: string) {
+    // Local mode has no transaction fees; only check that the kid belongs to this parent.
+    this.ownedChild(this.state, parent, childId);
+  }
+
   async grantPoints(parent: Pubkey, childId: string, amount: number) {
     if (!Number.isInteger(amount) || amount < 1) throw new MaybeeError("InvalidInput", {}, "Grant at least 1 point");
     this.commit((d) => {

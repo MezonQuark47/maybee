@@ -78,7 +78,7 @@ export const globalTemplates = (now: number, livePrices: Partial<Record<string, 
     // Weather: resolved automatically by the weather robot (Open-Meteo).
     {
       category: Category.Weather,
-      question: "Will today's highest temperature in Istanbul be above 8°C?",
+      question: "Will today's forecast high in Istanbul be above 8°C?",
       closeTs: now + 6 * MINUTE,
       resolveAfterTs: now + 7 * MINUTE,
       source: weather("Istanbul", 41.0082, 28.9784, WeatherMetric.MaxTemperature, 8, Comparator.Above, localAt(now, 0, 0)),

@@ -33,6 +33,8 @@ const NOT_CHILD_SIGNER: u32 = 6015;
 const UNAUTHORIZED: u32 = 6016;
 const PYTH_STALE: u32 = 6026;
 const PYTH_WINDOW_MISSED: u32 = 6030;
+const PYTH_NOT_SPONSORED: u32 = 6031;
+const GOAL_STAKE_LOCKED: u32 = 6032;
 
 const CAT_SPACE: u8 = 1;
 const CAT_SPORTS: u8 = 4;
@@ -40,6 +42,7 @@ const CAT_MONEY: u8 = 5;
 const CAT_FAMILY: u8 = 6;
 
 const PYTH_RECEIVER: Pubkey = anchor_lang::pubkey!("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
+const PYTH_PUSH_ORACLE: Pubkey = anchor_lang::pubkey!("pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT");
 const SOL_FEED: [u8; 32] = [
     0xef, 0x0d, 0x8b, 0x6f, 0xda, 0x2c, 0xeb, 0xa4, 0x1d, 0xa1, 0x5d, 0x40, 0x95, 0xd1, 0xda, 0x39, 0x2a, 0x0d, 0x2f,
     0x8e, 0xd0, 0xc6, 0xc7, 0xbc, 0x0f, 0x4c, 0xfa, 0xc8, 0xc2, 0x80, 0xb5, 0x6d,
@@ -489,6 +492,18 @@ fn refuses_no_bet_on_own_goal() {
 }
 
 #[test]
+fn goal_stake_cannot_grow_after_approval() {
+    let mut env = setup();
+    let goal = propose_goal(&mut env, 10);
+    parent_goal(&mut env, maybee::instruction::ApproveGoal { match_bps: 20_000 }, goal).unwrap();
+    // More points would grow the 2x bonus the parent approved for 10 points.
+    expect_code(predict(&mut env, goal, true, 5), GOAL_STAKE_LOCKED);
+    assert_eq!(child_state(&env).points, 90);
+    let m: Market = load(&env.svm, &goal);
+    assert_eq!(m.goal_stake, 10);
+}
+
+#[test]
 fn refuses_other_familys_question() {
     let mut env = setup();
     let other = Keypair::new();
@@ -638,6 +653,11 @@ fn limit_request_approve_and_deny() {
 
 // --- Pyth -------------------------------------------------------------------------
 
+/// The sponsored push account of a feed (shard 0), as on devnet.
+fn sponsored(feed: &[u8; 32]) -> Pubkey {
+    Pubkey::find_program_address(&[&0u16.to_le_bytes(), feed], &PYTH_PUSH_ORACLE).0
+}
+
 /// Writes a PriceUpdateV2 account owned by the Pyth receiver, like the sponsored devnet feeds.
 fn set_price(env: &mut Env, address: Pubkey, price: i64, publish_time: i64) {
     let mut data = vec![34u8, 241, 35, 99, 157, 126, 244, 205];
@@ -677,7 +697,7 @@ fn pyth_resolution_is_permissionless_and_checks_freshness() {
     let market = create_market_as(&mut env, false, CAT_MONEY, source);
     predict(&mut env, market, true, 10).unwrap();
 
-    let price_account = Pubkey::new_unique();
+    let price_account = sponsored(&SOL_FEED);
     let anyone = Keypair::new();
     env.svm.airdrop(&anyone.pubkey(), SOL).unwrap();
     let resolve = |market: Pubkey| {
@@ -737,12 +757,28 @@ fn missed_pyth_window_lets_anyone_cancel_for_refunds() {
 }
 
 #[test]
+fn pyth_refuses_a_self_posted_price_account() {
+    let mut env = setup();
+    let source = ResolutionSource::Pyth { feed_id: SOL_FEED, threshold: 1, expo: -8, comparator: 0, max_age_secs: 120 };
+    let market = create_market_as(&mut env, false, CAT_MONEY, source);
+    set_time(&mut env.svm, BASE_TS + 7_300);
+    // A real, verified price from inside the window, but posted to an account of the caller's own:
+    // they could have picked whichever price in the window suits them.
+    let own_account = Pubkey::new_unique();
+    set_price(&mut env, own_account, 6_200_000_000, BASE_TS + 7_250);
+    let anyone = Keypair::new();
+    env.svm.airdrop(&anyone.pubkey(), SOL).unwrap();
+    let i = ix(maybee::instruction::ResolveByPyth {}, maybee::accounts::ResolveByPyth { market, price_update: own_account });
+    expect_code(send(&mut env.svm, &[i], &anyone, &[]), PYTH_NOT_SPONSORED);
+}
+
+#[test]
 fn pyth_rejects_accounts_not_owned_by_the_receiver() {
     let mut env = setup();
     let source = ResolutionSource::Pyth { feed_id: SOL_FEED, threshold: 1, expo: -8, comparator: 0, max_age_secs: 120 };
     let market = create_market_as(&mut env, false, CAT_MONEY, source);
     set_time(&mut env.svm, BASE_TS + 7_300);
-    let fake = Pubkey::new_unique();
+    let fake = sponsored(&SOL_FEED);
     let mut data = vec![34u8, 241, 35, 99, 157, 126, 244, 205];
     data.resize(134, 0);
     env.svm

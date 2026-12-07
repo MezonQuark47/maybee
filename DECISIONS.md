@@ -37,9 +37,10 @@ Choices made where the spec was impossible, ambiguous or needed a simpler path. 
 13. **Toolchain.**
     - Anchor 1.2.2, the latest stable. Its TS client is now `@anchor-lang/core`.
     - Agave 4.4.2 and platform-tools v1.57, built inside WSL Ubuntu.
-    - Tests are Rust LiteSVM tests: 24 tests covering every refusal rule and the price window. They run with `cargo test` and need no validator.
+    - Tests are Rust LiteSVM tests: 26 tests covering every refusal rule, the price window and the security fixes of decision 23. They run with `cargo test` and need no validator.
 
 14. **Our own Pyth reader on-chain.** `programs/maybee/src/pyth.rs` checks the `PriceUpdateV2` account directly, instead of depending on `pyth-solana-receiver-sdk`. This avoids Anchor version conflicts. It checks:
+    - the account is the feed's sponsored push account (Pyth push oracle PDA, shard 0), so nobody can bring a self-posted update (decision 23);
     - the owner is the Pyth receiver program;
     - the discriminator, verified against devnet data;
     - full verification level;
@@ -80,3 +81,23 @@ Choices made where the spec was impossible, ambiguous or needed a simpler path. 
     - Only the curator key from the program config can add or settle global questions.
     - Everyone else sees that key and a read-only list of global questions, plus the permissionless actions: "Check result", and returning points after a missed price window.
     - The local-demo shortcuts ("make me the curator", "reset") only appear in local mode.
+
+23. **Attacker review (2026-12-08).** We tried to break Maybee as a kid, a stranger and a bot would.
+    - **Fixed in the program** (upgraded on devnet at slot 530619969, two new tests):
+      - A kid could add points to a goal after the parent approved it, which grew the parent's bonus without their say. A goal's stake is now fixed at proposal (`GoalStakeLocked`).
+      - Anyone may post a verified Pyth update to an account of their own, so a caller could pick whichever price inside the settlement window suited them. Only the feed's sponsored push account now settles a question (`PythNotSponsoredFeed`). That account only moves forward, and the robot settles as soon as a price lands in the window.
+    - **Fixed in the app:**
+      - The faucet could be drained with fresh keys: it now allows one top-up per address every 10 minutes, four per IP every 6 hours and 40 an hour overall, only from our own pages.
+      - A 4-digit PIN could be guessed in the browser: after 5 wrong tries the pad waits 30 s, doubling up to 15 minutes.
+      - Pages refuse to load in a frame (`frame-ancestors 'none'`), so a hidden page cannot trick a wallet-less parent, whose actions sign without a popup, into clicking "Approve".
+      - Buttons lock while their transaction runs, so a double click can no longer grant points twice.
+      - Malformed invite links are refused. A huge PBKDF2 count could otherwise freeze the kid's browser.
+      - The weather robot settles one question at a time and has a per-IP limit.
+      - New kids get the parent's own time zone. Before, every kid got UTC+3, so a parent in New York saw "bedtime" in the afternoon.
+    - **Known limits, by design or left for later:**
+      - Streaks and the loss break count in the order a kid collects results. A kid who collects a win first can reset the run of losses. The weekly limit and the open-guesses cap still hold.
+      - Within the window, someone who pushes a fresh verified update into the sponsored account can still choose the moment. The full fix is "the first price at or after the deadline" (Pyth's `prev_publish_time`), which needs a Hermes key on devnet (decision 3).
+      - The invite link is the kid's key, protected by the PIN. Anyone holding the link can try PINs offline, so parents should share it privately, the way they would share a password.
+      - The client reads every program account each refresh. At scale this becomes filtered reads or an indexer.
+      - The wallet-less test parent key sits unencrypted in the browser. On a shared family device a kid could open the parent pages, so the app says to connect a wallet there; a wallet asks for its own password before signing.
+      - `initialize_config` is first-come on a fresh deployment. On devnet it was initialized at deploy time.

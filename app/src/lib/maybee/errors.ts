@@ -15,6 +15,7 @@ export type RefusalCode =
   | "InsufficientPoints"
   | "MarketClosed"
   | "GoalYesOnly"
+  | "GoalStakeLocked"
   | "NotYourGoal"
   | "WrongFamily"
   | "SideAlreadyChosen"
@@ -124,6 +125,12 @@ export const kidMessage = (
         emoji: "💪",
         title: "Believe in yourself!",
         body: "You can only back your own goal with YES.",
+      };
+    case "GoalStakeLocked":
+      return {
+        emoji: "🔒",
+        title: "Your goal is all set",
+        body: "A goal keeps the points you picked when you set it. Your parent agreed to that amount.",
       };
     case "NotYourGoal":
       return { emoji: "🎯", title: "That's someone else's goal", body: "Only the kid who set a goal can back it." };

@@ -1,15 +1,42 @@
 "use client";
 
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 
 type Tone = "honey" | "yes" | "no" | "grape" | "ghost";
 
+/**
+ * When onClick returns a promise (a transaction), the button stays disabled until it settles, so a
+ * double click never sends twice. Failures are shown by the transaction toaster or by the caller.
+ */
 export function Button({
   tone = "honey",
   className = "",
+  onClick,
+  disabled,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone }) {
-  return <button type="button" className={`btn btn-${tone} ${className}`} {...props} />;
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> & {
+  tone?: Tone;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => unknown;
+}) {
+  const [pending, setPending] = useState(false);
+  const handle = (event: MouseEvent<HTMLButtonElement>) => {
+    if (pending) return;
+    const result = onClick?.(event);
+    if (result instanceof Promise) {
+      setPending(true);
+      result.catch(() => undefined).finally(() => setPending(false));
+    }
+  };
+  return (
+    <button
+      type="button"
+      className={`btn btn-${tone} ${className}`}
+      {...props}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
+      onClick={handle}
+    />
+  );
 }
 
 export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
@@ -73,7 +100,7 @@ export function Stepper({
   step?: number;
   suffix?: string;
 }) {
-  const clamp = (n: number) => Math.max(min, Math.min(max, n));
+  const clamp = (n: number) => Math.max(min, Math.min(max, step > 1 ? Math.round(n / step) * step : n));
   return (
     <div className="inline-flex items-center gap-1.5 rounded-full bg-white/75 p-1 shadow-[inset_0_0_0_1.5px_rgba(51,38,29,0.1)]">
       <button

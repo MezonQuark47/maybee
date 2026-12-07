@@ -1,9 +1,12 @@
 // Child keys: created in the parent's browser, encrypted with the child's PIN
 // and carried in the invite link's #fragment, so no server ever sees them.
 
-import { Keypair } from "@solana/web3.js";
+import { Keypair, PublicKey } from "@solana/web3.js";
 
 export const PBKDF2_ITERATIONS = 250_000;
+// A crafted link with a huge count would freeze the kid's browser; a tiny one is never ours.
+const MIN_ITERATIONS = 100_000;
+const MAX_ITERATIONS = 2_000_000;
 
 export interface InvitePayload {
   /** Child profile address. */
@@ -92,8 +95,8 @@ export const parseInviteFragment = (hash: string): InvitePayload | null => {
   if (parts.length < 8 || parts[0] !== PREFIX) return null;
   const [, child, iterations, salt, iv, ek, avatar, ...nick] = parts;
   try {
-    return {
-      child,
+    const payload: InvitePayload = {
+      child: new PublicKey(child).toBase58(),
       iterations: Number(iterations),
       salt,
       iv,
@@ -101,6 +104,19 @@ export const parseInviteFragment = (hash: string): InvitePayload | null => {
       avatarId: Number(avatar),
       nickname: decodeURIComponent(nick.join(".")),
     };
+    const sane =
+      Number.isInteger(payload.iterations) &&
+      payload.iterations >= MIN_ITERATIONS &&
+      payload.iterations <= MAX_ITERATIONS &&
+      Number.isInteger(payload.avatarId) &&
+      payload.avatarId >= 0 &&
+      payload.avatarId <= 255 &&
+      payload.nickname.trim().length > 0 &&
+      payload.nickname.length <= 48 &&
+      fromB64Url(salt).length === 16 &&
+      fromB64Url(iv).length === 12 &&
+      fromB64Url(ek).length === 64 + 16;
+    return sane ? payload : null;
   } catch {
     return null;
   }

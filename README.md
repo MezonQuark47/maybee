@@ -48,7 +48,7 @@ Kids grow up surrounded by guessing games built to keep them playing, and parent
 ## Why Solana
 
 - **Parental rules are enforced by the program, not an app server.** `place_prediction` checks topics, stake caps, weekly caps, open guesses, the loss cooldown, play hours and family scope, each with its own error code.
-- **Trustless results.** Money & Prices questions settle from Pyth `PriceUpdateV2` accounts on devnet. `resolve_by_pyth` is permissionless, so even the kid can press "Check result". The price must be published in a fixed window right after the deadline, so nobody can wait for a better one. If the window is missed, anyone can cancel the question and every stake comes back.
+- **Trustless results.** Money & Prices questions settle from Pyth `PriceUpdateV2` accounts on devnet. `resolve_by_pyth` is permissionless, so even the kid can press "Check result". The price must come from the feed's sponsored Pyth account and be published in a fixed window right after the deadline, so nobody can wait for a better one or bring a hand-picked update. If the window is missed, anyone can cancel the question and every stake comes back.
 - **Kid-sized actions are practical.** A 5-point guess is a real transaction that costs a fraction of a cent.
 - **Wallet-native parents** sign with Solflare or Phantom.
 
@@ -88,7 +88,7 @@ anchor build && cargo test -p maybee
 
 ## Tests
 
-`programs/maybee/tests/test_maybee.rs` has 24 LiteSVM tests, all passing:
+`programs/maybee/tests/test_maybee.rs` has 26 LiteSVM tests, all passing:
 
 - **Happy paths:**
   - create a child (key registered, fee sent);
@@ -101,13 +101,14 @@ anchor build && cargo test -p maybee
   - cooldown after losses, outside play hours (clock moved to 23:00), paused child;
   - a NO bet on your own goal, another family's question;
   - a stranger key acting as a child, a child calling parent-only instructions.
-- **Goals:** achieved with a 2x match, missed with a 50% refund (no cooldown), rejected with the stake returned.
+- **Goals:** achieved with a 2x match, missed with a 50% refund (no cooldown), rejected with the stake returned, and no extra points once approved.
 - **Requests:** "Ask my parent" approved and denied.
 - **Pyth:**
   - a fresh price settles, signed by a random wallet;
   - a price from before the deadline is refused, and so is one from after the settlement window;
   - a missed window lets anyone cancel, and the stake is refunded;
-  - accounts not owned by the Pyth receiver are refused.
+  - accounts not owned by the Pyth receiver are refused;
+  - a self-posted price account is refused, even with a real price from the window.
 - **Weather:** only the robot key can settle weather questions.
 
 ## Repo layout

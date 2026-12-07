@@ -25,6 +25,8 @@ export interface MaybeeBackend {
   setChildActive(parent: Pubkey, childId: string, active: boolean): Promise<void>;
   rotateChildSigner(parent: Pubkey, childId: string, newSigner: Pubkey): Promise<void>;
   grantPoints(parent: Pubkey, childId: string, amount: number): Promise<void>;
+  /** Sends the kid's device key devnet SOL for fees and rent (no-op in local mode). */
+  topUpChildFees(parent: Pubkey, childId: string): Promise<void>;
   respondLimitRequest(parent: Pubkey, requestId: string, approve: boolean): Promise<void>;
   createMarket(creator: Pubkey, scope: "global" | "family", draft: MarketDraft): Promise<Market | undefined>;
   cancelMarket(authority: Pubkey, marketId: number): Promise<void>;

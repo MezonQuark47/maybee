@@ -18,6 +18,11 @@ import { Category, type ChildProfile, type Market } from "@/lib/maybee/types";
 const visibleTo = (m: Market, child: ChildProfile) =>
   m.scope.kind === "global" || (m.scope.kind === "family" && m.scope.parent === child.parent);
 
+const nextAllowanceIn = (seconds: number) => {
+  const days = Math.ceil(seconds / 86_400);
+  return `Next one in ${days} day${days === 1 ? "" : "s"}.`;
+};
+
 function AllowanceCard({ child, signer, now, onRefusal }: { child: ChildProfile; signer: string; now: number; onRefusal: (r: Refusal) => void }) {
   const next = child.stats.lastAllowanceTs ? child.stats.lastAllowanceTs + 7 * 86_400 : 0;
   const ready = now >= next;
@@ -28,7 +33,7 @@ function AllowanceCard({ child, signer, now, onRefusal }: { child: ChildProfile;
       <div className="flex-1">
         <div className="font-display text-xl font-bold">Weekly allowance: {child.policy.weeklyAllowance} points</div>
         <div className="font-hand text-lg text-ink-soft">
-          {ready ? "It's ready for you!" : `Next one in ${Math.ceil((next - now) / 86_400)} day(s).`}
+          {ready ? "It's ready for you!" : nextAllowanceIn(next - now)}
         </div>
       </div>
       <Button
@@ -66,8 +71,32 @@ function ResultsToCollect({ child }: { child: ChildProfile }) {
           const payout = settledPayout(m, p, child.policy.refundOnFailBps);
           const isGoal = m.scope.kind === "goal";
           const won = m.status === "resolved" && (isGoal ? m.outcome === true : p.side === m.outcome);
-          const title =
-            m.status === "cancelled" ? "This one was cancelled" : won ? "You were right!" : isGoal ? "Not this time" : "Not this time";
+          const cancelled = m.status === "cancelled";
+          const title = cancelled
+            ? "This one was cancelled"
+            : won
+              ? isGoal
+                ? "You did it!"
+                : "You were right!"
+              : isGoal
+                ? "Not this time, keep going!"
+                : "Not this time";
+          const label = cancelled
+            ? "No answer this time"
+            : isGoal
+              ? m.outcome
+                ? "Goal achieved"
+                : "Goal not reached"
+              : `The answer was ${m.outcome ? "YES" : "NO"}`;
+          const extra = payout - p.amount;
+          const line =
+            cancelled || (won && extra <= 0)
+              ? `You get your ${payout} points back.`
+              : won
+                ? `You get ${payout} points: your ${p.amount} plus ${extra} more!`
+                : payout > 0
+                  ? `You keep ${payout} points. Try again next time!`
+                  : "Every guess teaches something. Try again!";
           return (
             <Card key={positionKey(p.market, p.child)} className={`pop relative overflow-hidden p-6 ${won ? "bg-yes-soft" : ""}`}>
               {won && payout > 0 && (
@@ -79,16 +108,12 @@ function ResultsToCollect({ child }: { child: ChildProfile }) {
                 </span>
               )}
               <div className="font-hand text-lg text-ink-soft">
-                {categoryInfo(m.category).emoji} {m.status === "resolved" ? `The answer was ${m.outcome ? "YES" : "NO"}` : "Refund"}
+                {categoryInfo(m.category).emoji} {label}
               </div>
               <div className="mt-1 pr-20 font-display text-xl leading-tight font-bold">{m.question}</div>
-              <div className="mt-3 font-display text-2xl font-bold">{won ? "🏆 " : m.status === "cancelled" ? "↩️ " : "🌱 "}{title}</div>
+              <div className="mt-3 font-display text-2xl font-bold">{won ? "🏆 " : cancelled ? "↩️ " : "🌱 "}{title}</div>
               <p className="font-hand text-lg text-ink-soft">
-                {won || m.status === "cancelled"
-                  ? `You get ${payout} points back.`
-                  : payout > 0
-                    ? `You keep ${payout} points. Try again next time!`
-                    : "Every guess teaches something. Try again!"}
+                {line}
               </p>
               <Button
                 tone={won ? "yes" : "ghost"}

@@ -56,6 +56,20 @@ export function TopicToggles({ policy, onChange }: { policy: Policy; onChange: (
   );
 }
 
+const zoneLabel = (minutes: number) => {
+  const abs = Math.abs(minutes);
+  const rest = abs % 60 ? `:${String(abs % 60).padStart(2, "0")}` : "";
+  return `UTC${minutes < 0 ? "-" : "+"}${Math.floor(abs / 60)}${rest}`;
+};
+
+const hoursHint = (p: Policy) => {
+  const start = p.allowedHoursStart;
+  const end = p.allowedHoursEnd;
+  if (start === end || (start === 0 && end === 24)) return "Guesses are allowed all day.";
+  const night = start > end ? ", through the night" : "";
+  return `Guesses are allowed from ${pad(start)}:00 to ${pad(end)}:00${night} (${zoneLabel(p.utcOffsetMinutes)}).`;
+};
+
 export function LimitEditor({ policy, onChange }: { policy: Policy; onChange: (p: Policy) => void }) {
   const set = (patch: Partial<Policy>) => onChange({ ...policy, ...patch });
   return (
@@ -83,7 +97,7 @@ export function LimitEditor({ policy, onChange }: { policy: Policy; onChange: (p
       </Row>
       <Row
         title="Play hours"
-        hint={`Guesses are allowed from ${pad(policy.allowedHoursStart)}:00 to ${pad(policy.allowedHoursEnd)}:00 (UTC+${policy.utcOffsetMinutes / 60}).`}
+        hint={hoursHint(policy)}
       >
         <div className="flex items-center gap-2">
           <Stepper value={policy.allowedHoursStart} min={0} max={23} onChange={(v) => set({ allowedHoursStart: v })} />

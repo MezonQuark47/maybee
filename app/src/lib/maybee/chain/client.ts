@@ -111,6 +111,7 @@ const REFUSALS = new Set<string>([
   "InsufficientPoints",
   "MarketClosed",
   "GoalYesOnly",
+  "GoalStakeLocked",
   "NotYourGoal",
   "WrongFamily",
   "SideAlreadyChosen",
@@ -127,7 +128,7 @@ const toMaybeeError = (e: unknown) => {
   if (code === "Unauthorized" || code === "NotChildSigner") return new MaybeeError("NotAuthorized", {}, err.error?.errorMessage);
   const message = err?.error?.errorMessage ?? err?.message ?? "Transaction failed";
   if (/insufficient (funds|lamports)|0x1\b|debit an account/i.test(message)) {
-    return new MaybeeError("InvalidInput", {}, "This wallet needs a little devnet SOL for fees.");
+    return new MaybeeError("InvalidInput", {}, "Not enough devnet SOL for fees. A parent can top up a kid's device in Controls.");
   }
   return new MaybeeError("InvalidInput", {}, message);
 };
@@ -410,6 +411,21 @@ export class ChainMaybee {
     const wallet = this.parentSigner(parent);
     await this.send(() =>
       this.program(wallet).methods.grantPoints(new BN(amount)).accountsPartial(this.manageChild(parent, childId)).rpc()
+    );
+  }
+
+  async topUpChildFees(parent: Pubkey, childId: string) {
+    const wallet = this.parentSigner(parent);
+    const child = await this.freshChild(childId);
+    await this.send(() =>
+      this.program(wallet)
+        .methods.topUpChildFees(new BN(Math.round(DEFAULT_CHILD_FEE_SOL * LAMPORTS_PER_SOL)))
+        .accountsPartial({
+          ...this.manageChild(parent, childId),
+          childSigner: new PublicKey(child.childSigner),
+          systemProgram: SystemProgram.programId,
+        })
+        .rpc()
     );
   }
 

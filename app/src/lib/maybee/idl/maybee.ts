@@ -1151,7 +1151,10 @@ export type Maybee = {
           }
         },
         {
-          "name": "priceUpdate"
+          "name": "priceUpdate",
+          "docs": [
+            "verification and feed are checked in the handler."
+          ]
         }
       ],
       "args": []
@@ -2114,6 +2117,16 @@ export type Maybee = {
       "code": 6030,
       "name": "pythWindowMissed",
       "msg": "The Pyth price was published after the settlement window"
+    },
+    {
+      "code": 6031,
+      "name": "pythNotSponsoredFeed",
+      "msg": "Only the feed's sponsored Pyth price account can settle a question"
+    },
+    {
+      "code": 6032,
+      "name": "goalStakeLocked",
+      "msg": "A goal's points are set when it is proposed"
     }
   ],
   "types": [
