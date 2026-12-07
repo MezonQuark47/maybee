@@ -45,12 +45,12 @@ function KidMe({ child }: { child: ChildProfile }) {
       </div>
 
       <section>
-        <h2 className="mb-4 font-display text-3xl font-extrabold">Badges</h2>
+        <h2 className="mb-4 font-display text-3xl font-bold">Badges</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {badges.map((b) => (
             <Card key={b.name} className={`p-6 text-center ${b.earned ? "pop" : "opacity-60 grayscale"}`}>
               <div className="text-5xl">{b.emoji}</div>
-              <div className="mt-2 font-display text-xl font-extrabold">{b.name}</div>
+              <div className="mt-2 font-display text-xl font-bold">{b.name}</div>
               <div className="text-sm font-bold text-ink-soft">{b.earned ? "Earned!" : b.how}</div>
             </Card>
           ))}
@@ -58,16 +58,16 @@ function KidMe({ child }: { child: ChildProfile }) {
       </section>
 
       <section>
-        <h2 className="mb-4 font-display text-3xl font-extrabold">History</h2>
+        <h2 className="mb-4 font-display text-3xl font-bold">History</h2>
         {history.length === 0 ? (
           <EmptyState emoji="📖" title="Your story starts soon" body="Finished guesses and goals will appear here." />
         ) : (
           <ul className="space-y-2">
             {history.slice(0, 30).map((h) => (
-              <li key={`${h.market}-${h.ts}`} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
+              <li key={`${h.market}-${h.ts}`} className="surface flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
                 <span className="text-xl">{categoryInfo(h.category).emoji}</span>
                 <span className="flex-1 font-bold">{h.question}</span>
-                <span className={`font-display text-lg font-extrabold ${h.won ? "text-yes-deep" : "text-muted"}`}>
+                <span className={`font-display text-lg font-bold ${h.won ? "text-yes-deep" : "text-muted"}`}>
                   {h.cancelled ? "refund" : h.won ? `+${h.payout}` : h.payout > 0 ? `kept ${h.payout}` : "learned 🌱"}
                 </span>
               </li>

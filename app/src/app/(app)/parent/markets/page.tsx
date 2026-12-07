@@ -48,7 +48,7 @@ function CreateFamilyQuestion({ parent }: { parent: string }) {
 
   return (
     <Card className="p-7">
-      <h2 className="font-display text-2xl font-extrabold">Ask a family question 🏠</h2>
+      <h2 className="font-display text-2xl font-bold">Ask a family question 🏠</h2>
       <p className="text-sm text-ink-soft">Only your kids can see it. You decide the answer when the time comes.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {familyTemplates(start).map((t) => (
@@ -107,7 +107,7 @@ function FamilyMarketRow({ parent, market, now }: { parent: string; market: Mark
     <li className="rounded-2xl bg-cream px-5 py-4">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1">
-          <div className="font-display text-lg leading-tight font-extrabold">{market.question}</div>
+          <div className="font-display text-lg leading-tight font-bold">{market.question}</div>
           <div className="mt-1 text-sm text-ink-soft">
             YES {chance}% · NO {100 - chance}% ·{" "}
             {market.status === "open"
@@ -163,14 +163,14 @@ function FamilyMarkets({ parent }: { parent: string }) {
 
   return (
     <div className="space-y-8 pt-4">
-      <Link href="/parent" className="text-sm font-extrabold text-grape">
+      <Link href="/parent" className="text-sm font-bold text-grape">
         ← Your family
       </Link>
-      <h1 className="font-display text-5xl font-extrabold">Family questions</h1>
+      <h1 className="font-display text-5xl font-bold">Family questions</h1>
       <div className="grid gap-8 lg:grid-cols-2">
         <CreateFamilyQuestion parent={parent} />
         <Card className="p-7">
-          <h2 className="font-display text-2xl font-extrabold">Open questions</h2>
+          <h2 className="font-display text-2xl font-bold">Open questions</h2>
           {open.length === 0 ? (
             <div className="mt-4">
               <EmptyState emoji="🍕" title="No family questions yet" body="Start with a fun one, like Friday's dinner." />
@@ -186,7 +186,7 @@ function FamilyMarkets({ parent }: { parent: string }) {
       </div>
       {done.length > 0 && (
         <Card className="p-7">
-          <h2 className="font-display text-2xl font-extrabold">Finished</h2>
+          <h2 className="font-display text-2xl font-bold">Finished</h2>
           <ul className="mt-4 space-y-3">
             {done.slice(0, 8).map((m) => (
               <FamilyMarketRow key={m.id} parent={parent} market={m} now={now} />

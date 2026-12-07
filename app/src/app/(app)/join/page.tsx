@@ -63,7 +63,7 @@ export default function JoinPage() {
     return (
       <Card className="rise mx-auto mt-6 max-w-lg p-10 text-center">
         <div className="text-7xl">{avatarEmoji(invite.avatarId)}</div>
-        <h1 className="mt-3 font-display text-4xl font-extrabold">Hi, {invite.nickname}!</h1>
+        <h1 className="mt-3 font-display text-4xl font-bold">Hi, {invite.nickname}!</h1>
         <p className="mt-1 text-ink-soft">Your parent made you a Maybee account. Type your secret PIN to open it.</p>
         <div className="mt-8">
           <PinPad onSubmit={submit} busy={busy} error={error} />
@@ -81,7 +81,7 @@ export default function JoinPage() {
         {kid ? (
           <>
             <div className="text-7xl">{avatarEmoji(kid.payload.avatarId)}</div>
-            <h1 className="mt-3 font-display text-4xl font-extrabold">Welcome back, {kid.payload.nickname}!</h1>
+            <h1 className="mt-3 font-display text-4xl font-bold">Welcome back, {kid.payload.nickname}!</h1>
             <p className="mt-1 text-ink-soft">Type your PIN to start.</p>
             <div className="mt-8">
               <PinPad
@@ -105,14 +105,14 @@ export default function JoinPage() {
               />
             </div>
             {kids.length > 1 && (
-              <button type="button" className="mt-6 text-sm font-extrabold text-grape" onClick={() => setChosen(null)}>
+              <button type="button" className="mt-6 text-sm font-bold text-grape" onClick={() => setChosen(null)}>
                 Not you? Pick another kid
               </button>
             )}
           </>
         ) : (
           <>
-            <h1 className="font-display text-4xl font-extrabold">Who&apos;s playing?</h1>
+            <h1 className="font-display text-4xl font-bold">Who&apos;s playing?</h1>
             <div className="mt-6 grid grid-cols-2 gap-4">
               {kids.map((k) => (
                 <button
@@ -122,7 +122,7 @@ export default function JoinPage() {
                   className="card flex flex-col items-center p-5 transition hover:-translate-y-1"
                 >
                   <span className="text-5xl">{avatarEmoji(k.payload.avatarId)}</span>
-                  <span className="mt-2 font-display text-xl font-extrabold">{k.payload.nickname}</span>
+                  <span className="mt-2 font-display text-xl font-bold">{k.payload.nickname}</span>
                 </button>
               ))}
             </div>
@@ -136,7 +136,7 @@ export default function JoinPage() {
   return (
     <Card className="rise mx-auto mt-6 max-w-lg p-10 text-center">
       <Bee size={96} floating className="mx-auto" />
-      <h1 className="mt-4 font-display text-4xl font-extrabold">Ask your parent for an invite</h1>
+      <h1 className="mt-4 font-display text-4xl font-bold">Ask your parent for an invite</h1>
       <p className="mt-2 text-ink-soft">
         Kids join Maybee with an invite link or QR code from a parent, plus a secret PIN. There&apos;s no sign-up for
         kids.

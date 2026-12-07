@@ -31,8 +31,8 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
     <div className="space-y-10 pt-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-extrabold uppercase tracking-wider text-muted">Parent dashboard</p>
-          <h1 className="font-display text-5xl font-extrabold">Your family</h1>
+          <p className="text-sm font-bold uppercase tracking-wider text-muted">Parent dashboard</p>
+          <h1 className="font-display text-5xl font-bold">Your family</h1>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/parent/markets" className="btn btn-ghost">
@@ -67,8 +67,8 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
                     {avatarEmoji(k.avatarId)}
                   </span>
                   <div className="flex-1">
-                    <div className="font-display text-2xl leading-tight font-extrabold">{k.nickname}</div>
-                    <div className="font-extrabold text-honey-deep">{k.points} points</div>
+                    <div className="font-display text-2xl leading-tight font-bold">{k.nickname}</div>
+                    <div className="font-bold text-honey-deep">{k.points} points</div>
                   </div>
                   {!k.active && <Pill className="bg-no-soft text-no-deep">Paused</Pill>}
                 </div>
@@ -89,7 +89,7 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
               className="flex min-h-44 flex-col items-center justify-center rounded-[28px] border-2 border-dashed border-line-strong bg-white/60 p-6 transition hover:bg-white"
             >
               <span className="text-4xl">➕</span>
-              <span className="mt-2 font-display text-xl font-extrabold">Add a kid</span>
+              <span className="mt-2 font-display text-xl font-bold">Add a kid</span>
               <span className="text-sm text-muted">Up to {MAX_CHILDREN} per family</span>
             </button>
           )}
@@ -97,7 +97,7 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
       )}
 
       <section>
-        <h2 className="mb-4 font-display text-2xl font-extrabold">Family activity</h2>
+        <h2 className="mb-4 font-display text-2xl font-bold">Family activity</h2>
         <ActivityFeed events={familyEvents} />
       </section>
 

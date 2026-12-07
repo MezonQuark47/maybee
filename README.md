@@ -6,6 +6,9 @@ Built for the Solana Foundation "Perps and Prediction Markets" hackathon. It run
 
 - Program (devnet): [`6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA`](https://explorer.solana.com/address/6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA?cluster=devnet)
 - Stack: Anchor 1.2.2 (Rust), Next.js 16 + Tailwind 4, `@anchor-lang/core`, Solana wallet adapter, Pyth on-chain price accounts, Open-Meteo
+- Design:
+  - The landing page is a picture book whose pages turn as you scroll.
+  - The app is "A Day in the Sky": its sky follows the local clock, and it turns to night at a kid's bedtime.
 
 ## The problem (30 seconds)
 
@@ -99,7 +102,7 @@ anchor build && cargo test -p maybee
 
 ```
 /programs/maybee   Anchor program (rules.rs = every parent rule, pyth.rs = on-chain price check)
-/app               Next.js app (parent dashboard, kid zone, curator studio, /api/fund, /api/resolve-weather)
+/app               Next.js app: storybook landing (/), parent dashboard, kid zone, curator studio, /api/fund, /api/resolve-weather
 /resolver          robot.mjs: settles weather questions (Open-Meteo, resolver key) and price questions (Pyth) on time
 /scripts           seed.mjs (devnet setup + demo family), curator.mjs (list/resolve/cancel), wsl-build.sh
 /docs              architecture.md (diagram), demo-script.md (3-minute video plan), submission.md (form text)

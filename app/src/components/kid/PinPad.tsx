@@ -58,7 +58,7 @@ export function PinPad({
           />
         ))}
       </div>
-      {error && <p className="mt-3 text-center text-sm font-extrabold text-no-deep">{error}</p>}
+      {error && <p className="mt-3 text-center text-sm font-bold text-no-deep">{error}</p>}
       <div className="mt-6 grid grid-cols-3 gap-3">
         {keys.map((k) => (
           <button

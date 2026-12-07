@@ -60,3 +60,15 @@ Choices made where the spec was impossible, ambiguous or needed a simpler path. 
 19. **On-chain IDL not uploaded yet.** `anchor deploy` deployed the program, but its Program Metadata (IDL) step failed: WSL interop ran the Windows `npx`. The app bundles the IDL, so nothing depends on it.
 
 20. **Seed kids' play hours.** The seeded demo kids may play until 23:00, so filming works in the evening. New kids default to 07:00 to 21:00.
+
+21. **Two looks, one story.**
+    - **The landing page** (`/`) is a picture book whose pages turn in 3D as you scroll: four chapters from a question to the answer, then notes for grown-ups. It uses Fraunces, Literata and Gochi Hand.
+    - **Its last page opens into the sky**, which is where the app lives.
+    - **The app is "A Day in the Sky".** It uses DynaPuff and Lexend, and its sky follows the family's local clock. Outside the play hours a parent set, the kid zone turns to night with a bedtime banner, so the play-hours rule is something kids can see.
+    - **Scroll effects** come from a small hook that writes progress to CSS variables. There is no animation library, and reduced motion shows every scene finished.
+    - **App pages** sit in the `app/(app)` route group, which carries the header. URLs are unchanged.
+
+22. **Curator page on devnet.**
+    - Only the curator key from the program config can add or settle global questions.
+    - Everyone else sees that key and a read-only list of global questions, plus the permissionless actions: "Check result", and returning points after a missed price window.
+    - The local-demo shortcuts ("make me the curator", "reset") only appear in local mode.

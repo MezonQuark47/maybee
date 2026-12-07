@@ -18,7 +18,7 @@ export function Card({ className = "", children }: { className?: string; childre
 
 export function Pill({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold ${className}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${className}`}>
       {children}
     </span>
   );
@@ -79,11 +79,11 @@ export function Stepper({
         aria-label="Less"
         onClick={() => onChange(clamp(value - step))}
         disabled={value <= min}
-        className="h-10 w-10 rounded-xl bg-honey-soft font-display text-2xl font-extrabold text-ink disabled:opacity-40"
+        className="h-10 w-10 rounded-xl bg-honey-soft font-display text-2xl font-bold text-ink disabled:opacity-40"
       >
         −
       </button>
-      <span className="min-w-16 text-center font-display text-2xl font-extrabold tabular-nums">
+      <span className="min-w-16 text-center font-display text-2xl font-bold tabular-nums">
         {value}
         {suffix && <span className="ml-1 text-sm text-muted">{suffix}</span>}
       </span>
@@ -92,7 +92,7 @@ export function Stepper({
         aria-label="More"
         onClick={() => onChange(clamp(value + step))}
         disabled={value >= max}
-        className="h-10 w-10 rounded-xl bg-honey-soft font-display text-2xl font-extrabold text-ink disabled:opacity-40"
+        className="h-10 w-10 rounded-xl bg-honey-soft font-display text-2xl font-bold text-ink disabled:opacity-40"
       >
         +
       </button>
@@ -128,9 +128,9 @@ export function Modal({
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-2xl bg-cream px-4 py-3">
-      <div className="text-xs font-extrabold uppercase tracking-wider text-muted">{label}</div>
-      <div className="font-display text-2xl font-extrabold">{value}</div>
+    <div className="surface rounded-2xl bg-cream px-4 py-3">
+      <div className="text-xs font-bold uppercase tracking-wider text-muted">{label}</div>
+      <div className="font-display text-2xl font-bold">{value}</div>
       {hint && <div className="text-xs text-muted">{hint}</div>}
     </div>
   );
@@ -138,9 +138,9 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 
 export function EmptyState({ emoji, title, body }: { emoji: string; title: string; body: string }) {
   return (
-    <div className="rounded-3xl border-2 border-dashed border-line-strong bg-white/60 px-6 py-10 text-center">
+    <div className="surface rounded-3xl border-2 border-dashed border-line-strong bg-white/70 px-6 py-10 text-center">
       <div className="text-4xl">{emoji}</div>
-      <div className="mt-2 font-display text-xl font-extrabold">{title}</div>
+      <div className="mt-2 font-display text-xl font-bold">{title}</div>
       <p className="mx-auto mt-1 max-w-sm text-sm text-ink-soft">{body}</p>
     </div>
   );

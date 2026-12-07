@@ -10,7 +10,7 @@ function Row({ title, hint, children }: { title: string; hint: string; children:
   return (
     <div className="flex items-center justify-between gap-6 rounded-2xl bg-cream px-5 py-4">
       <div>
-        <div className="font-display text-lg font-extrabold">{title}</div>
+        <div className="font-display text-lg font-bold">{title}</div>
         <div className="text-sm text-ink-soft">{hint}</div>
       </div>
       {children}
@@ -37,7 +37,7 @@ export function TopicToggles({ policy, onChange }: { policy: Policy; onChange: (
               {c.emoji}
             </span>
             <span className="flex-1">
-              <span className="block font-display text-lg leading-tight font-extrabold">{c.name}</span>
+              <span className="block font-display text-lg leading-tight font-bold">{c.name}</span>
               <span className="block text-xs text-ink-soft">{c.parentHint}</span>
             </span>
             <Toggle
@@ -85,7 +85,7 @@ export function LimitEditor({ policy, onChange }: { policy: Policy; onChange: (p
       >
         <div className="flex items-center gap-2">
           <Stepper value={policy.allowedHoursStart} min={0} max={23} onChange={(v) => set({ allowedHoursStart: v })} />
-          <span className="font-extrabold text-muted">to</span>
+          <span className="font-bold text-muted">to</span>
           <Stepper value={policy.allowedHoursEnd} min={1} max={24} onChange={(v) => set({ allowedHoursEnd: v })} />
         </div>
       </Row>

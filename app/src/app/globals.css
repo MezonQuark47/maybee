@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
+/* Maybee app, "A Day in the Sky": soft sky surfaces, sunny buttons and puffy type.
+   The landing page (a storybook) brings its own styles; see components/landing/storybook. */
+
 :root {
-  --cream: #fff8ec;
+  --cream: #f2f7ff;
   --paper: #ffffff;
-  --ink: #2b2148;
-  --ink-soft: #5d5578;
-  --muted: #8f88a6;
-  --line: #f0e4cf;
-  --line-strong: #e6d4b4;
-  --honey: #ffc53d;
-  --honey-deep: #f0a614;
-  --honey-soft: #fff1c9;
-  --yes: #2fbf84;
-  --yes-deep: #1f9a68;
-  --yes-soft: #dcf6ea;
-  --no: #ff6f61;
-  --no-deep: #e04f42;
-  --no-soft: #ffe5e1;
-  --grape: #7c6bf2;
-  --grape-deep: #5d4bd6;
-  --grape-soft: #ece8ff;
+  --ink: #1d2340;
+  --ink-soft: #4a5276;
+  --muted: #8990b0;
+  --line: #e4eaf7;
+  --line-strong: #cfd9ee;
+  --honey: #ffcf3f;
+  --honey-deep: #e39d00;
+  --honey-soft: #fff3c8;
+  --yes: #3cc49a;
+  --yes-deep: #23956b;
+  --yes-soft: #dcf6eb;
+  --no: #ff7a6b;
+  --no-deep: #e0574a;
+  --no-soft: #ffe6e1;
+  --grape: #8f7cf6;
+  --grape-deep: #6c58df;
+  --grape-soft: #efebff;
   --sky: #4bb3f5;
-  --sky-soft: #e3f4ff;
+  --sky-soft: #e2f3ff;
 }
 
 @theme inline {
@@ -46,30 +49,27 @@
   --color-grape-soft: var(--grape-soft);
   --color-sky: var(--sky);
   --color-sky-soft: var(--sky-soft);
-  --font-display: var(--font-baloo);
-  --font-sans: var(--font-nunito);
+  --font-display: var(--font-dynapuff);
+  --font-sans: var(--font-lexend);
 }
 
 html {
-  background: var(--cream);
+  background: #cdeaff;
   color-scheme: light;
 }
 
 body {
-  background-color: var(--cream);
-  /* Faint honeycomb, like light through a hive. */
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'><path d='M28 0l28 16v32L28 64 0 48V16zM28 64l28 16v32M28 64L0 80v32' fill='none' stroke='%23f2e3c4' stroke-width='1.2' opacity='.55'/></svg>");
-  background-size: 56px 97px;
+  background-color: #cdeaff;
   color: var(--ink);
-  font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif;
-  font-weight: 600;
+  font-family: var(--font-lexend), system-ui, sans-serif;
+  font-weight: 500;
 }
 
 h1,
 h2,
 h3,
 .font-display {
-  font-family: var(--font-baloo), ui-rounded, system-ui, sans-serif;
+  font-family: var(--font-dynapuff), ui-rounded, system-ui, sans-serif;
   letter-spacing: -0.01em;
 }
 
@@ -78,105 +78,305 @@ h3,
 }
 
 @layer components {
-/* Sticker-style surfaces and chunky press-able buttons. */
-.card {
-  background: var(--paper);
-  border: 2px solid var(--line);
-  border-radius: 28px;
-  box-shadow: 0 6px 0 var(--line);
+  /* Cloud-soft surfaces and round, sunny buttons. */
+  .card {
+    background: var(--paper);
+    border-radius: 28px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 2px 6px rgba(29, 35, 64, 0.05),
+      0 24px 44px -28px rgba(29, 35, 64, 0.5);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.85rem 1.45rem;
+    font-family: var(--font-dynapuff), ui-rounded, sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    line-height: 1;
+    transition:
+      transform 0.1s ease,
+      box-shadow 0.1s ease,
+      filter 0.15s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(3px);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    filter: grayscale(0.6);
+    opacity: 0.55;
+  }
+  .btn-honey {
+    background: var(--honey);
+    color: var(--ink);
+    box-shadow:
+      0 4px 0 var(--honey-deep),
+      0 14px 24px -14px rgba(227, 157, 0, 0.9);
+  }
+  .btn-yes {
+    background: var(--yes);
+    color: white;
+    box-shadow:
+      0 4px 0 var(--yes-deep),
+      0 14px 24px -14px rgba(35, 149, 107, 0.9);
+  }
+  .btn-no {
+    background: var(--no);
+    color: white;
+    box-shadow:
+      0 4px 0 var(--no-deep),
+      0 14px 24px -14px rgba(224, 87, 74, 0.9);
+  }
+  .btn-grape {
+    background: var(--grape);
+    color: white;
+    box-shadow:
+      0 4px 0 var(--grape-deep),
+      0 14px 24px -14px rgba(108, 88, 223, 0.9);
+  }
+  .btn-ghost {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow:
+      0 0 0 2px var(--line-strong) inset,
+      0 3px 0 var(--line-strong);
+  }
+  .btn:active:not(:disabled):is(.btn-honey, .btn-yes, .btn-no, .btn-grape) {
+    box-shadow: 0 1px 0 rgba(29, 35, 64, 0.25);
+  }
+
+  .input {
+    width: 100%;
+    border-radius: 16px;
+    border: 2px solid var(--line-strong);
+    background: var(--paper);
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    outline: none;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .input:focus {
+    border-color: var(--sky);
+    box-shadow: 0 0 0 4px var(--sky-soft);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 18px;
-  padding: 0.8rem 1.4rem;
-  font-family: var(--font-baloo), ui-rounded, sans-serif;
-  font-weight: 700;
-  font-size: 1.05rem;
-  line-height: 1;
-  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
-  cursor: pointer;
-  user-select: none;
-}
-.btn:active:not(:disabled) {
-  transform: translateY(4px);
-}
-.btn:disabled {
-  cursor: not-allowed;
-  filter: grayscale(0.6);
-  opacity: 0.55;
-}
-.btn-honey {
-  background: var(--honey);
-  color: var(--ink);
-  box-shadow: 0 5px 0 var(--honey-deep);
-}
-.btn-honey:active:not(:disabled) {
-  box-shadow: 0 1px 0 var(--honey-deep);
-}
-.btn-yes {
-  background: var(--yes);
-  color: white;
-  box-shadow: 0 5px 0 var(--yes-deep);
-}
-.btn-yes:active:not(:disabled) {
-  box-shadow: 0 1px 0 var(--yes-deep);
-}
-.btn-no {
-  background: var(--no);
-  color: white;
-  box-shadow: 0 5px 0 var(--no-deep);
-}
-.btn-no:active:not(:disabled) {
-  box-shadow: 0 1px 0 var(--no-deep);
-}
-.btn-grape {
-  background: var(--grape);
-  color: white;
-  box-shadow: 0 5px 0 var(--grape-deep);
-}
-.btn-grape:active:not(:disabled) {
-  box-shadow: 0 1px 0 var(--grape-deep);
-}
-.btn-ghost {
-  background: var(--paper);
-  color: var(--ink);
-  border: 2px solid var(--line-strong);
-  box-shadow: 0 4px 0 var(--line-strong);
-}
-.btn-ghost:active:not(:disabled) {
-  box-shadow: 0 0 0 var(--line-strong);
-}
+/* --- The sky behind the app ------------------------------------------------ */
 
-.input {
+.sky-app {
+  position: relative;
+  isolation: isolate;
+}
+.sky-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky-backdrop[data-phase="morning"] {
+  background: linear-gradient(180deg, #ffd3bd 0%, #ffe7d4 38%, #e9f6ff 100%);
+}
+.sky-backdrop[data-phase="day"] {
+  background: linear-gradient(180deg, #86ccff 0%, #bfe6ff 42%, #eef8ff 100%);
+}
+.sky-backdrop[data-phase="golden"] {
+  background: linear-gradient(180deg, #ffad86 0%, #ffd197 40%, #fff1d9 100%);
+}
+.sky-backdrop[data-phase="evening"] {
+  background: linear-gradient(180deg, #b3a3ef 0%, #dcc3ee 42%, #fbe8ef 100%);
+}
+.sky-backdrop[data-phase="night"] {
+  background: radial-gradient(120% 80% at 72% 0%, #2c3592 0%, #161c5c 48%, #0b0f38 100%);
+}
+.sky-sun {
+  position: absolute;
+  top: 9vh;
+  right: 9vw;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6b8 0%, #ffcf3f 58%, #ffb547 100%);
+  box-shadow:
+    0 0 0 16px rgba(255, 215, 90, 0.22),
+    0 0 0 36px rgba(255, 215, 90, 0.1),
+    0 0 110px 36px rgba(255, 200, 80, 0.4);
+}
+.sky-backdrop[data-phase="morning"] .sky-sun {
+  top: 30vh;
+  right: auto;
+  left: 7vw;
+}
+.sky-backdrop[data-phase="golden"] .sky-sun {
+  top: 38vh;
+  right: 6vw;
+  background: radial-gradient(circle, #fff0b0 0%, #ffb547 55%, #ff8a4f 100%);
+}
+.sky-backdrop[data-phase="evening"] .sky-sun,
+.sky-backdrop[data-phase="night"] .sky-sun {
+  display: none;
+}
+.sky-moon {
+  position: absolute;
+  top: 10vh;
+  right: 10vw;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  box-shadow:
+    inset -22px 10px 0 0 #fff4c9,
+    0 0 60px 8px rgba(255, 244, 201, 0.25);
+  transform: rotate(-20deg);
+  opacity: 0;
+}
+.sky-backdrop[data-phase="evening"] .sky-moon {
+  opacity: 0.65;
+}
+.sky-backdrop[data-phase="night"] .sky-moon {
+  opacity: 1;
+}
+.sky-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.sky-backdrop[data-phase="night"] .sky-stars {
+  opacity: 1;
+}
+.sky-star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.7);
+  animation: sky-twinkle 3s ease-in-out infinite;
+}
+@keyframes sky-twinkle {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+}
+.sky-cloud {
+  position: absolute;
+  opacity: 0.9;
+  animation: sky-drift var(--dur) ease-in-out infinite alternate;
+}
+.sky-cloud svg {
   width: 100%;
-  border-radius: 16px;
-  border: 2px solid var(--line-strong);
-  background: var(--paper);
-  padding: 0.75rem 1rem;
-  font-weight: 700;
-  color: var(--ink);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.input:focus {
-  border-color: var(--honey-deep);
-  box-shadow: 0 0 0 4px var(--honey-soft);
+.sky-backdrop[data-phase="night"] .sky-cloud {
+  opacity: 0.16;
+}
+@keyframes sky-drift {
+  to {
+    transform: translateX(80px);
+  }
+}
+.sky-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 13vh;
+}
+.sky-backdrop[data-phase="night"] .sky-hills path:first-child {
+  fill: #26306e;
+}
+.sky-backdrop[data-phase="night"] .sky-hills path:last-child {
+  fill: #1a2156;
 }
 
-.label {
-  display: block;
-  margin-bottom: 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+/* On a night sky, words that sit directly on it turn moonlight-white. */
+.sky-app[data-sky="night"] :is(h1, h2, h3, p, .sky-text):not(.card *, .surface *, .sky-header *) {
+  color: #f1efff;
+}
+.sky-app[data-sky="night"] .sky-text-soft:not(.card *, .surface *) {
+  color: #c9c6f5;
 }
 
+/* Bedtime banner in the kid zone */
+.sky-bedtime {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 28px 32px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #232b7a, #141a52);
+  color: #f1efff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+}
+.sky-bedtime-art {
+  position: relative;
+  flex: none;
+  width: 130px;
+  height: 110px;
+}
+.sky-bedtime-art::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  box-shadow: inset -26px 10px 0 0 #fff2c2;
+  transform: rotate(-24deg);
+  filter: drop-shadow(0 0 22px rgba(255, 242, 194, 0.4));
+}
+.sky-bedtime-art svg {
+  position: absolute;
+  left: 18px;
+  top: 30px;
+  transform: rotate(-12deg);
+}
+.sky-zzz {
+  position: absolute;
+  left: 92px;
+  top: -4px;
+  font-family: var(--font-dynapuff), ui-rounded, sans-serif;
+  font-size: 20px;
+  color: #fff2c2;
+  animation: sky-zzz 2.6s ease-in-out infinite;
+}
+@keyframes sky-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 8px) scale(0.8);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, -26px) scale(1.15);
+  }
 }
 
 /* Motion: a gentle entrance, a buzzing bee and a happy pop on wins. */
@@ -193,23 +393,43 @@ h3,
 .rise {
   animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.rise-1 { animation-delay: 0.05s; }
-.rise-2 { animation-delay: 0.12s; }
-.rise-3 { animation-delay: 0.2s; }
-.rise-4 { animation-delay: 0.28s; }
-.rise-5 { animation-delay: 0.36s; }
+.rise-1 {
+  animation-delay: 0.05s;
+}
+.rise-2 {
+  animation-delay: 0.12s;
+}
+.rise-3 {
+  animation-delay: 0.2s;
+}
+.rise-4 {
+  animation-delay: 0.28s;
+}
+.rise-5 {
+  animation-delay: 0.36s;
+}
 
 @keyframes buzz {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-6px) rotate(3deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
 }
 .buzz {
   animation: buzz 2.4s ease-in-out infinite;
 }
 
 @keyframes flap {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(0.55); }
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.55);
+  }
 }
 .wing {
   transform-origin: center bottom;
@@ -218,17 +438,30 @@ h3,
 }
 
 @keyframes pop {
-  0% { transform: scale(0.6); opacity: 0; }
-  60% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 .pop {
   animation: pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes flicker {
-  0%, 100% { transform: scale(1) rotate(-2deg); }
-  50% { transform: scale(1.12) rotate(3deg); }
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg);
+  }
+  50% {
+    transform: scale(1.12) rotate(3deg);
+  }
 }
 .flame {
   display: inline-block;
@@ -238,16 +471,25 @@ h3,
 /* Wallet adapter button, restyled to match. */
 .wallet-adapter-button-trigger,
 .wallet-adapter-button {
-  font-family: var(--font-baloo), ui-rounded, sans-serif !important;
-  font-weight: 700 !important;
-  border-radius: 18px !important;
+  font-family: var(--font-dynapuff), ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+  border-radius: 999px !important;
   height: 48px !important;
   background: var(--grape) !important;
-  box-shadow: 0 5px 0 var(--grape-deep);
+  box-shadow:
+    0 4px 0 var(--grape-deep),
+    0 14px 24px -14px rgba(108, 88, 223, 0.9);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .buzz, .wing, .pop, .flame {
+  .rise,
+  .buzz,
+  .wing,
+  .pop,
+  .flame,
+  .sky-cloud,
+  .sky-star,
+  .sky-zzz {
     animation: none;
   }
 }

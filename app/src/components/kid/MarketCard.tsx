@@ -18,7 +18,7 @@ export function OddsBar({ market }: { market: Market }) {
   const chance = yesChance(market);
   return (
     <div>
-      <div className="flex justify-between text-sm font-extrabold">
+      <div className="flex justify-between text-sm font-bold">
         <span className="text-yes-deep">YES {chance}%</span>
         <span className="text-no-deep">NO {100 - chance}%</span>
       </div>
@@ -106,14 +106,14 @@ export function MarketCard({
   return (
     <article className="card flex flex-col p-6">
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-full px-3 py-1 text-sm font-extrabold" style={{ background: info.tint }}>
+        <span className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: info.tint }}>
           {info.emoji} {info.name}
         </span>
-        <span className="text-sm font-extrabold text-muted">
+        <span className="text-sm font-bold text-muted">
           {open ? `⏱ ${countdown(market.closeTs, now)}` : market.status === "open" ? "⏳ waiting" : ""}
         </span>
       </div>
-      <h3 className="mt-3 font-display text-2xl leading-tight font-extrabold">{market.question}</h3>
+      <h3 className="mt-3 font-display text-2xl leading-tight font-bold">{market.question}</h3>
       <p className="mt-1 text-xs font-bold text-muted">{sourceLabel(market.source)}</p>
       <div className="mt-4">
         <OddsBar market={market} />
@@ -150,10 +150,10 @@ export function MarketCard({
           {side !== null && (
             <div className="pop space-y-3 rounded-2xl bg-cream p-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-extrabold text-ink-soft">How many points?</span>
+                <span className="text-sm font-bold text-ink-soft">How many points?</span>
                 <Stepper value={stake} min={1} max={room} onChange={setAmount} />
               </div>
-              <p className="text-center font-extrabold">
+              <p className="text-center font-bold">
                 If you&apos;re right, you get about <span className="text-honey-deep">{payout} points</span> 🍯
               </p>
               <Button tone={side ? "yes" : "no"} className="w-full" disabled={busy} onClick={place}>
@@ -188,7 +188,7 @@ export function MarketCard({
         </div>
       ) : null}
 
-      {note && <p className="mt-3 text-center text-sm font-extrabold text-grape-deep">{note}</p>}
+      {note && <p className="mt-3 text-center text-sm font-bold text-grape-deep">{note}</p>}
     </article>
   );
 }

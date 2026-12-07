@@ -37,7 +37,7 @@ export function ActivityFeed({ events, limit = 12 }: { events: ActivityEvent[]; 
   return (
     <ul className="space-y-2">
       {events.slice(0, limit).map((e) => (
-        <li key={e.id} className="flex items-start gap-3 rounded-2xl bg-cream px-4 py-3">
+        <li key={e.id} className="surface flex items-start gap-3 rounded-2xl bg-white/80 px-4 py-3">
           <span className="text-xl">{ICON[e.kind]}</span>
           <span className="flex-1 text-sm font-bold text-ink-soft">{e.text}</span>
           <span className="shrink-0 text-xs font-bold text-muted">{ago(e.ts)}</span>

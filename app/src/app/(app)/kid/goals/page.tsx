@@ -57,7 +57,7 @@ function ProposeGoal({ child, signer, onRefusal }: { child: ChildProfile; signer
 
   return (
     <Card className="p-7">
-      <h2 className="font-display text-3xl font-extrabold">Set a new goal 🎯</h2>
+      <h2 className="font-display text-3xl font-bold">Set a new goal 🎯</h2>
       <p className="text-ink-soft">Back yourself with points. If you make it, you get them back, plus a bonus if your parent adds one!</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {GOAL_TEMPLATES.map((g) => (
@@ -94,7 +94,7 @@ function ProposeGoal({ child, signer, onRefusal }: { child: ChildProfile; signer
             key={d.label}
             type="button"
             onClick={() => setDeadline(d.seconds)}
-            className={`rounded-full border-2 px-4 py-2 text-sm font-extrabold ${
+            className={`rounded-full border-2 px-4 py-2 text-sm font-bold ${
               deadline === d.seconds ? "border-ink bg-ink text-white" : "border-line bg-white"
             }`}
           >
@@ -103,7 +103,7 @@ function ProposeGoal({ child, signer, onRefusal }: { child: ChildProfile; signer
         ))}
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-cream px-5 py-4">
-        <span className="font-display text-lg font-extrabold">Points to back it</span>
+        <span className="font-display text-lg font-bold">Points to back it</span>
         <Stepper value={Math.min(stake, maxStake)} min={1} max={maxStake} onChange={setStake} />
       </div>
       {problem && <p className="mt-3 font-bold text-no-deep">{problem}</p>}
@@ -117,7 +117,7 @@ function ProposeGoal({ child, signer, onRefusal }: { child: ChildProfile; signer
 function GoalItem({ m, now }: { m: Market; now: number }) {
   return (
     <li className="rounded-2xl bg-cream px-5 py-4">
-      <div className="font-display text-lg leading-tight font-extrabold">{m.question}</div>
+      <div className="font-display text-lg leading-tight font-bold">{m.question}</div>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-sm font-bold text-ink-soft">
         <span>{m.goalStake} points</span>
         {m.status === "pendingApproval" && <Pill className="bg-grape-soft text-grape-deep">Waiting for your parent</Pill>}
@@ -155,7 +155,7 @@ function KidGoals({ child, signer }: { child: ChildProfile; signer: string }) {
       <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
         <ProposeGoal child={child} signer={signer} onRefusal={setRefusal} />
         <Card className="p-7">
-          <h2 className="font-display text-2xl font-extrabold">My goals</h2>
+          <h2 className="font-display text-2xl font-bold">My goals</h2>
           {active.length === 0 ? (
             <div className="mt-4">
               <EmptyState emoji="🌱" title="No goals yet" body="Pick one on the left and ask your parent." />
@@ -169,7 +169,7 @@ function KidGoals({ child, signer }: { child: ChildProfile; signer: string }) {
           )}
           {finished.length > 0 && (
             <>
-              <h3 className="mt-6 font-display text-xl font-extrabold">Finished</h3>
+              <h3 className="mt-6 font-display text-xl font-bold">Finished</h3>
               <ul className="mt-3 space-y-3">
                 {finished.slice(0, 6).map((m) => (
                   <GoalItem key={m.id} m={m} now={now} />

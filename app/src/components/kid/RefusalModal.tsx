@@ -61,7 +61,7 @@ export function RefusalModal({
       {sent ? (
         <div className="text-center">
           <div className="text-6xl">💌</div>
-          <h3 className="mt-2 font-display text-3xl font-extrabold">Sent!</h3>
+          <h3 className="mt-2 font-display text-3xl font-bold">Sent!</h3>
           <p className="mt-1 text-ink-soft">Your parent will see your request. Good things come to those who wait!</p>
           <Button className="mt-6" onClick={close}>
             Yay, OK
@@ -69,7 +69,7 @@ export function RefusalModal({
         </div>
       ) : asking && msg.ask ? (
         <div>
-          <h3 className="font-display text-2xl font-extrabold">Why do you want this?</h3>
+          <h3 className="font-display text-2xl font-bold">Why do you want this?</h3>
           <p className="text-sm text-ink-soft">Pick one, then we&apos;ll send it to your parent.</p>
           <div className="mt-4 grid gap-2">
             {REASONS.map((reason, i) => (
@@ -94,7 +94,7 @@ export function RefusalModal({
       ) : (
         <div className="text-center">
           <div className="text-6xl">{msg.emoji}</div>
-          <h3 className="mt-2 font-display text-3xl font-extrabold">{msg.title}</h3>
+          <h3 className="mt-2 font-display text-3xl font-bold">{msg.title}</h3>
           <p className="mt-1 text-lg text-ink-soft">{msg.body}</p>
           <div className="mt-6 flex justify-center gap-3">
             <Button tone="ghost" onClick={close}>

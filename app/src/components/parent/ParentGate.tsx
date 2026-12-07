@@ -39,7 +39,7 @@ export function ParentGate({ children }: { children: (parent: string) => ReactNo
     return (
       <Card className="mx-auto mt-10 max-w-xl p-10 text-center">
         <Bee size={84} floating className="mx-auto" />
-        <h1 className="mt-4 font-display text-4xl font-extrabold">Hi, grown-up!</h1>
+        <h1 className="mt-4 font-display text-4xl font-bold">Hi, grown-up!</h1>
         <p className="mt-2 text-ink-soft">
           Connect Solflare or Phantom (set to <strong>devnet</strong>) to create your kids&apos; accounts and set
           their rules.
@@ -56,7 +56,7 @@ export function ParentGate({ children }: { children: (parent: string) => ReactNo
             setProblem(await startDemoParent());
             setBusy(false);
           }}
-          className="mt-4 text-sm font-extrabold text-grape underline-offset-4 hover:underline disabled:opacity-60"
+          className="mt-4 text-sm font-bold text-grape underline-offset-4 hover:underline disabled:opacity-60"
         >
           {busy
             ? "Getting test SOL…"
@@ -75,7 +75,7 @@ export function ParentGate({ children }: { children: (parent: string) => ReactNo
     return (
       <Card className="mx-auto mt-10 max-w-xl p-10 text-center">
         <div className="text-5xl">🏡</div>
-        <h1 className="mt-3 font-display text-4xl font-extrabold">Set up your family</h1>
+        <h1 className="mt-3 font-display text-4xl font-bold">Set up your family</h1>
         <p className="mt-2 text-ink-soft">
           This creates your parent profile on Solana devnet. After that you can add up to 8 kids, each with their own
           rules.

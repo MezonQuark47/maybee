@@ -26,7 +26,7 @@ function AllowanceCard({ child, signer, now, onRefusal }: { child: ChildProfile;
     <Card className="flex flex-wrap items-center gap-4 bg-honey-soft p-5">
       <span className="text-4xl">🎁</span>
       <div className="flex-1">
-        <div className="font-display text-xl font-extrabold">Weekly allowance: {child.policy.weeklyAllowance} points</div>
+        <div className="font-display text-xl font-bold">Weekly allowance: {child.policy.weeklyAllowance} points</div>
         <div className="text-sm font-bold text-ink-soft">
           {ready ? "It's ready for you!" : `Next one in ${Math.ceil((next - now) / 86_400)} day(s).`}
         </div>
@@ -58,7 +58,7 @@ function ResultsToCollect({ child }: { child: ChildProfile }) {
 
   return (
     <section>
-      <h2 className="mb-4 font-display text-3xl font-extrabold">Results are in! 🎉</h2>
+      <h2 className="mb-4 font-display text-3xl font-bold">Results are in! 🎉</h2>
       <div className="grid gap-4 md:grid-cols-2">
         {ready.map(({ p, m }) => {
           const payout = settledPayout(m, p, child.policy.refundOnFailBps);
@@ -68,11 +68,11 @@ function ResultsToCollect({ child }: { child: ChildProfile }) {
             m.status === "cancelled" ? "This one was cancelled" : won ? "You were right!" : isGoal ? "Not this time" : "Not this time";
           return (
             <Card key={positionKey(p.market, p.child)} className={`pop p-6 ${won ? "bg-yes-soft" : ""}`}>
-              <div className="text-sm font-extrabold text-muted">
+              <div className="text-sm font-bold text-muted">
                 {categoryInfo(m.category).emoji} {m.status === "resolved" ? `Answer: ${m.outcome ? "YES" : "NO"}` : "Refund"}
               </div>
-              <div className="mt-1 font-display text-xl leading-tight font-extrabold">{m.question}</div>
-              <div className="mt-3 font-display text-2xl font-extrabold">{won ? "🏆 " : m.status === "cancelled" ? "↩️ " : "🌱 "}{title}</div>
+              <div className="mt-1 font-display text-xl leading-tight font-bold">{m.question}</div>
+              <div className="mt-3 font-display text-2xl font-bold">{won ? "🏆 " : m.status === "cancelled" ? "↩️ " : "🌱 "}{title}</div>
               <p className="text-sm font-bold text-ink-soft">
                 {won || m.status === "cancelled"
                   ? `You get ${payout} points back.`
@@ -131,7 +131,7 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
       <ResultsToCollect child={child} />
 
       <section>
-        <h2 className="mb-4 font-display text-3xl font-extrabold">Today&apos;s questions</h2>
+        <h2 className="mb-4 font-display text-3xl font-bold">Today&apos;s questions</h2>
         {openNow.length === 0 ? (
           <EmptyState emoji="🐝" title="No questions right now" body="New questions arrive soon. Check back later!" />
         ) : (
@@ -153,7 +153,7 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
 
       {waiting.length > 0 && (
         <section>
-          <h2 className="mb-4 font-display text-3xl font-extrabold">Waiting for results ⏳</h2>
+          <h2 className="mb-4 font-display text-3xl font-bold">Waiting for results ⏳</h2>
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {waiting.map((m) => (
               <MarketCard
@@ -172,7 +172,7 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
 
       {lockedCategories.length > 0 && (
         <section>
-          <h2 className="mb-1 font-display text-2xl font-extrabold">More topics</h2>
+          <h2 className="mb-1 font-display text-2xl font-bold">More topics</h2>
           <p className="mb-4 text-sm font-bold text-ink-soft">These are switched off. You can ask your parent!</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {lockedCategories.map((c) => {
@@ -182,10 +182,10 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
                   key={c.id}
                   type="button"
                   onClick={() => setRefusal({ code: "CategoryNotAllowed", params: { category: c.id } })}
-                  className="rounded-[28px] border-2 border-dashed border-line-strong bg-white/50 p-5 text-left grayscale transition hover:grayscale-0"
+                  className="surface rounded-[28px] border-2 border-dashed border-line-strong bg-white/70 p-5 text-left grayscale transition hover:grayscale-0"
                 >
                   <div className="text-3xl">{c.emoji}</div>
-                  <div className="mt-2 font-display text-lg font-extrabold">{c.name}</div>
+                  <div className="mt-2 font-display text-lg font-bold">{c.name}</div>
                   <div className="text-xs font-bold text-muted">
                     {count} question{count === 1 ? "" : "s"} · 🔒 Ask my parent
                   </div>

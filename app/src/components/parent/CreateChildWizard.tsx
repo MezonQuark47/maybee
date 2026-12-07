@@ -27,7 +27,7 @@ export function InviteCard({ link, nickname, avatar, onDone }: { link: string; n
         </div>
         <div>
           <div className="text-4xl">{avatar}</div>
-          <h2 className="mt-1 font-display text-3xl font-extrabold">{nickname}&apos;s invite is ready</h2>
+          <h2 className="mt-1 font-display text-3xl font-bold">{nickname}&apos;s invite is ready</h2>
           <p className="mt-2 text-ink-soft">
             Open this link or scan the QR code on your child&apos;s device, then type the PIN together. The link holds
             a key locked with the PIN, and it never reaches any server.
@@ -104,7 +104,7 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
     <Card className="rise p-8">
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="font-display text-3xl font-extrabold">Add a kid</h2>
+          <h2 className="font-display text-3xl font-bold">Add a kid</h2>
           <p className="text-ink-soft">A nickname and an animal are all we need. No real names, no photos.</p>
         </div>
         <Button tone="ghost" onClick={onClose}>
@@ -182,7 +182,7 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
 
           <div className="flex items-center justify-between rounded-2xl bg-cream px-5 py-4">
             <div>
-              <div className="font-display text-lg font-extrabold">Starting points</div>
+              <div className="font-display text-lg font-bold">Starting points</div>
               <div className="text-sm text-ink-soft">Play points only. They can never be bought or cashed out.</div>
             </div>
             <Stepper value={points} min={0} max={1000} step={10} onChange={setPoints} />
@@ -195,7 +195,7 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
           <button
             type="button"
             onClick={() => setShowLimits((v) => !v)}
-            className="mt-4 text-sm font-extrabold text-grape underline-offset-4 hover:underline"
+            className="mt-4 text-sm font-bold text-grape underline-offset-4 hover:underline"
           >
             {showLimits ? "Hide limits" : "Adjust limits (points per question, weekly limit, hours…)"}
           </button>
