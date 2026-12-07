@@ -2,7 +2,7 @@
 
 Choices made where the spec was impossible, ambiguous or needed a simpler path. Newest last.
 
-1. **Name: Maybee.** The working title "Hunchling" became "Maybee" (maybe + bee). A bee mascot fits kids and "maybe" is what probability means. The Anchor program will be `maybee`.
+1. **Name: Maybee.** The working title "Hunchling" became "Maybee" (maybe + bee). A bee mascot fits kids and "maybe" is what probability means. The Anchor program is `maybee`.
 
 2. **Website first, chain second.** The web app runs on a local demo store (`app/src/lib/maybee/store.ts`) that mirrors the program's instructions one-to-one: same accounts, same checks, same error codes. The devnet client will implement the same operations, so every screen works in both modes. The rule engine (`rules.ts`) is shared by the store and by the app's pre-flight checks.
 

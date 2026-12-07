@@ -8,8 +8,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 function Row({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-6 rounded-2xl bg-cream px-5 py-4">
-      <div>
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-cream px-5 py-4">
+      <div className="min-w-48 flex-1">
         <div className="font-display text-lg font-bold">{title}</div>
         <div className="text-sm text-ink-soft">{hint}</div>
       </div>

@@ -10,6 +10,16 @@ Built for the Solana Foundation "Perps and Prediction Markets" hackathon. It run
   - The landing page is a picture book whose pages turn as you scroll.
   - The app is "A Day in the Sky": its sky follows the local clock, and it turns to night at a kid's bedtime.
 
+## Screenshots
+
+| The storybook landing page | Chapter three: rules a grown-up sets |
+|---|---|
+| ![Storybook landing page](docs/screenshots/01-landing.jpg) | ![The rules chapter of the book](docs/screenshots/02-story.jpg) |
+| **Kid zone under an evening sky** | **Bedtime: play hours, enforced on-chain** |
+| ![Kid zone](docs/screenshots/03-kid-zone.jpg) | ![Bedtime in the kid zone](docs/screenshots/04-bedtime.jpg) |
+
+![Parent rules: topics and limits checked by the Solana program](docs/screenshots/05-parent-rules.jpg)
+
 ## The problem (30 seconds)
 
 Kids grow up surrounded by guessing games built to keep them playing, and parents get no say in the rules. Prediction can also be a great teacher. It shows probability, it rewards patience, and it turns goals into something you back with effort. What's missing is a version where **the parent sets the boundaries and the boundaries actually hold.**
@@ -55,9 +65,11 @@ Kids grow up surrounded by guessing games built to keep them playing, and parent
 cd app && npm install            # web app dependencies
 cp ../.env.example .env.local    # optional: a Helius devnet RPC
 npm run dev                      # http://localhost:3000
-node ../scripts/seed.mjs         # (optional) config, questions, a demo family + invite links
-node ../resolver/robot.mjs       # (optional) robot: settles weather and price questions on time
+node ../scripts/seed.mjs         # (optional, needs the deployer key) config, questions, a demo family
+node ../resolver/robot.mjs       # (optional, needs the resolver key) settles weather and price questions
 ```
+
+A fresh clone talks to the deployed devnet program right away. Connect Solflare or Phantom (set to devnet) to act as a parent. The "try it without a wallet" button and the weather "Check result" need the server keys below.
 
 Keys live in `keys/` (git-ignored):
 
@@ -110,3 +122,7 @@ DECISIONS.md       choices made along the way
 ```
 
 See [docs/architecture.md](docs/architecture.md) for the diagram and where each rule is enforced.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
