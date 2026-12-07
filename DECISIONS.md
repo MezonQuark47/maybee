@@ -1,0 +1,62 @@
+# Decisions
+
+Choices made where the spec was impossible, ambiguous or needed a simpler path. Newest last.
+
+1. **Name: Maybee.** The working title "Hunchling" became "Maybee" (maybe + bee). A bee mascot fits kids and "maybe" is what probability means. The Anchor program will be `maybee`.
+
+2. **Website first, chain second.** The web app runs on a local demo store (`app/src/lib/maybee/store.ts`) that mirrors the program's instructions one-to-one: same accounts, same checks, same error codes. The devnet client will implement the same operations, so every screen works in both modes. The rule engine (`rules.ts`) is shared by the store and by the app's pre-flight checks.
+
+3. **Pyth without Hermes.** The public Hermes endpoint returns `401 unauthorized` (it now needs a key). Pyth's sponsored push accounts (`PriceUpdateV2`, shard 0) exist and update on devnet, so the app and the program read them directly. No posting step is needed, and "Check result" stays permissionless. Checked on 2026-12-07:
+   - Available: EUR/USD, XAU/USD, XAG/USD, SOL/USD and BTC/USD (`app/src/lib/maybee/feeds.ts`).
+   - USD/TRY has no devnet push account, so it is not offered.
+
+4. **Price questions settle on weekdays.** The spec example "gold above $X on Sunday" became "on Friday at 18:00". FX and metal feeds do not update on weekends, so a Sunday deadline could never meet `max_age_secs`.
+
+5. **Pyth settlement window.** A price question settles on a Pyth price published inside `[resolve_after_ts, resolve_after_ts + max_age_secs]`. The window is 5 minutes for SOL and BTC, and 1 hour for FX and metals: their devnet push accounts were seen going more than 20 minutes without an update. `resolve_by_pyth` stays permissionless, but nobody can wait for a better price. If nobody settles inside the window, anyone may cancel after twice the window, and every stake is refunded. The robot (`resolver/robot.mjs`) does both on time.
+   - The first version accepted any fresh price after the deadline. That let a participant wait for a favourable moment, so it was replaced by this window and the program upgraded on devnet.
+   - Questions created before the upgrade keep their stored window (120 s or 900 s).
+
+6. **Personal goals count for stats, not for gambling limits.** A missed goal adds a loss and resets the streak. It does not trigger the loss cooldown and does not count toward the weekly loss cap, so kids are not punished for trying.
+
+7. **More refusal codes and request kinds.**
+   - Added `SideAlreadyChosen`, `AmountTooSmall`, `AllowanceNotReady` and `WrongFamily`.
+   - `LimitKind` gained `EndCooldown` and `ExtendHours`, so every refusal except "paused" and "closed" can offer "Ask my parent".
+
+8. **One position per child per market.** A child can add points to the same side, up to the per-question limit, but cannot switch sides.
+
+9. **Local demo conveniences.** The local store has two shortcuts that do not exist on devnet, where the curator comes from the program config and parent actions always need a connected wallet:
+   - "Try the local demo" creates a throwaway parent key without a wallet.
+   - "Make me the demo curator" lets any wallet act as curator.
+
+10. **Same-day weather demo questions** ("today's highest temperature") resolve from Open-Meteo's daily value for today. That value can still move until the day ends; it is accepted so resolution can be filmed live. Regular weather questions resolve the day after their date.
+
+11. **Wallets via Wallet Standard.** Solflare and Phantom are detected by `@solana/wallet-adapter-react` without wallet-specific adapter packages.
+
+12. **Next.js 16 with `cacheComponents`.** On dynamic routes, hooks that read runtime URL data (`usePathname`, `useParams`) run inside `<Suspense>` boundaries.
+
+13. **Toolchain.**
+    - Anchor 1.2.2, the latest stable. Its TS client is now `@anchor-lang/core`.
+    - Agave 4.4.2 and platform-tools v1.57, built inside WSL Ubuntu.
+    - Tests are Rust LiteSVM tests: 24 tests covering every refusal rule and the price window. They run with `cargo test` and need no validator.
+
+14. **Our own Pyth reader on-chain.** `programs/maybee/src/pyth.rs` checks the `PriceUpdateV2` account directly, instead of depending on `pyth-solana-receiver-sdk`. This avoids Anchor version conflicts. It checks:
+    - the owner is the Pyth receiver program;
+    - the discriminator, verified against devnet data;
+    - full verification level;
+    - the feed id and exponent;
+    - the price was published inside the settlement window (decision 5).
+
+15. **Keys on devnet.**
+    - The admin and curator is the deployer key.
+    - The weather robot (`resolver`) has its own key.
+    - The web app reads the robot key on the server only (`/api/resolve-weather`), never in the browser.
+
+16. **"Try it on devnet without a wallet".** A throwaway parent key is created in the browser, and `/api/fund` sends it 0.3 devnet SOL. Judges can try the whole parent flow with real transactions and no wallet. A connected Solflare or Phantom always takes precedence. The SOL comes from a separate faucet key with a small balance (`keys/faucet.json`), so the server never holds the deployer, curator or upgrade-authority key.
+
+17. **One RPC call per refresh.** The public devnet RPC rate-limits `getProgramAccounts` hard (429s). The client fetches all program accounts in one call every 12 s and decodes them by discriminator. Anchor's TS `Program` camel-cases account names, so the coder is called with `childProfile`, not `ChildProfile`.
+
+18. **Activity feed from accounts.** The parent's feed is rebuilt from account timestamps (positions, goals, requests, children) instead of parsing transaction logs, which would need many more RPC calls. A kid's settled history is kept on that kid's device, because positions are closed (rent refunded) on claim.
+
+19. **On-chain IDL not uploaded yet.** `anchor deploy` deployed the program, but its Program Metadata (IDL) step failed: WSL interop ran the Windows `npx`. The app bundles the IDL, so nothing depends on it.
+
+20. **Seed kids' play hours.** The seeded demo kids may play until 23:00, so filming works in the evening. New kids default to 07:00 to 21:00.

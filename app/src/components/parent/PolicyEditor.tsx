@@ -1,0 +1,107 @@
+"use client";
+
+import { Stepper, Toggle } from "@/components/ui";
+import { CATEGORIES, isAllowed, withCategory } from "@/lib/maybee/categories";
+import type { Policy } from "@/lib/maybee/types";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function Row({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-6 rounded-2xl bg-cream px-5 py-4">
+      <div>
+        <div className="font-display text-lg font-extrabold">{title}</div>
+        <div className="text-sm text-ink-soft">{hint}</div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function TopicToggles({ policy, onChange }: { policy: Policy; onChange: (p: Policy) => void }) {
+  return (
+    <div className="grid gap-3">
+      {CATEGORIES.map((c) => {
+        const on = isAllowed(policy.allowedCategories, c.id);
+        return (
+          <label
+            key={c.id}
+            className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 px-4 py-3 transition ${
+              on ? "border-yes/40 bg-white" : "border-line bg-cream/70"
+            }`}
+          >
+            <span
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
+              style={{ background: c.tint }}
+            >
+              {c.emoji}
+            </span>
+            <span className="flex-1">
+              <span className="block font-display text-lg leading-tight font-extrabold">{c.name}</span>
+              <span className="block text-xs text-ink-soft">{c.parentHint}</span>
+            </span>
+            <Toggle
+              checked={on}
+              label={`${c.name} questions`}
+              onChange={(next) =>
+                onChange({ ...policy, allowedCategories: withCategory(policy.allowedCategories, c.id, next) })
+              }
+            />
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+export function LimitEditor({ policy, onChange }: { policy: Policy; onChange: (p: Policy) => void }) {
+  const set = (patch: Partial<Policy>) => onChange({ ...policy, ...patch });
+  return (
+    <div className="grid gap-3">
+      <Row title="Points per question" hint="The most your child can put on one question.">
+        <Stepper value={policy.maxStakePerMarket} min={1} max={500} step={5} onChange={(v) => set({ maxStakePerMarket: v })} />
+      </Row>
+      <Row title="Weekly limit" hint="Points at risk plus points lost in one week.">
+        <Stepper value={policy.weeklyLossCap} min={10} max={2000} step={10} onChange={(v) => set({ weeklyLossCap: v })} />
+      </Row>
+      <Row title="Guesses at once" hint="How many open predictions they can have.">
+        <Stepper value={policy.maxOpenPositions} min={1} max={20} onChange={(v) => set({ maxOpenPositions: v })} />
+      </Row>
+      <Row title="Break after losses" hint="This many losses in a row starts a short break.">
+        <Stepper value={policy.cooldownAfterLosses} min={1} max={10} onChange={(v) => set({ cooldownAfterLosses: v })} />
+      </Row>
+      <Row title="Break length" hint="How long the break lasts.">
+        <Stepper
+          value={Math.round(policy.cooldownSeconds / 3_600)}
+          min={1}
+          max={72}
+          suffix="h"
+          onChange={(v) => set({ cooldownSeconds: v * 3_600 })}
+        />
+      </Row>
+      <Row
+        title="Play hours"
+        hint={`Guesses are allowed from ${pad(policy.allowedHoursStart)}:00 to ${pad(policy.allowedHoursEnd)}:00 (UTC+${policy.utcOffsetMinutes / 60}).`}
+      >
+        <div className="flex items-center gap-2">
+          <Stepper value={policy.allowedHoursStart} min={0} max={23} onChange={(v) => set({ allowedHoursStart: v })} />
+          <span className="font-extrabold text-muted">to</span>
+          <Stepper value={policy.allowedHoursEnd} min={1} max={24} onChange={(v) => set({ allowedHoursEnd: v })} />
+        </div>
+      </Row>
+      <Row title="Weekly allowance" hint="Points your child can claim once every 7 days.">
+        <Stepper value={policy.weeklyAllowance} min={0} max={1000} step={10} onChange={(v) => set({ weeklyAllowance: v })} />
+      </Row>
+      <Row title="Missed goal refund" hint="Share of the stake returned when a personal goal isn't reached.">
+        <Stepper
+          value={policy.refundOnFailBps / 100}
+          min={0}
+          max={100}
+          step={10}
+          suffix="%"
+          onChange={(v) => set({ refundOnFailBps: v * 100 })}
+        />
+      </Row>
+    </div>
+  );
+}

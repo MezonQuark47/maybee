@@ -1,0 +1,2922 @@
+{
+  "address": "6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA",
+  "metadata": {
+    "name": "maybee",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Parent-controlled play-points prediction market for kids"
+  },
+  "instructions": [
+    {
+      "name": "approve_goal",
+      "discriminator": [
+        78,
+        57,
+        200,
+        221,
+        83,
+        112,
+        237,
+        84
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market.id",
+                "account": "Market"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "match_bps",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "cancel_market",
+      "discriminator": [
+        205,
+        121,
+        84,
+        210,
+        222,
+        71,
+        150,
+        11
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market.id",
+                "account": "Market"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim",
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "market",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market.id",
+                "account": "Market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.parent",
+                "account": "ChildProfile"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "child_signer",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_allowance",
+      "discriminator": [
+        110,
+        225,
+        123,
+        234,
+        197,
+        163,
+        110,
+        176
+      ],
+      "accounts": [
+        {
+          "name": "child_signer",
+          "signer": true
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.parent",
+                "account": "ChildProfile"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_child",
+      "discriminator": [
+        111,
+        163,
+        247,
+        122,
+        209,
+        177,
+        241,
+        4
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "parent_profile"
+          ]
+        },
+        {
+          "name": "parent_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  114,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "parent"
+              },
+              {
+                "kind": "account",
+                "path": "parent_profile.child_count",
+                "account": "ParentProfile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "child_signer",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "nickname",
+          "type": "string"
+        },
+        {
+          "name": "avatar_id",
+          "type": "u8"
+        },
+        {
+          "name": "policy",
+          "type": {
+            "defined": {
+              "name": "Policy"
+            }
+          }
+        },
+        {
+          "name": "starting_points",
+          "type": "u64"
+        },
+        {
+          "name": "fee_lamports",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "create_market",
+      "discriminator": [
+        103,
+        226,
+        97,
+        235,
+        200,
+        188,
+        251,
+        254
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "parent_profile",
+          "docs": [
+            "Required for Family markets: the creator's parent profile."
+          ],
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  114,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.market_count",
+                "account": "Config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "CreateMarketParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "grant_points",
+      "discriminator": [
+        96,
+        46,
+        114,
+        26,
+        0,
+        91,
+        183,
+        172
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "signer": true,
+          "relations": [
+            "child_profile"
+          ]
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "parent"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_config",
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "curator",
+          "type": "pubkey"
+        },
+        {
+          "name": "resolver",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "place_prediction",
+      "discriminator": [
+        79,
+        46,
+        195,
+        197,
+        50,
+        91,
+        88,
+        229
+      ],
+      "accounts": [
+        {
+          "name": "child_signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.parent",
+                "account": "ChildProfile"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market.id",
+                "account": "Market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "side",
+          "type": "bool"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "propose_goal",
+      "discriminator": [
+        233,
+        67,
+        51,
+        126,
+        69,
+        239,
+        236,
+        148
+      ],
+      "accounts": [
+        {
+          "name": "child_signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.parent",
+                "account": "ChildProfile"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.market_count",
+                "account": "Config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "deadline",
+          "type": "i64"
+        },
+        {
+          "name": "stake",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "register_parent",
+      "discriminator": [
+        156,
+        164,
+        22,
+        156,
+        96,
+        213,
+        104,
+        207
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "parent_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  114,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "reject_goal",
+      "discriminator": [
+        17,
+        124,
+        182,
+        24,
+        184,
+        200,
+        193,
+        190
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "signer": true,
+          "relations": [
+            "child_profile"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market.id",
+                "account": "Market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "parent"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "child_signer",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "request_limit_change",
+      "discriminator": [
+        126,
+        43,
+        94,
+        92,
+        205,
+        140,
+        172,
+        84
+      ],
+      "accounts": [
+        {
+          "name": "child_signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.parent",
+                "account": "ChildProfile"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "limit_request",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  109,
+                  105,
+                  116,
+                  95,
+                  114,
+                  101,
+                  113
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_profile"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.limit_nonce",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "kind",
+          "type": "u8"
+        },
+        {
+          "name": "requested_value",
+          "type": "u64"
+        },
+        {
+          "name": "reason_code",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "resolve_by_pyth",
+      "discriminator": [
+        219,
+        200,
+        104,
+        79,
+        212,
+        84,
+        194,
+        169
+      ],
+      "accounts": [
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market.id",
+                "account": "Market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_update"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "resolve_by_resolver",
+      "discriminator": [
+        77,
+        65,
+        250,
+        207,
+        81,
+        240,
+        63,
+        91
+      ],
+      "accounts": [
+        {
+          "name": "resolver",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market.id",
+                "account": "Market"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "outcome",
+          "type": "bool"
+        },
+        {
+          "name": "evidence_uri",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "resolve_goal",
+      "discriminator": [
+        177,
+        90,
+        77,
+        251,
+        7,
+        65,
+        29,
+        212
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market.id",
+                "account": "Market"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "achieved",
+          "type": "bool"
+        },
+        {
+          "name": "note_uri",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "resolve_manual",
+      "discriminator": [
+        64,
+        38,
+        4,
+        174,
+        253,
+        126,
+        73,
+        213
+      ],
+      "accounts": [
+        {
+          "name": "resolver",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market.id",
+                "account": "Market"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "outcome",
+          "type": "bool"
+        },
+        {
+          "name": "evidence_uri",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "respond_limit_request",
+      "discriminator": [
+        98,
+        159,
+        110,
+        14,
+        127,
+        58,
+        103,
+        51
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "signer": true,
+          "relations": [
+            "child_profile"
+          ]
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "parent"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "limit_request",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  109,
+                  105,
+                  116,
+                  95,
+                  114,
+                  101,
+                  113
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_profile"
+              },
+              {
+                "kind": "account",
+                "path": "limit_request.nonce",
+                "account": "LimitRequest"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "approve",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "rotate_child_signer",
+      "discriminator": [
+        69,
+        52,
+        251,
+        79,
+        43,
+        178,
+        2,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "child_profile"
+          ]
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "parent"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "new_signer",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "fee_lamports",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "set_child_active",
+      "discriminator": [
+        57,
+        142,
+        133,
+        202,
+        169,
+        251,
+        224,
+        42
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "signer": true,
+          "relations": [
+            "child_profile"
+          ]
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "parent"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "active",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "set_config",
+      "discriminator": [
+        108,
+        158,
+        154,
+        175,
+        212,
+        98,
+        52,
+        66
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "curator",
+          "type": "pubkey"
+        },
+        {
+          "name": "resolver",
+          "type": "pubkey"
+        },
+        {
+          "name": "paused",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "top_up_child_fees",
+      "discriminator": [
+        124,
+        156,
+        192,
+        180,
+        184,
+        1,
+        151,
+        219
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "child_profile"
+          ]
+        },
+        {
+          "name": "child_profile",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "parent"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "child_signer",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "lamports",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_policy",
+      "discriminator": [
+        212,
+        245,
+        246,
+        7,
+        163,
+        151,
+        18,
+        57
+      ],
+      "accounts": [
+        {
+          "name": "parent",
+          "signer": true,
+          "relations": [
+            "child_profile"
+          ]
+        },
+        {
+          "name": "child_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  108,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "parent"
+              },
+              {
+                "kind": "account",
+                "path": "child_profile.index",
+                "account": "ChildProfile"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "policy",
+          "type": {
+            "defined": {
+              "name": "Policy"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "ChildProfile",
+      "discriminator": [
+        168,
+        83,
+        135,
+        85,
+        134,
+        176,
+        213,
+        191
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "LimitRequest",
+      "discriminator": [
+        91,
+        173,
+        116,
+        149,
+        124,
+        136,
+        60,
+        239
+      ]
+    },
+    {
+      "name": "Market",
+      "discriminator": [
+        219,
+        190,
+        213,
+        55,
+        0,
+        227,
+        198,
+        154
+      ]
+    },
+    {
+      "name": "ParentProfile",
+      "discriminator": [
+        98,
+        190,
+        15,
+        135,
+        101,
+        160,
+        31,
+        47
+      ]
+    },
+    {
+      "name": "Position",
+      "discriminator": [
+        170,
+        188,
+        143,
+        228,
+        122,
+        64,
+        247,
+        208
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ChildCreated",
+      "discriminator": [
+        70,
+        15,
+        83,
+        47,
+        230,
+        131,
+        138,
+        237
+      ]
+    },
+    {
+      "name": "Claimed",
+      "discriminator": [
+        217,
+        192,
+        123,
+        72,
+        108,
+        150,
+        248,
+        33
+      ]
+    },
+    {
+      "name": "GoalApproved",
+      "discriminator": [
+        68,
+        115,
+        14,
+        54,
+        96,
+        116,
+        147,
+        43
+      ]
+    },
+    {
+      "name": "GoalProposed",
+      "discriminator": [
+        91,
+        149,
+        142,
+        15,
+        40,
+        65,
+        131,
+        32
+      ]
+    },
+    {
+      "name": "GoalResolved",
+      "discriminator": [
+        18,
+        249,
+        243,
+        28,
+        168,
+        197,
+        152,
+        155
+      ]
+    },
+    {
+      "name": "LimitRequested",
+      "discriminator": [
+        108,
+        245,
+        53,
+        182,
+        51,
+        9,
+        223,
+        66
+      ]
+    },
+    {
+      "name": "LimitResponded",
+      "discriminator": [
+        245,
+        76,
+        80,
+        144,
+        111,
+        141,
+        171,
+        212
+      ]
+    },
+    {
+      "name": "MarketCancelled",
+      "discriminator": [
+        139,
+        163,
+        33,
+        168,
+        19,
+        180,
+        81,
+        170
+      ]
+    },
+    {
+      "name": "MarketResolved",
+      "discriminator": [
+        89,
+        67,
+        230,
+        95,
+        143,
+        106,
+        199,
+        202
+      ]
+    },
+    {
+      "name": "PolicyUpdated",
+      "discriminator": [
+        225,
+        112,
+        112,
+        67,
+        95,
+        236,
+        245,
+        161
+      ]
+    },
+    {
+      "name": "PredictionPlaced",
+      "discriminator": [
+        230,
+        40,
+        242,
+        26,
+        50,
+        92,
+        158,
+        221
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "CategoryNotAllowed",
+      "msg": "This topic isn't turned on yet"
+    },
+    {
+      "code": 6001,
+      "name": "StakeTooHigh",
+      "msg": "Stake is above the per-question limit"
+    },
+    {
+      "code": 6002,
+      "name": "WeeklyLossCapReached",
+      "msg": "Weekly points-at-risk limit reached"
+    },
+    {
+      "code": 6003,
+      "name": "TooManyOpenPredictions",
+      "msg": "Too many open predictions"
+    },
+    {
+      "code": 6004,
+      "name": "CoolingDown",
+      "msg": "Cooling down after losses"
+    },
+    {
+      "code": 6005,
+      "name": "OutsideAllowedHours",
+      "msg": "Predictions are outside the allowed hours"
+    },
+    {
+      "code": 6006,
+      "name": "ChildPaused",
+      "msg": "This child account is paused"
+    },
+    {
+      "code": 6007,
+      "name": "InsufficientPoints",
+      "msg": "Not enough points"
+    },
+    {
+      "code": 6008,
+      "name": "MarketClosed",
+      "msg": "This question is closed"
+    },
+    {
+      "code": 6009,
+      "name": "GoalYesOnly",
+      "msg": "Goals can only be backed with YES"
+    },
+    {
+      "code": 6010,
+      "name": "NotYourGoal",
+      "msg": "Only the child who set this goal can back it"
+    },
+    {
+      "code": 6011,
+      "name": "WrongFamily",
+      "msg": "This question belongs to another family"
+    },
+    {
+      "code": 6012,
+      "name": "SideAlreadyChosen",
+      "msg": "Already predicted the other side of this question"
+    },
+    {
+      "code": 6013,
+      "name": "AmountTooSmall",
+      "msg": "Pick at least 1 point"
+    },
+    {
+      "code": 6014,
+      "name": "AllowanceNotReady",
+      "msg": "The weekly allowance is not ready yet"
+    },
+    {
+      "code": 6015,
+      "name": "NotChildSigner",
+      "msg": "Signer is not this child's registered key"
+    },
+    {
+      "code": 6016,
+      "name": "Unauthorized",
+      "msg": "Not authorized"
+    },
+    {
+      "code": 6017,
+      "name": "InvalidInput",
+      "msg": "Invalid input"
+    },
+    {
+      "code": 6018,
+      "name": "TextTooLong",
+      "msg": "Text is too long"
+    },
+    {
+      "code": 6019,
+      "name": "TooManyChildren",
+      "msg": "A family can have at most 8 children"
+    },
+    {
+      "code": 6020,
+      "name": "WrongStatus",
+      "msg": "The market is not in the right state for this"
+    },
+    {
+      "code": 6021,
+      "name": "WrongSource",
+      "msg": "Wrong resolution source for this instruction"
+    },
+    {
+      "code": 6022,
+      "name": "TooEarly",
+      "msg": "Too early to resolve"
+    },
+    {
+      "code": 6023,
+      "name": "PythInvalidAccount",
+      "msg": "Invalid Pyth price account"
+    },
+    {
+      "code": 6024,
+      "name": "PythWrongFeed",
+      "msg": "The Pyth price update is for another feed"
+    },
+    {
+      "code": 6025,
+      "name": "PythNotVerified",
+      "msg": "The Pyth price update is not fully verified"
+    },
+    {
+      "code": 6026,
+      "name": "PythStale",
+      "msg": "The Pyth price was published before the deadline"
+    },
+    {
+      "code": 6027,
+      "name": "RequestNotPending",
+      "msg": "This request is not pending"
+    },
+    {
+      "code": 6028,
+      "name": "ProgramPaused",
+      "msg": "Maybee is paused"
+    },
+    {
+      "code": 6029,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6030,
+      "name": "PythWindowMissed",
+      "msg": "The Pyth price was published after the settlement window"
+    }
+  ],
+  "types": [
+    {
+      "name": "ChildCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "parent",
+            "type": "pubkey"
+          },
+          {
+            "name": "child",
+            "type": "pubkey"
+          },
+          {
+            "name": "nickname",
+            "type": "string"
+          },
+          {
+            "name": "starting_points",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ChildProfile",
+      "docs": [
+        "A child exists only because a parent created it: PDA [\"child\", parent, index]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "parent",
+            "type": "pubkey"
+          },
+          {
+            "name": "child_signer",
+            "docs": [
+              "The device key created by the parent's app. Only this key can act for the child."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u8"
+          },
+          {
+            "name": "nickname",
+            "type": "string"
+          },
+          {
+            "name": "avatar_id",
+            "type": "u8"
+          },
+          {
+            "name": "points",
+            "docs": [
+              "Play points. They can never be transferred, bought or cashed out."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "name": "policy",
+            "type": {
+              "defined": {
+                "name": "Policy"
+              }
+            }
+          },
+          {
+            "name": "stats",
+            "type": {
+              "defined": {
+                "name": "Stats"
+              }
+            }
+          },
+          {
+            "name": "limit_nonce",
+            "type": "u32"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Claimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "child",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "docs": [
+        "Global settings: who curates global questions and which key is the weather robot."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "curator",
+            "type": "pubkey"
+          },
+          {
+            "name": "resolver",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_count",
+            "type": "u64"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CreateMarketParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "category",
+            "type": "u8"
+          },
+          {
+            "name": "question",
+            "type": "string"
+          },
+          {
+            "name": "close_ts",
+            "type": "i64"
+          },
+          {
+            "name": "resolve_after_ts",
+            "type": "i64"
+          },
+          {
+            "name": "source",
+            "type": {
+              "defined": {
+                "name": "ResolutionSource"
+              }
+            }
+          },
+          {
+            "name": "family",
+            "docs": [
+              "false = Global (curator only), true = Family (the creator's own kids)."
+            ],
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GoalApproved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "match_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GoalProposed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "child",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GoalResolved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "achieved",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LimitRequest",
+      "docs": [
+        "\"Ask my parent\": PDA [\"limit_req\", child_profile, nonce]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "child",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u32"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "requested_value",
+            "type": "u64"
+          },
+          {
+            "name": "reason_code",
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "docs": [
+              "0 = pending, 1 = approved, 2 = denied."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LimitRequested",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "child",
+            "type": "pubkey"
+          },
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "requested_value",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LimitResponded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "child",
+            "type": "pubkey"
+          },
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "approved",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Market",
+      "docs": [
+        "A YES/NO question with parimutuel pools. Seeds give odds before anyone predicts."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "scope",
+            "type": {
+              "defined": {
+                "name": "Scope"
+              }
+            }
+          },
+          {
+            "name": "category",
+            "type": "u8"
+          },
+          {
+            "name": "question",
+            "type": "string"
+          },
+          {
+            "name": "close_ts",
+            "type": "i64"
+          },
+          {
+            "name": "resolve_after_ts",
+            "type": "i64"
+          },
+          {
+            "name": "source",
+            "type": {
+              "defined": {
+                "name": "ResolutionSource"
+              }
+            }
+          },
+          {
+            "name": "seed_yes",
+            "type": "u64"
+          },
+          {
+            "name": "seed_no",
+            "type": "u64"
+          },
+          {
+            "name": "yes_pool",
+            "type": "u64"
+          },
+          {
+            "name": "no_pool",
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "MarketStatus"
+              }
+            }
+          },
+          {
+            "name": "outcome",
+            "type": {
+              "option": "bool"
+            }
+          },
+          {
+            "name": "evidence_uri",
+            "type": "string"
+          },
+          {
+            "name": "goal_stake",
+            "docs": [
+              "Personal Goals only."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "match_bps",
+            "type": "u16"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarketCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarketResolved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarketStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "PendingApproval"
+          },
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Resolved"
+          },
+          {
+            "name": "Cancelled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ParentProfile",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "parent",
+            "type": "pubkey"
+          },
+          {
+            "name": "child_count",
+            "type": "u8"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Policy",
+      "docs": [
+        "Rules a parent sets for one child. Only the parent can change them."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "allowed_categories",
+            "docs": [
+              "Bit i set = category i allowed."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "max_stake_per_market",
+            "type": "u64"
+          },
+          {
+            "name": "weekly_loss_cap",
+            "docs": [
+              "Points at risk plus points lost in one week must stay at or below this."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "max_open_positions",
+            "type": "u8"
+          },
+          {
+            "name": "cooldown_after_losses",
+            "docs": [
+              "This many losses in a row start a cooldown."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "cooldown_seconds",
+            "type": "u32"
+          },
+          {
+            "name": "allowed_hours_start",
+            "type": "u8"
+          },
+          {
+            "name": "allowed_hours_end",
+            "type": "u8"
+          },
+          {
+            "name": "utc_offset_minutes",
+            "type": "i16"
+          },
+          {
+            "name": "weekly_allowance",
+            "type": "u64"
+          },
+          {
+            "name": "refund_on_fail_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PolicyUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "parent",
+            "type": "pubkey"
+          },
+          {
+            "name": "child",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Position",
+      "docs": [
+        "One child's stake in one market: PDA [\"position\", market, child_profile]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "child",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": "bool"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "placed_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PredictionPlaced",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "child",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": "bool"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ResolutionSource",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Manual"
+          },
+          {
+            "name": "Resolver",
+            "fields": [
+              {
+                "name": "location_lat_e4",
+                "type": "i32"
+              },
+              {
+                "name": "location_lon_e4",
+                "type": "i32"
+              },
+              {
+                "name": "metric",
+                "type": "u8"
+              },
+              {
+                "name": "threshold_e2",
+                "type": "i32"
+              },
+              {
+                "name": "comparator",
+                "type": "u8"
+              },
+              {
+                "name": "date",
+                "type": "i64"
+              }
+            ]
+          },
+          {
+            "name": "Pyth",
+            "fields": [
+              {
+                "name": "feed_id",
+                "type": {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                }
+              },
+              {
+                "name": "threshold",
+                "type": "i64"
+              },
+              {
+                "name": "expo",
+                "type": "i32"
+              },
+              {
+                "name": "comparator",
+                "type": "u8"
+              },
+              {
+                "name": "max_age_secs",
+                "docs": [
+                  "Settlement window: the price must be published within this many seconds after",
+                  "`resolve_after_ts`. If nobody settles in time, anyone may cancel (refunds)."
+                ],
+                "type": "u32"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Scope",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Global"
+          },
+          {
+            "name": "Family",
+            "fields": [
+              {
+                "name": "parent",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
+            "name": "Goal",
+            "fields": [
+              {
+                "name": "parent",
+                "type": "pubkey"
+              },
+              {
+                "name": "child",
+                "type": "pubkey"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stats",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wins",
+            "type": "u32"
+          },
+          {
+            "name": "losses",
+            "type": "u32"
+          },
+          {
+            "name": "current_streak",
+            "type": "u32"
+          },
+          {
+            "name": "best_streak",
+            "type": "u32"
+          },
+          {
+            "name": "consecutive_losses",
+            "type": "u8"
+          },
+          {
+            "name": "cooldown_until",
+            "type": "i64"
+          },
+          {
+            "name": "open_positions",
+            "type": "u8"
+          },
+          {
+            "name": "week_index",
+            "type": "u64"
+          },
+          {
+            "name": "week_at_risk",
+            "type": "u64"
+          },
+          {
+            "name": "week_lost",
+            "type": "u64"
+          },
+          {
+            "name": "last_allowance_ts",
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}

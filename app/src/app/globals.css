@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #fff8ec;
+  --paper: #ffffff;
+  --ink: #2b2148;
+  --ink-soft: #5d5578;
+  --muted: #8f88a6;
+  --line: #f0e4cf;
+  --line-strong: #e6d4b4;
+  --honey: #ffc53d;
+  --honey-deep: #f0a614;
+  --honey-soft: #fff1c9;
+  --yes: #2fbf84;
+  --yes-deep: #1f9a68;
+  --yes-soft: #dcf6ea;
+  --no: #ff6f61;
+  --no-deep: #e04f42;
+  --no-soft: #ffe5e1;
+  --grape: #7c6bf2;
+  --grape-deep: #5d4bd6;
+  --grape-soft: #ece8ff;
+  --sky: #4bb3f5;
+  --sky-soft: #e3f4ff;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-honey: var(--honey);
+  --color-honey-deep: var(--honey-deep);
+  --color-honey-soft: var(--honey-soft);
+  --color-yes: var(--yes);
+  --color-yes-deep: var(--yes-deep);
+  --color-yes-soft: var(--yes-soft);
+  --color-no: var(--no);
+  --color-no-deep: var(--no-deep);
+  --color-no-soft: var(--no-soft);
+  --color-grape: var(--grape);
+  --color-grape-deep: var(--grape-deep);
+  --color-grape-soft: var(--grape-soft);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --font-display: var(--font-baloo);
+  --font-sans: var(--font-nunito);
+}
+
+html {
+  background: var(--cream);
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--cream);
+  /* Faint honeycomb, like light through a hive. */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'><path d='M28 0l28 16v32L28 64 0 48V16zM28 64l28 16v32M28 64L0 80v32' fill='none' stroke='%23f2e3c4' stroke-width='1.2' opacity='.55'/></svg>");
+  background-size: 56px 97px;
+  color: var(--ink);
+  font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-baloo), ui-rounded, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--honey-soft);
+}
+
+@layer components {
+/* Sticker-style surfaces and chunky press-able buttons. */
+.card {
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 6px 0 var(--line);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 18px;
+  padding: 0.8rem 1.4rem;
+  font-family: var(--font-baloo), ui-rounded, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(4px);
+}
+.btn:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+  opacity: 0.55;
+}
+.btn-honey {
+  background: var(--honey);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--honey-deep);
+}
+.btn-honey:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--honey-deep);
+}
+.btn-yes {
+  background: var(--yes);
+  color: white;
+  box-shadow: 0 5px 0 var(--yes-deep);
+}
+.btn-yes:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--yes-deep);
+}
+.btn-no {
+  background: var(--no);
+  color: white;
+  box-shadow: 0 5px 0 var(--no-deep);
+}
+.btn-no:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--no-deep);
+}
+.btn-grape {
+  background: var(--grape);
+  color: white;
+  box-shadow: 0 5px 0 var(--grape-deep);
+}
+.btn-grape:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--grape-deep);
+}
+.btn-ghost {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--line-strong);
+  box-shadow: 0 4px 0 var(--line-strong);
+}
+.btn-ghost:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--line-strong);
+}
+
+.input {
+  width: 100%;
+  border-radius: 16px;
+  border: 2px solid var(--line-strong);
+  background: var(--paper);
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input:focus {
+  border-color: var(--honey-deep);
+  box-shadow: 0 0 0 4px var(--honey-soft);
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+}
+
+/* Motion: a gentle entrance, a buzzing bee and a happy pop on wins. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rise-1 { animation-delay: 0.05s; }
+.rise-2 { animation-delay: 0.12s; }
+.rise-3 { animation-delay: 0.2s; }
+.rise-4 { animation-delay: 0.28s; }
+.rise-5 { animation-delay: 0.36s; }
+
+@keyframes buzz {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+.buzz {
+  animation: buzz 2.4s ease-in-out infinite;
+}
+
+@keyframes flap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.55); }
+}
+.wing {
+  transform-origin: center bottom;
+  transform-box: fill-box;
+  animation: flap 0.18s linear infinite;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.pop {
+  animation: pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.12) rotate(3deg); }
+}
+.flame {
+  display: inline-block;
+  animation: flicker 1.2s ease-in-out infinite;
+}
+
+/* Wallet adapter button, restyled to match. */
+.wallet-adapter-button-trigger,
+.wallet-adapter-button {
+  font-family: var(--font-baloo), ui-rounded, sans-serif !important;
+  font-weight: 700 !important;
+  border-radius: 18px !important;
+  height: 48px !important;
+  background: var(--grape) !important;
+  box-shadow: 0 5px 0 var(--grape-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .buzz, .wing, .pop, .flame {
+    animation: none;
+  }
+}

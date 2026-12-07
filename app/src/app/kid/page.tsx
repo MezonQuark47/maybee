@@ -1,0 +1,206 @@
+"use client";
+
+import { useState } from "react";
+
+import { KidShell } from "@/components/kid/KidShell";
+import { MarketCard } from "@/components/kid/MarketCard";
+import { RefusalModal, type Refusal } from "@/components/kid/RefusalModal";
+import { Button, Card, EmptyState } from "@/components/ui";
+import { CATEGORIES, categoryInfo, isAllowed } from "@/lib/maybee/categories";
+import { celebrate } from "@/lib/maybee/confetti";
+import { clockTime, MaybeeError } from "@/lib/maybee/errors";
+import { useMaybee, useNow } from "@/lib/maybee/hooks";
+import { settledPayout } from "@/lib/maybee/rules";
+import { backend } from "@/lib/maybee/backend";
+import { positionKey } from "@/lib/maybee/store";
+import { Category, type ChildProfile, type Market } from "@/lib/maybee/types";
+
+const visibleTo = (m: Market, child: ChildProfile) =>
+  m.scope.kind === "global" || (m.scope.kind === "family" && m.scope.parent === child.parent);
+
+function AllowanceCard({ child, signer, now, onRefusal }: { child: ChildProfile; signer: string; now: number; onRefusal: (r: Refusal) => void }) {
+  const next = child.stats.lastAllowanceTs ? child.stats.lastAllowanceTs + 7 * 86_400 : 0;
+  const ready = now >= next;
+  if (child.policy.weeklyAllowance <= 0) return null;
+  return (
+    <Card className="flex flex-wrap items-center gap-4 bg-honey-soft p-5">
+      <span className="text-4xl">🎁</span>
+      <div className="flex-1">
+        <div className="font-display text-xl font-extrabold">Weekly allowance: {child.policy.weeklyAllowance} points</div>
+        <div className="text-sm font-bold text-ink-soft">
+          {ready ? "It's ready for you!" : `Next one in ${Math.ceil((next - now) / 86_400)} day(s).`}
+        </div>
+      </div>
+      <Button
+        disabled={!ready}
+        onClick={async () => {
+          try {
+            await backend.claimAllowance(signer, child.id);
+            void celebrate();
+          } catch (e) {
+            if (e instanceof MaybeeError) onRefusal({ code: e.code, params: e.params });
+          }
+        }}
+      >
+        Claim +{child.policy.weeklyAllowance}
+      </Button>
+    </Card>
+  );
+}
+
+function ResultsToCollect({ child }: { child: ChildProfile }) {
+  const state = useMaybee();
+  const ready = Object.values(state.positions)
+    .filter((p) => p.child === child.id)
+    .map((p) => ({ p, m: state.markets[p.market] }))
+    .filter(({ m }) => m && (m.status === "resolved" || m.status === "cancelled"));
+  if (!ready.length) return null;
+
+  return (
+    <section>
+      <h2 className="mb-4 font-display text-3xl font-extrabold">Results are in! 🎉</h2>
+      <div className="grid gap-4 md:grid-cols-2">
+        {ready.map(({ p, m }) => {
+          const payout = settledPayout(m, p, child.policy.refundOnFailBps);
+          const isGoal = m.scope.kind === "goal";
+          const won = m.status === "resolved" && (isGoal ? m.outcome === true : p.side === m.outcome);
+          const title =
+            m.status === "cancelled" ? "This one was cancelled" : won ? "You were right!" : isGoal ? "Not this time" : "Not this time";
+          return (
+            <Card key={positionKey(p.market, p.child)} className={`pop p-6 ${won ? "bg-yes-soft" : ""}`}>
+              <div className="text-sm font-extrabold text-muted">
+                {categoryInfo(m.category).emoji} {m.status === "resolved" ? `Answer: ${m.outcome ? "YES" : "NO"}` : "Refund"}
+              </div>
+              <div className="mt-1 font-display text-xl leading-tight font-extrabold">{m.question}</div>
+              <div className="mt-3 font-display text-2xl font-extrabold">{won ? "🏆 " : m.status === "cancelled" ? "↩️ " : "🌱 "}{title}</div>
+              <p className="text-sm font-bold text-ink-soft">
+                {won || m.status === "cancelled"
+                  ? `You get ${payout} points back.`
+                  : payout > 0
+                    ? `You keep ${payout} points. Try again next time!`
+                    : "Every guess teaches something. Try again!"}
+              </p>
+              <Button
+                tone={won ? "yes" : "ghost"}
+                className="mt-4"
+                onClick={async () => {
+                  await backend.claim(m.id, child.id);
+                  if (won) void celebrate();
+                }}
+              >
+                {payout > 0 ? `Collect ${payout} points` : "OK"}
+              </Button>
+            </Card>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
+  const state = useMaybee();
+  const now = useNow(1_000);
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
+
+  const markets = Object.values(state.markets)
+    .filter((m) => visibleTo(m, child) && m.scope.kind !== "goal")
+    .sort((a, b) => a.closeTs - b.closeTs);
+  const allowed = markets.filter((m) => isAllowed(child.policy.allowedCategories, m.category));
+  const openNow = allowed.filter((m) => m.status === "open" && now < m.closeTs);
+  const waiting = allowed.filter(
+    (m) => m.status === "open" && now >= m.closeTs && state.positions[positionKey(m.id, child.id)]
+  );
+  const lockedCategories = CATEGORIES.filter(
+    (c) => c.id !== Category.Goals && !isAllowed(child.policy.allowedCategories, c.id)
+  );
+  const cooling = child.stats.cooldownUntil > now;
+
+  return (
+    <>
+      {!child.active && (
+        <Card className="bg-no-soft p-5 font-bold">⏸️ Your account is paused by your parent.</Card>
+      )}
+      {cooling && (
+        <Card className="bg-grape-soft p-5 font-bold">
+          🌙 Time for a little break. You can play again at {clockTime(child.stats.cooldownUntil, child.policy.utcOffsetMinutes)}.
+        </Card>
+      )}
+
+      <AllowanceCard child={child} signer={signer} now={now} onRefusal={setRefusal} />
+      <ResultsToCollect child={child} />
+
+      <section>
+        <h2 className="mb-4 font-display text-3xl font-extrabold">Today&apos;s questions</h2>
+        {openNow.length === 0 ? (
+          <EmptyState emoji="🐝" title="No questions right now" body="New questions arrive soon. Check back later!" />
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {openNow.map((m) => (
+              <MarketCard
+                key={m.id}
+                market={m}
+                child={child}
+                position={state.positions[positionKey(m.id, child.id)]}
+                signer={signer}
+                now={now}
+                onRefusal={setRefusal}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {waiting.length > 0 && (
+        <section>
+          <h2 className="mb-4 font-display text-3xl font-extrabold">Waiting for results ⏳</h2>
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {waiting.map((m) => (
+              <MarketCard
+                key={m.id}
+                market={m}
+                child={child}
+                position={state.positions[positionKey(m.id, child.id)]}
+                signer={signer}
+                now={now}
+                onRefusal={setRefusal}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {lockedCategories.length > 0 && (
+        <section>
+          <h2 className="mb-1 font-display text-2xl font-extrabold">More topics</h2>
+          <p className="mb-4 text-sm font-bold text-ink-soft">These are switched off. You can ask your parent!</p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {lockedCategories.map((c) => {
+              const count = markets.filter((m) => m.category === c.id && m.status === "open").length;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setRefusal({ code: "CategoryNotAllowed", params: { category: c.id } })}
+                  className="rounded-[28px] border-2 border-dashed border-line-strong bg-white/50 p-5 text-left grayscale transition hover:grayscale-0"
+                >
+                  <div className="text-3xl">{c.emoji}</div>
+                  <div className="mt-2 font-display text-lg font-extrabold">{c.name}</div>
+                  <div className="text-xs font-bold text-muted">
+                    {count} question{count === 1 ? "" : "s"} · 🔒 Ask my parent
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <RefusalModal refusal={refusal} child={child} signer={signer} onClose={() => setRefusal(null)} />
+    </>
+  );
+}
+
+export default function KidPage() {
+  return <KidShell>{(ctx) => <KidHome {...ctx} />}</KidShell>;
+}
