@@ -53,7 +53,7 @@ export function PinPad({
           <span
             key={i}
             className={`h-5 w-5 rounded-full border-2 transition ${
-              i < pin.length ? "scale-110 border-honey-deep bg-honey" : "border-line-strong bg-white"
+              i < pin.length ? "scale-110 border-honey-deep bg-honey" : "border-line-strong bg-paper"
             } ${i >= 4 && pin.length < 5 && i >= pin.length ? "opacity-40" : ""}`}
           />
         ))}

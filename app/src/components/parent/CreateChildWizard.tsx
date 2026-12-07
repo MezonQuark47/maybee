@@ -22,7 +22,7 @@ export function InviteCard({ link, nickname, avatar, onDone }: { link: string; n
   return (
     <Card className="pop p-8">
       <div className="grid items-center gap-8 md:grid-cols-[auto_1fr]">
-        <div className="rounded-3xl border-2 border-line bg-white p-4">
+        <div className="rounded-3xl border-2 border-line bg-paper p-4">
           <QRCodeSVG value={link} size={220} level="L" marginSize={1} />
         </div>
         <div>
@@ -138,7 +138,7 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
                   type="button"
                   onClick={() => setAvatarId(i)}
                   className={`flex aspect-square items-center justify-center rounded-2xl border-2 text-3xl transition ${
-                    avatarId === i ? "scale-105 border-honey-deep bg-honey-soft" : "border-line bg-white hover:bg-cream"
+                    avatarId === i ? "scale-105 border-honey-deep bg-honey-soft" : "border-line bg-paper hover:bg-cream"
                   }`}
                   aria-label={`Avatar ${i + 1}`}
                 >
@@ -180,7 +180,7 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
           </div>
           {pin2.length > 0 && !pinOk && <p className="text-sm font-bold text-no-deep">The PINs don&apos;t match yet.</p>}
 
-          <div className="flex items-center justify-between rounded-2xl bg-cream px-5 py-4">
+          <div className="flex items-center justify-between rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
             <div>
               <div className="font-display text-lg font-bold">Starting points</div>
               <div className="text-sm text-ink-soft">Play points only. They can never be bought or cashed out.</div>

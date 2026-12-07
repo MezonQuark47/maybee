@@ -6,16 +6,16 @@ Built for the Solana Foundation "Perps and Prediction Markets" hackathon. It run
 
 - Program (devnet): [`6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA`](https://explorer.solana.com/address/6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA?cluster=devnet)
 - Stack: Anchor 1.2.2 (Rust), Next.js 16 + Tailwind 4, `@anchor-lang/core`, Solana wallet adapter, Pyth on-chain price accounts, Open-Meteo
-- Design:
-  - The landing page is a picture book whose pages turn as you scroll.
-  - The app is "A Day in the Sky": its sky follows the local clock, and it turns to night at a kid's bedtime.
+- Design: one picture book under a living sky.
+  - The landing page is the book: its pages turn as you scroll, and the sky behind it moves from morning to evening.
+  - The app's pages share its paper, ink and watercolour. Their sky follows the local clock and turns to night at a kid's bedtime.
 
 ## Screenshots
 
 | The storybook landing page | Chapter three: rules a grown-up sets |
 |---|---|
 | ![Storybook landing page](docs/screenshots/01-landing.jpg) | ![The rules chapter of the book](docs/screenshots/02-story.jpg) |
-| **Kid zone under an evening sky** | **Bedtime: play hours, enforced on-chain** |
+| **Kid zone: "this book belongs to…"** | **Bedtime: play hours, enforced on-chain** |
 | ![Kid zone](docs/screenshots/03-kid-zone.jpg) | ![Bedtime in the kid zone](docs/screenshots/04-bedtime.jpg) |
 
 ![Parent rules: topics and limits checked by the Solana program](docs/screenshots/05-parent-rules.jpg)

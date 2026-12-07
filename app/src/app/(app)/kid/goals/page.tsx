@@ -66,7 +66,7 @@ function ProposeGoal({ child, signer, onRefusal }: { child: ChildProfile; signer
             type="button"
             onClick={() => setTitle(g.title)}
             className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left font-bold transition ${
-              title === g.title ? "border-honey-deep bg-honey-soft" : "border-line bg-white hover:bg-cream"
+              title === g.title ? "border-honey-deep bg-honey-soft" : "border-line bg-paper hover:bg-cream"
             }`}
           >
             <span className="text-2xl">{g.emoji}</span>
@@ -95,14 +95,14 @@ function ProposeGoal({ child, signer, onRefusal }: { child: ChildProfile; signer
             type="button"
             onClick={() => setDeadline(d.seconds)}
             className={`rounded-full border-2 px-4 py-2 text-sm font-bold ${
-              deadline === d.seconds ? "border-ink bg-ink text-white" : "border-line bg-white"
+              deadline === d.seconds ? "border-ink bg-ink text-white" : "border-line bg-paper"
             }`}
           >
             {d.label}
           </button>
         ))}
       </div>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-cream px-5 py-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
         <span className="font-display text-lg font-bold">Points to back it</span>
         <Stepper value={Math.min(stake, maxStake)} min={1} max={maxStake} onChange={setStake} />
       </div>
@@ -116,7 +116,7 @@ function ProposeGoal({ child, signer, onRefusal }: { child: ChildProfile; signer
 
 function GoalItem({ m, now }: { m: Market; now: number }) {
   return (
-    <li className="rounded-2xl bg-cream px-5 py-4">
+    <li className="rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
       <div className="font-display text-lg leading-tight font-bold">{m.question}</div>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-sm font-bold text-ink-soft">
         <span>{m.goalStake} points</span>
@@ -124,7 +124,7 @@ function GoalItem({ m, now }: { m: Market; now: number }) {
         {m.status === "open" && (
           <>
             {m.matchBps > 0 && <Pill className="bg-yes-soft text-yes-deep">Bonus {m.matchBps / 10_000}x</Pill>}
-            <Pill className="bg-white text-ink">
+            <Pill className="bg-paper text-ink">
               {now < m.resolveAfterTs ? `⏱ ${countdown(m.resolveAfterTs, now)}` : "Your parent will check soon"}
             </Pill>
           </>
@@ -134,7 +134,7 @@ function GoalItem({ m, now }: { m: Market; now: number }) {
             {m.outcome ? "Achieved! 🎉" : "Not this time"}
           </Pill>
         )}
-        {m.status === "cancelled" && <Pill className="bg-white text-muted">Not approved, points returned</Pill>}
+        {m.status === "cancelled" && <Pill className="bg-paper text-muted">Not approved, points returned</Pill>}
       </div>
     </li>
   );

@@ -1,49 +1,57 @@
-import type { CSSProperties } from "react";
-
 import type { SkyPhase } from "@/lib/maybee/sky";
 
-import { Cloud } from "./Cloud";
+import { CLOUD_PATH } from "./Cloud";
 
+const INK = "#33261d";
+// Clouds stay in the margins so they never sit behind the header or the page title.
 const CLOUDS = [
-  { left: "3%", top: "15%", width: 210, dur: "32s" },
-  { left: "57%", top: "7%", width: 270, dur: "40s" },
-  { left: "31%", top: "30%", width: 150, dur: "26s" },
-  { left: "79%", top: "38%", width: 190, dur: "36s" },
+  { left: "1.5%", top: "86px", width: 170 },
+  { left: "86%", top: "128px", width: 150 },
 ];
-const STARS = Array.from({ length: 46 }, (_, i) => ({
-  left: `${(i * 73 + 11) % 100}%`,
-  top: `${(i * 37 + 5) % 72}%`,
-  size: i % 5 === 0 ? 3.5 : 2.5,
-  delay: `${(i % 9) * 0.37}s`,
+const STARS = Array.from({ length: 28 }, (_, i) => ({
+  left: `${(i * 37 + 7) % 100}%`,
+  top: `${(i * 53 + 11) % 62}%`,
+  delay: `${(i % 7) * 0.45}s`,
+  size: i % 4 === 0 ? 15 : 10,
 }));
 
-/** The sky behind every app page: a gradient for the phase, sun or moon, drifting clouds and hills. */
+/** The watercolour sky painted at the top of every app page, like a picture-book illustration. */
 export function SkyBackdrop({ phase }: { phase: SkyPhase }) {
   return (
-    <div className="sky-backdrop" data-phase={phase} aria-hidden>
+    <div className="sky-band" data-phase={phase} aria-hidden>
       <div className="sky-stars">
         {STARS.map((s, i) => (
-          <span
-            key={i}
-            className="sky-star"
-            style={{ left: s.left, top: s.top, width: s.size, height: s.size, animationDelay: s.delay }}
-          />
+          <span key={i} className="sky-star" style={{ left: s.left, top: s.top, fontSize: s.size, animationDelay: s.delay }}>
+            ✦
+          </span>
         ))}
       </div>
       <div className="sky-sun" />
       <div className="sky-moon" />
       {CLOUDS.map((c, i) => (
-        <div
-          key={i}
-          className="sky-cloud"
-          style={{ left: c.left, top: c.top, width: c.width, "--dur": c.dur } as CSSProperties}
-        >
-          <Cloud />
+        <div key={i} className="sky-cloud" style={{ left: c.left, top: c.top, width: c.width }}>
+          <svg viewBox="0 0 160 80">
+            <path d={CLOUD_PATH} fill="#fffaf0" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" filter="url(#ink-wobble)" />
+          </svg>
         </div>
       ))}
-      <svg className="sky-hills" viewBox="0 0 1440 140" preserveAspectRatio="none">
-        <path d="M0 70 C240 20 480 34 720 64 S1200 26 1440 56 V140 H0Z" fill="#bfe6ad" />
-        <path d="M0 104 C300 64 560 78 820 104 S1260 84 1440 98 V140 H0Z" fill="#9fd897" />
+      <svg className="sky-hills" viewBox="0 0 1440 110" preserveAspectRatio="none">
+        <path
+          className="hill-back"
+          d="M0 54 C220 14 420 30 640 52 S1080 16 1440 44 V110 H0Z"
+          fill="#c7dcb2"
+          stroke={INK}
+          strokeWidth="2.5"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          className="hill-front"
+          d="M0 84 C260 54 520 66 780 86 S1240 62 1440 76 V110 H0Z"
+          fill="#a9c99a"
+          stroke={INK}
+          strokeWidth="2.5"
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
     </div>
   );

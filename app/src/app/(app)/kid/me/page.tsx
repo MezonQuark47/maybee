@@ -29,8 +29,12 @@ const badgesFor = (child: ChildProfile, history: HistoryItem[], placedAny: boole
 function KidMe({ child }: { child: ChildProfile }) {
   const state = useMaybee();
   const history = state.history[child.id] ?? [];
-  const placedAny = state.activity.some((e) => e.kind === "PredictionPlaced" && e.child === child.id);
   const decided = child.stats.wins + child.stats.losses;
+  // Claimed guesses leave the open-position feed, so settled results and history count too.
+  const placedAny =
+    decided > 0 ||
+    history.length > 0 ||
+    state.activity.some((e) => e.kind === "PredictionPlaced" && e.child === child.id);
   const accuracy = decided ? Math.round((child.stats.wins / decided) * 100) : 0;
   const badges = badgesFor(child, history, placedAny);
 
@@ -64,7 +68,7 @@ function KidMe({ child }: { child: ChildProfile }) {
         ) : (
           <ul className="space-y-2">
             {history.slice(0, 30).map((h) => (
-              <li key={`${h.market}-${h.ts}`} className="surface flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
+              <li key={`${h.market}-${h.ts}`} className="surface flex items-center gap-3 rounded-2xl bg-paper px-4 py-3 shadow-sm">
                 <span className="text-xl">{categoryInfo(h.category).emoji}</span>
                 <span className="flex-1 font-bold">{h.question}</span>
                 <span className={`font-display text-lg font-bold ${h.won ? "text-yes-deep" : "text-muted"}`}>

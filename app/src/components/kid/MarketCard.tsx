@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Button, Pill, Stepper } from "@/components/ui";
+import { Button, Stepper } from "@/components/ui";
 import { categoryInfo } from "@/lib/maybee/categories";
 import { MaybeeError } from "@/lib/maybee/errors";
 import { countdown } from "@/lib/maybee/hooks";
@@ -18,12 +18,12 @@ export function OddsBar({ market }: { market: Market }) {
   const chance = yesChance(market);
   return (
     <div>
-      <div className="flex justify-between text-sm font-bold">
+      <div className="flex justify-between font-display text-sm font-bold">
         <span className="text-yes-deep">YES {chance}%</span>
         <span className="text-no-deep">NO {100 - chance}%</span>
       </div>
-      <div className="mt-1.5 flex h-3.5 overflow-hidden rounded-full bg-no-soft">
-        <div className="h-full rounded-full bg-yes transition-all duration-500" style={{ width: `${chance}%` }} />
+      <div className="mt-1.5 flex h-3.5 overflow-hidden rounded-full border-2 border-ink bg-[var(--stamp-no)]">
+        <div className="h-full border-r-2 border-ink bg-[var(--stamp-yes)] transition-all duration-500" style={{ width: `${chance}%` }} />
       </div>
     </div>
   );
@@ -106,25 +106,23 @@ export function MarketCard({
   return (
     <article className="card flex flex-col p-6">
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: info.tint }}>
+        <span className="rounded-md border-2 border-ink px-2.5 py-0.5 text-sm font-bold" style={{ background: info.tint }}>
           {info.emoji} {info.name}
         </span>
-        <span className="text-sm font-bold text-muted">
+        <span className="font-hand text-lg text-ink-soft">
           {open ? `⏱ ${countdown(market.closeTs, now)}` : market.status === "open" ? "⏳ waiting" : ""}
         </span>
       </div>
-      <h3 className="mt-3 font-display text-2xl leading-tight font-bold">{market.question}</h3>
-      <p className="mt-1 text-xs font-bold text-muted">{sourceLabel(market.source)}</p>
+      <h3 className="mt-3 font-display text-[1.6rem] leading-[1.1] font-bold">{market.question}</h3>
+      <p className="font-hand mt-1 text-base text-ink-soft">{sourceLabel(market.source)}</p>
       <div className="mt-4">
         <OddsBar market={market} />
       </div>
 
       {position && (
-        <div className="mt-4">
-          <Pill className={position.side ? "bg-yes-soft text-yes-deep" : "bg-no-soft text-no-deep"}>
-            Your guess: {position.side ? "YES" : "NO"} · {position.amount} points
-          </Pill>
-        </div>
+        <p className={`font-hand mt-3 text-lg ${position.side ? "text-yes-deep" : "text-no-deep"}`}>
+          ✓ Your guess: {position.side ? "YES" : "NO"} with {position.amount} points
+        </p>
       )}
 
       {open ? (
@@ -148,12 +146,12 @@ export function MarketCard({
             </Button>
           </div>
           {side !== null && (
-            <div className="pop space-y-3 rounded-2xl bg-cream p-4">
+            <div className="pop space-y-3 rounded-xl border-2 border-dashed border-line-strong bg-cream/60 p-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-bold text-ink-soft">How many points?</span>
+                <span className="font-hand text-lg text-ink-soft">How many points?</span>
                 <Stepper value={stake} min={1} max={room} onChange={setAmount} />
               </div>
-              <p className="text-center font-bold">
+              <p className="font-hand text-center text-xl">
                 If you&apos;re right, you get about <span className="text-honey-deep">{payout} points</span> 🍯
               </p>
               <Button tone={side ? "yes" : "no"} className="w-full" disabled={busy} onClick={place}>
@@ -163,7 +161,7 @@ export function MarketCard({
           )}
         </div>
       ) : market.status === "open" ? (
-        <div className="mt-5 rounded-2xl bg-cream p-4 text-center">
+        <div className="mt-5 rounded-xl border-2 border-dashed border-line-strong bg-cream/60 p-4 text-center">
           {missedPriceWindow(market, now) ? (
             <>
               <p className="font-bold text-ink-soft">Nobody checked the price in time, so this question is cancelled.</p>
@@ -181,14 +179,14 @@ export function MarketCard({
               )}
             </>
           ) : isAutomatic(market) ? (
-            <p className="font-bold text-ink-soft">The result can be checked in {countdown(market.resolveAfterTs, now)}.</p>
+            <p className="font-hand text-lg text-ink-soft">The result can be checked in {countdown(market.resolveAfterTs, now)}.</p>
           ) : (
-            <p className="font-bold text-ink-soft">A grown-up will share the answer soon.</p>
+            <p className="font-hand text-lg text-ink-soft">A grown-up will share the answer soon.</p>
           )}
         </div>
       ) : null}
 
-      {note && <p className="mt-3 text-center text-sm font-bold text-grape-deep">{note}</p>}
+      {note && <p className="font-hand mt-3 text-center text-lg text-grape-deep">{note}</p>}
     </article>
   );
 }

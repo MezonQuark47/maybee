@@ -35,12 +35,12 @@ export function ActivityFeed({ events, limit = 12 }: { events: ActivityEvent[]; 
     return <EmptyState emoji="🌱" title="Nothing yet" body="Guesses, goals and requests will show up here." />;
   }
   return (
-    <ul className="space-y-2">
+    <ul className="card margin-line divide-y divide-dashed divide-line-strong py-1 pr-5 pl-14">
       {events.slice(0, limit).map((e) => (
-        <li key={e.id} className="surface flex items-start gap-3 rounded-2xl bg-white/80 px-4 py-3">
-          <span className="text-xl">{ICON[e.kind]}</span>
-          <span className="flex-1 text-sm font-bold text-ink-soft">{e.text}</span>
-          <span className="shrink-0 text-xs font-bold text-muted">{ago(e.ts)}</span>
+        <li key={e.id} className="flex items-start gap-3 py-2.5">
+          <span className="text-lg">{ICON[e.kind]}</span>
+          <span className="flex-1 text-[15px] text-ink">{e.text}</span>
+          <span className="font-hand shrink-0 text-base text-ink-soft">{ago(e.ts)}</span>
         </li>
       ))}
     </ul>

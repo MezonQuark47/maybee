@@ -18,7 +18,7 @@ export function Card({ className = "", children }: { className?: string; childre
 
 export function Pill({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${className}`}>
+    <span className={`inline-flex items-center gap-1 rounded-md border-[1.5px] border-ink/60 px-2 py-0.5 text-xs font-bold ${className}`}>
       {children}
     </span>
   );
@@ -43,12 +43,12 @@ export function Toggle({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-9 w-16 shrink-0 rounded-full border-2 transition ${
-        checked ? "border-yes-deep bg-yes" : "border-line-strong bg-line"
+      className={`relative h-9 w-16 shrink-0 rounded-full border-2 border-ink transition ${
+        checked ? "bg-[var(--stamp-yes)]" : "bg-cream"
       } disabled:opacity-50`}
     >
       <span
-        className={`absolute top-1/2 h-7 w-7 -translate-y-1/2 rounded-full bg-white shadow transition-all ${
+        className={`absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border-2 border-ink bg-paper transition-all ${
           checked ? "left-[calc(100%-1.9rem)]" : "left-0.5"
         }`}
       />
@@ -73,13 +73,13 @@ export function Stepper({
 }) {
   const clamp = (n: number) => Math.max(min, Math.min(max, n));
   return (
-    <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-line-strong bg-white p-1">
+    <div className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-paper p-1">
       <button
         type="button"
         aria-label="Less"
         onClick={() => onChange(clamp(value - step))}
         disabled={value <= min}
-        className="h-10 w-10 rounded-xl bg-honey-soft font-display text-2xl font-bold text-ink disabled:opacity-40"
+        className="h-9 w-9 rounded-full bg-honey-soft font-display text-2xl font-bold text-ink disabled:opacity-40"
       >
         −
       </button>
@@ -92,7 +92,7 @@ export function Stepper({
         aria-label="More"
         onClick={() => onChange(clamp(value + step))}
         disabled={value >= max}
-        className="h-10 w-10 rounded-xl bg-honey-soft font-display text-2xl font-bold text-ink disabled:opacity-40"
+        className="h-9 w-9 rounded-full bg-honey-soft font-display text-2xl font-bold text-ink disabled:opacity-40"
       >
         +
       </button>
@@ -128,20 +128,20 @@ export function Modal({
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="surface rounded-2xl bg-cream px-4 py-3">
-      <div className="text-xs font-bold uppercase tracking-wider text-muted">{label}</div>
+    <div className="rounded-xl border-2 border-dashed border-line-strong bg-paper px-4 py-3">
+      <div className="font-hand text-base leading-none text-ink-soft">{label}</div>
       <div className="font-display text-2xl font-bold">{value}</div>
-      {hint && <div className="text-xs text-muted">{hint}</div>}
+      {hint && <div className="font-hand text-sm text-ink-soft">{hint}</div>}
     </div>
   );
 }
 
 export function EmptyState({ emoji, title, body }: { emoji: string; title: string; body: string }) {
   return (
-    <div className="surface rounded-3xl border-2 border-dashed border-line-strong bg-white/70 px-6 py-10 text-center">
+    <div className="rounded-[18px] border-2 border-dashed border-ink/40 bg-paper/60 px-6 py-10 text-center">
       <div className="text-4xl">{emoji}</div>
       <div className="mt-2 font-display text-xl font-bold">{title}</div>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-ink-soft">{body}</p>
+      <p className="font-hand mx-auto mt-1 max-w-sm text-lg text-ink-soft">{body}</p>
     </div>
   );
 }

@@ -8,7 +8,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 function Row({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-cream px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
       <div className="min-w-48 flex-1">
         <div className="font-display text-lg font-bold">{title}</div>
         <div className="text-sm text-ink-soft">{hint}</div>
@@ -26,12 +26,12 @@ export function TopicToggles({ policy, onChange }: { policy: Policy; onChange: (
         return (
           <label
             key={c.id}
-            className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 px-4 py-3 transition ${
-              on ? "border-yes/40 bg-white" : "border-line bg-cream/70"
+            className={`flex cursor-pointer items-center gap-4 rounded-xl border-2 px-4 py-3 transition ${
+              on ? "border-ink bg-paper shadow-[2px_3px_0_var(--ink)]" : "border-dashed border-ink/35 bg-cream/40"
             }`}
           >
             <span
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink text-2xl"
               style={{ background: c.tint }}
             >
               {c.emoji}

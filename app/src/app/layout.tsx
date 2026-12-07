@@ -1,15 +1,23 @@
 import type { Metadata } from "next";
-import { DynaPuff, Lexend } from "next/font/google";
+import { Fraunces, Gochi_Hand, Literata } from "next/font/google";
 
 import "@solana/wallet-adapter-react-ui/styles.css";
 import "./globals.css";
 
+import { InkFilters } from "@/components/InkFilters";
 import { ChainSigners, TxToaster } from "@/components/providers/ChainSigners";
 import { KidSessionProvider } from "@/components/providers/KidSession";
 import { WalletProviders } from "@/components/providers/WalletProviders";
 
-const dynapuff = DynaPuff({ variable: "--font-dynapuff", subsets: ["latin", "latin-ext"] });
-const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin", "latin-ext"] });
+// One type family for the whole book: Fraunces for titles, Literata for reading, Gochi Hand for notes.
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin", "latin-ext"],
+  axes: ["SOFT", "WONK", "opsz"],
+  style: ["normal", "italic"],
+});
+const literata = Literata({ variable: "--font-literata", subsets: ["latin", "latin-ext"] });
+const gochi = Gochi_Hand({ variable: "--font-gochi", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   title: "Maybee: little guesses, big lessons",
@@ -19,8 +27,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${dynapuff.variable} ${lexend.variable} h-full antialiased`}>
+    <html lang="en" className={`${fraunces.variable} ${literata.variable} ${gochi.variable} h-full antialiased`}>
       <body className="min-h-full">
+        <InkFilters />
         <WalletProviders>
           <KidSessionProvider>
             <ChainSigners />

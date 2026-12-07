@@ -92,10 +92,10 @@ function RequestsPanel({ parent, child }: { parent: string; child: ChildProfile 
       ) : (
         <ul className="mt-4 space-y-3">
           {pending.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center gap-4 rounded-2xl bg-grape-soft px-5 py-4">
+            <li key={r.id} className="sticky-note flex -rotate-[0.8deg] flex-wrap items-center gap-4 rounded-sm px-5 pt-6 pb-4">
               <div className="flex-1">
-                <div className="font-display text-lg font-bold">{describeLimit(r.kind, r.requestedValue)}</div>
-                <div className="text-sm text-ink-soft">“{REASONS[r.reasonCode] ?? "No reason"}”</div>
+                <div className="font-hand text-2xl leading-tight">{describeLimit(r.kind, r.requestedValue)}</div>
+                <div className="font-hand text-lg text-ink-soft">“{REASONS[r.reasonCode] ?? "No reason"}”</div>
               </div>
               <Button tone="ghost" onClick={() => backend.respondLimitRequest(parent, r.id, false)}>
                 Not now
@@ -108,7 +108,7 @@ function RequestsPanel({ parent, child }: { parent: string; child: ChildProfile 
         </ul>
       )}
       {recent.length > 0 && (
-        <ul className="mt-4 space-y-1 text-sm text-ink-soft">
+        <ul className="font-hand mt-4 space-y-1 text-lg text-ink-soft">
           {recent.map((r) => (
             <li key={r.id}>
               {r.status === "approved" ? "✅" : "🙅"} {describeLimit(r.kind, r.requestedValue)}
@@ -124,7 +124,7 @@ function GoalRow({ parent, market, now }: { parent: string; market: Market; now:
   const [note, setNote] = useState("");
   const deadlinePassed = now >= market.resolveAfterTs;
   return (
-    <li className="rounded-2xl bg-sky-soft px-5 py-4">
+    <li className="rounded-xl border-2 border-ink bg-paper px-5 py-4 shadow-[2px_3px_0_var(--ink)]">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1">
           <div className="font-display text-lg leading-tight font-bold">🎯 {market.question}</div>
@@ -140,7 +140,7 @@ function GoalRow({ parent, market, now }: { parent: string; market: Market; now:
       </div>
       {market.status === "pendingApproval" && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold text-ink-soft">Approve with a bonus:</span>
+          <span className="font-hand text-lg text-ink-soft">Approve with a bonus:</span>
           {MATCH_OPTIONS.map((o) => (
             <Button key={o.bps} tone="yes" className="px-4 py-2 text-sm" onClick={() => backend.approveGoal(parent, market.id, o.bps)}>
               {o.label}
@@ -169,7 +169,7 @@ function GoalRow({ parent, market, now }: { parent: string; market: Market; now:
         </div>
       )}
       {market.status === "open" && !deadlinePassed && (
-        <div className="mt-2 text-xs font-bold text-muted">
+        <div className="font-hand mt-2 text-base text-ink-soft">
           Bonus if achieved: {market.matchBps / 10_000}x · You can decide after the deadline.
         </div>
       )}
@@ -226,7 +226,7 @@ function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile 
     <Card className="p-7">
       <h2 className="font-display text-2xl font-bold">Controls</h2>
       <div className="mt-4 grid gap-3">
-        <div className="flex items-center justify-between gap-4 rounded-2xl bg-cream px-5 py-4">
+        <div className="flex items-center justify-between gap-4 rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
           <div>
             <div className="font-display text-lg font-bold">{child.active ? "Account is active" : "Account is paused"}</div>
             <div className="text-sm text-ink-soft">Pausing blocks every guess until you resume.</div>
@@ -235,7 +235,7 @@ function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile 
             {child.active ? "Pause" : "Resume"}
           </Button>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-cream px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
           <div>
             <div className="font-display text-lg font-bold">Bonus points</div>
             <div className="text-sm text-ink-soft">A reward for chores or good days. Play points only.</div>
@@ -245,7 +245,7 @@ function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile 
             <Button onClick={() => backend.grantPoints(parent, child.id, grant)}>Give</Button>
           </div>
         </div>
-        <div className="flex items-center justify-between gap-4 rounded-2xl bg-cream px-5 py-4">
+        <div className="flex items-center justify-between gap-4 rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
           <div>
             <div className="font-display text-lg font-bold">New device key</div>
             <div className="text-sm text-ink-soft">Lost the device? This makes a new invite and the old key stops working.</div>
@@ -299,12 +299,12 @@ function ChildDetail({ parent, childId }: { parent: string; childId: string }) {
 
   return (
     <div className="space-y-8 pt-4">
-      <Link href="/parent" className="text-sm font-bold text-grape">
-        ← Your family
+      <Link href="/parent" className="font-hand text-xl text-grape">
+        ← back to the family book
       </Link>
 
       <Card className="flex flex-wrap items-center gap-6 p-7">
-        <span className="flex h-24 w-24 items-center justify-center rounded-[32px] bg-honey-soft text-6xl">
+        <span className="grid h-[6.4rem] w-24 place-items-center rounded-[50%] border-2 border-ink bg-honey-soft text-6xl shadow-[inset_0_0_0_5px_var(--paper)]">
           {avatarEmoji(child.avatarId)}
         </span>
         <div className="flex-1">
@@ -313,7 +313,7 @@ function ChildDetail({ parent, childId }: { parent: string; childId: string }) {
             {child.active ? <Pill className="bg-yes-soft text-yes-deep">Active</Pill> : <Pill className="bg-no-soft text-no-deep">Paused</Pill>}
             {cooling && <Pill className="bg-grape-soft text-grape-deep">🌙 Break until {clockTime(child.stats.cooldownUntil, child.policy.utcOffsetMinutes)}</Pill>}
           </div>
-          <div className="mt-1 font-display text-2xl font-bold text-honey-deep">{child.points} points</div>
+          <div className="font-hand mt-1 text-2xl text-honey-deep">{child.points} points</div>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label="Wins" value={child.stats.wins} />
@@ -341,7 +341,7 @@ function ChildDetail({ parent, childId }: { parent: string; childId: string }) {
                 const m = state.markets[p.market];
                 if (!m) return null;
                 return (
-                  <li key={positionKey(p.market, p.child)} className="flex items-center gap-3 rounded-2xl bg-cream px-4 py-3">
+                  <li key={positionKey(p.market, p.child)} className="flex items-center gap-3 rounded-xl border-2 border-dashed border-line-strong bg-paper px-4 py-3">
                     <span className="text-xl">{categoryInfo(m.category).emoji}</span>
                     <span className="flex-1 text-sm font-bold">{m.question}</span>
                     <Pill className={p.side ? "bg-yes-soft text-yes-deep" : "bg-no-soft text-no-deep"}>
@@ -357,7 +357,9 @@ function ChildDetail({ parent, childId }: { parent: string; childId: string }) {
       </div>
 
       <section>
-        <h2 className="mb-4 font-display text-2xl font-bold">Activity</h2>
+        <h2 className="mb-4 font-display text-2xl font-bold">
+          <span className="ink-underline">Diary</span>
+        </h2>
         <ActivityFeed events={events} limit={20} />
       </section>
     </div>

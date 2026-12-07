@@ -14,18 +14,19 @@ const NAV = [
   { href: "/admin", label: "Curator" },
 ];
 
+/** A little rubber stamp: play points only. */
 export function PlayPointsBadge() {
   return (
-    <span className="hidden items-center gap-1.5 rounded-full bg-yes-soft px-3 py-1.5 text-xs font-semibold text-yes-deep lg:inline-flex">
-      <span aria-hidden>🎈</span> Play points only · no real money
+    <span className="hidden -rotate-3 rounded-lg border-2 border-dashed border-no-deep/70 bg-paper/80 px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-no-deep uppercase lg:inline-block">
+      Play points only
     </span>
   );
 }
 
-function SkyChip() {
+function SkyNote() {
   const phase = useSkyPhase();
   return (
-    <span className="hidden rounded-full bg-cream px-3 py-1.5 text-xs font-semibold text-ink-soft md:inline-flex">
+    <span className="font-hand hidden rounded-full border-2 border-ink bg-paper px-3 py-1 text-base md:inline-block">
       {PHASE_LABEL[phase]}
     </span>
   );
@@ -33,15 +34,15 @@ function SkyChip() {
 
 function NavLinks({ path }: { path: string | null }) {
   return (
-    <nav className="ml-3 flex items-center gap-1">
+    <nav className="ml-2 flex items-center gap-2">
       {NAV.map((item) => {
         const active = !!path && (path === item.href || path.startsWith(`${item.href}/`));
         return (
           <Link
             key={item.href}
             href={item.href}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-              active ? "bg-ink text-white" : "text-ink-soft hover:bg-sky-soft hover:text-ink"
+            className={`rounded-full border-2 border-ink px-4 py-1.5 font-display text-[15px] font-bold shadow-[0_2px_0_var(--ink)] transition hover:-translate-y-px ${
+              active ? "bg-grape text-[#fbf0d4]" : "bg-paper text-ink"
             }`}
           >
             {item.label}
@@ -59,18 +60,20 @@ function ActiveNavLinks() {
 
 export function SiteHeader() {
   return (
-    <header className="sky-header sticky top-3 z-40 mx-auto mt-3 flex w-[min(1152px,calc(100%-32px))] items-center gap-3 rounded-full bg-white/85 py-2 pr-3 pl-4 shadow-[0_18px_40px_-24px_rgba(29,35,64,0.55)] backdrop-blur-md">
-      <Link href="/" className="flex items-center gap-2" title="Back to the story">
-        <Bee size={40} />
-        <span className="font-display text-2xl font-bold tracking-tight">
-          May<span className="text-honey-deep">bee</span>
-        </span>
+    <header className="mx-auto flex w-full max-w-6xl items-center gap-3 px-6 pt-5">
+      <Link
+        href="/"
+        className="flex items-center gap-2 rounded-full border-2 border-ink bg-paper py-1 pr-4 pl-2 shadow-[0_2px_0_var(--ink)]"
+        title="Back to the story"
+      >
+        <Bee size={36} />
+        <span className="font-display text-2xl font-extrabold italic">Maybee</span>
       </Link>
       <Suspense fallback={<NavLinks path={null} />}>
         <ActiveNavLinks />
       </Suspense>
-      <div className="ml-auto flex items-center gap-2">
-        <SkyChip />
+      <div className="ml-auto flex items-center gap-3">
+        <SkyNote />
         <PlayPointsBadge />
       </div>
     </header>

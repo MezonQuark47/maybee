@@ -23,11 +23,11 @@ function AllowanceCard({ child, signer, now, onRefusal }: { child: ChildProfile;
   const ready = now >= next;
   if (child.policy.weeklyAllowance <= 0) return null;
   return (
-    <Card className="flex flex-wrap items-center gap-4 bg-honey-soft p-5">
-      <span className="text-4xl">🎁</span>
+    <Card className="flex flex-wrap items-center gap-4 bg-honey-soft px-6 py-4">
+      <span className="grid h-14 w-14 -rotate-6 place-items-center rounded-xl border-2 border-ink bg-paper text-3xl">🎁</span>
       <div className="flex-1">
         <div className="font-display text-xl font-bold">Weekly allowance: {child.policy.weeklyAllowance} points</div>
-        <div className="text-sm font-bold text-ink-soft">
+        <div className="font-hand text-lg text-ink-soft">
           {ready ? "It's ready for you!" : `Next one in ${Math.ceil((next - now) / 86_400)} day(s).`}
         </div>
       </div>
@@ -58,7 +58,9 @@ function ResultsToCollect({ child }: { child: ChildProfile }) {
 
   return (
     <section>
-      <h2 className="mb-4 font-display text-3xl font-bold">Results are in! 🎉</h2>
+      <h2 className="mb-5 font-display text-3xl font-bold">
+        <span className="ink-underline">Results are in!</span> 🎉
+      </h2>
       <div className="grid gap-4 md:grid-cols-2">
         {ready.map(({ p, m }) => {
           const payout = settledPayout(m, p, child.policy.refundOnFailBps);
@@ -67,13 +69,21 @@ function ResultsToCollect({ child }: { child: ChildProfile }) {
           const title =
             m.status === "cancelled" ? "This one was cancelled" : won ? "You were right!" : isGoal ? "Not this time" : "Not this time";
           return (
-            <Card key={positionKey(p.market, p.child)} className={`pop p-6 ${won ? "bg-yes-soft" : ""}`}>
-              <div className="text-sm font-bold text-muted">
-                {categoryInfo(m.category).emoji} {m.status === "resolved" ? `Answer: ${m.outcome ? "YES" : "NO"}` : "Refund"}
+            <Card key={positionKey(p.market, p.child)} className={`pop relative overflow-hidden p-6 ${won ? "bg-yes-soft" : ""}`}>
+              {won && payout > 0 && (
+                <span className="stamp absolute top-4 right-4 h-20 w-20 text-yes-deep">
+                  <span>
+                    +{payout}
+                    <small className="block text-[10px] tracking-[0.16em] uppercase">points</small>
+                  </span>
+                </span>
+              )}
+              <div className="font-hand text-lg text-ink-soft">
+                {categoryInfo(m.category).emoji} {m.status === "resolved" ? `The answer was ${m.outcome ? "YES" : "NO"}` : "Refund"}
               </div>
-              <div className="mt-1 font-display text-xl leading-tight font-bold">{m.question}</div>
+              <div className="mt-1 pr-20 font-display text-xl leading-tight font-bold">{m.question}</div>
               <div className="mt-3 font-display text-2xl font-bold">{won ? "🏆 " : m.status === "cancelled" ? "↩️ " : "🌱 "}{title}</div>
-              <p className="text-sm font-bold text-ink-soft">
+              <p className="font-hand text-lg text-ink-soft">
                 {won || m.status === "cancelled"
                   ? `You get ${payout} points back.`
                   : payout > 0
@@ -131,7 +141,9 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
       <ResultsToCollect child={child} />
 
       <section>
-        <h2 className="mb-4 font-display text-3xl font-bold">Today&apos;s questions</h2>
+        <h2 className="mb-5 font-display text-3xl font-bold">
+          <span className="ink-underline">Today&apos;s questions</span>
+        </h2>
         {openNow.length === 0 ? (
           <EmptyState emoji="🐝" title="No questions right now" body="New questions arrive soon. Check back later!" />
         ) : (
@@ -153,7 +165,9 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
 
       {waiting.length > 0 && (
         <section>
-          <h2 className="mb-4 font-display text-3xl font-bold">Waiting for results ⏳</h2>
+          <h2 className="mb-5 font-display text-3xl font-bold">
+            <span className="ink-underline">Waiting for results</span> ⏳
+          </h2>
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {waiting.map((m) => (
               <MarketCard
@@ -173,7 +187,7 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
       {lockedCategories.length > 0 && (
         <section>
           <h2 className="mb-1 font-display text-2xl font-bold">More topics</h2>
-          <p className="mb-4 text-sm font-bold text-ink-soft">These are switched off. You can ask your parent!</p>
+          <p className="font-hand mb-4 text-lg text-ink-soft">These pages are still closed. You can ask your parent!</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {lockedCategories.map((c) => {
               const count = markets.filter((m) => m.category === c.id && m.status === "open").length;
@@ -182,11 +196,11 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
                   key={c.id}
                   type="button"
                   onClick={() => setRefusal({ code: "CategoryNotAllowed", params: { category: c.id } })}
-                  className="surface rounded-[28px] border-2 border-dashed border-line-strong bg-white/70 p-5 text-left grayscale transition hover:grayscale-0"
+                  className="rounded-[18px] border-2 border-dashed border-ink/50 bg-paper/70 p-5 text-left grayscale transition hover:-translate-y-0.5 hover:grayscale-0"
                 >
                   <div className="text-3xl">{c.emoji}</div>
                   <div className="mt-2 font-display text-lg font-bold">{c.name}</div>
-                  <div className="text-xs font-bold text-muted">
+                  <div className="font-hand text-base text-ink-soft">
                     {count} question{count === 1 ? "" : "s"} · 🔒 Ask my parent
                   </div>
                 </button>

@@ -81,7 +81,7 @@ export function RefusalModal({
                   await backend.requestLimitChange(signer, child.id, kind, requestedValue(kind, child, refusal), i);
                   setSent(true);
                 }}
-                className="rounded-2xl border-2 border-line bg-white px-4 py-3 text-left font-bold transition hover:border-grape hover:bg-grape-soft"
+                className="font-hand rounded-xl border-2 border-ink/50 bg-paper px-4 py-2.5 text-left text-xl transition hover:border-ink hover:bg-grape-soft"
               >
                 {reason}
               </button>

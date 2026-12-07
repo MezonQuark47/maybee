@@ -60,7 +60,7 @@ function CreateFamilyQuestion({ parent }: { parent: string }) {
               setClose(toInput(t.closeTs));
               setResolve(toInput(t.resolveAfterTs));
             }}
-            className="rounded-full border-2 border-line bg-white px-3 py-1.5 text-sm font-bold hover:bg-cream"
+            className="rounded-full border-2 border-line bg-paper px-3 py-1.5 text-sm font-bold hover:bg-cream"
           >
             {t.question}
           </button>
@@ -104,7 +104,7 @@ function FamilyMarketRow({ parent, market, now }: { parent: string; market: Mark
   const canResolve = market.status === "open" && now >= market.resolveAfterTs;
   const chance = yesChance(market);
   return (
-    <li className="rounded-2xl bg-cream px-5 py-4">
+    <li className="rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1">
           <div className="font-display text-lg leading-tight font-bold">{market.question}</div>

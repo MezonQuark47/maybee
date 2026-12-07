@@ -54,7 +54,7 @@ export function TxToaster() {
 
   if (NETWORK !== "devnet" || !event) return null;
   return (
-    <div className="pop fixed right-6 bottom-6 z-50 max-w-sm rounded-2xl border-2 border-line-strong bg-white px-5 py-4 text-sm font-bold shadow-xl">
+    <div className="pop fixed right-6 bottom-6 z-50 max-w-sm rounded-2xl border-2 border-line-strong bg-paper px-5 py-4 text-sm font-bold shadow-xl">
       {event.kind === "pending" && (
         <span className="flex items-center gap-2">
           <span className="h-3 w-3 animate-ping rounded-full bg-honey" /> Sending to Solana devnet…

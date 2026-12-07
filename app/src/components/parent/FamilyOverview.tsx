@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { ActivityFeed } from "@/components/ActivityFeed";
-import { Button, Card, Pill } from "@/components/ui";
+import { Button, Pill } from "@/components/ui";
 import { useMaybee } from "@/lib/maybee/hooks";
 import { avatarEmoji, MAX_CHILDREN } from "@/lib/maybee/policy";
 
@@ -31,7 +31,7 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
     <div className="space-y-10 pt-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-bold uppercase tracking-wider text-muted">Parent dashboard</p>
+          <p className="font-hand text-xl text-ink-soft">The family book</p>
           <h1 className="font-display text-5xl font-bold">Your family</h1>
         </div>
         <div className="flex items-center gap-3">
@@ -43,14 +43,14 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
       </div>
 
       {(pendingRequests.length > 0 || pendingGoals.length > 0) && (
-        <Card className="flex flex-wrap items-center gap-4 bg-grape-soft p-5">
+        <div className="sticky-note flex -rotate-[0.6deg] flex-wrap items-center gap-4 rounded-sm px-6 py-5">
           <span className="text-3xl">💌</span>
-          <div className="flex-1 font-bold">
+          <div className="font-hand flex-1 text-2xl">
             {pendingRequests.length > 0 && <span>{pendingRequests.length} request(s) from your kids. </span>}
             {pendingGoals.length > 0 && <span>{pendingGoals.length} goal(s) waiting for your approval.</span>}
           </div>
-          <span className="text-sm font-bold text-ink-soft">Open a kid below to respond.</span>
-        </Card>
+          <span className="font-hand text-lg text-ink-soft">Open a kid below to answer →</span>
+        </div>
       )}
 
       {creating ? (
@@ -63,12 +63,12 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
             return (
               <Link key={k.id} href={`/parent/children/${encodeURIComponent(k.id)}`} className="card block p-6 transition hover:-translate-y-1">
                 <div className="flex items-center gap-4">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-honey-soft text-4xl">
+                  <span className="grid h-[4.4rem] w-16 place-items-center rounded-[50%] border-2 border-ink bg-honey-soft text-4xl shadow-[inset_0_0_0_4px_var(--paper)]">
                     {avatarEmoji(k.avatarId)}
                   </span>
                   <div className="flex-1">
                     <div className="font-display text-2xl leading-tight font-bold">{k.nickname}</div>
-                    <div className="font-bold text-honey-deep">{k.points} points</div>
+                    <div className="font-hand text-xl text-honey-deep">{k.points} points</div>
                   </div>
                   {!k.active && <Pill className="bg-no-soft text-no-deep">Paused</Pill>}
                 </div>
@@ -86,18 +86,20 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
             <button
               type="button"
               onClick={() => setCreating(true)}
-              className="flex min-h-44 flex-col items-center justify-center rounded-[28px] border-2 border-dashed border-line-strong bg-white/60 p-6 transition hover:bg-white"
+              className="flex min-h-44 flex-col items-center justify-center rounded-[18px] border-2 border-dashed border-ink/40 bg-paper/50 p-6 transition hover:-translate-y-0.5 hover:bg-paper"
             >
               <span className="text-4xl">➕</span>
               <span className="mt-2 font-display text-xl font-bold">Add a kid</span>
-              <span className="text-sm text-muted">Up to {MAX_CHILDREN} per family</span>
+              <span className="font-hand text-lg text-ink-soft">a blank page for up to {MAX_CHILDREN} kids</span>
             </button>
           )}
         </div>
       )}
 
       <section>
-        <h2 className="mb-4 font-display text-2xl font-bold">Family activity</h2>
+        <h2 className="mb-4 font-display text-2xl font-bold">
+          <span className="ink-underline">Family diary</span>
+        </h2>
         <ActivityFeed events={familyEvents} />
       </section>
 

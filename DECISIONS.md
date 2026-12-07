@@ -61,10 +61,18 @@ Choices made where the spec was impossible, ambiguous or needed a simpler path. 
 
 20. **Seed kids' play hours.** The seeded demo kids may play until 23:00, so filming works in the evening. New kids default to 07:00 to 21:00.
 
-21. **Two looks, one story.**
-    - **The landing page** (`/`) is a picture book whose pages turn in 3D as you scroll: four chapters from a question to the answer, then notes for grown-ups. It uses Fraunces, Literata and Gochi Hand.
-    - **Its last page opens into the sky**, which is where the app lives.
-    - **The app is "A Day in the Sky".** It uses DynaPuff and Lexend, and its sky follows the family's local clock. Outside the play hours a parent set, the kid zone turns to night with a bedtime banner, so the play-hours rule is something kids can see.
+21. **One picture book under a living sky.**
+    - **One look for the landing page and the app**, so opening the app feels like turning the page, not switching products. A first version gave the app its own sky theme (DynaPuff and Lexend), and it felt like a different product.
+    - **Shared materials:**
+      - type: Fraunces, Literata and Gochi Hand;
+      - surfaces: paper and grain, ink-edged cards with a printed shadow;
+      - details: stamped buttons, sticky notes, stamps and a margin-line diary;
+      - drawing: watercolour washes and outlined clouds, made with shared SVG filters.
+    - **The landing page** (`/`) is the book.
+      - Its pages turn in 3D as you scroll through four chapters.
+      - The sky behind it moves with the story: morning for the question, a rainy afternoon, golden hour for the rules, evening for the answer.
+      - Its last page opens into the same sky the app uses.
+    - **Every app page** has a watercolour sky painted at the top that follows the family's local clock. Outside the play hours a parent set, the kid zone turns to night with a bedtime page, so the play-hours rule is something kids can see.
     - **Scroll effects** come from a small hook that writes progress to CSS variables. There is no animation library, and reduced motion shows every scene finished.
     - **App pages** sit in the `app/(app)` route group, which carries the header. URLs are unchanged.
 

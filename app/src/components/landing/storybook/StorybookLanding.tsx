@@ -6,9 +6,52 @@ import type { ReactNode } from "react";
 import { Bee } from "@/components/Bee";
 import { LINKS, ORACLES, PITCH, QUESTION, RULES, SAFETY, WHY_SOLANA } from "@/components/landing/copy";
 import { useReveal, useScrollProgress, vars } from "@/components/landing/scroll";
-import { Cloud } from "@/components/sky/Cloud";
+import { CLOUD_PATH } from "@/components/sky/Cloud";
 
-import { CoverBee, Pencil, RainArt, RainbowArt, StorybookFilters } from "./art";
+import { CoverBee, Pencil, RainArt, RainbowArt } from "./art";
+
+/** The time of day behind the book, as the chapters turn (s..e is fully shown, f is the fade). */
+const TIMES = [
+  { label: "☀️ Tuesday morning", s: -1, e: 0.24, f: 0.07 },
+  { label: "🌧️ a rainy afternoon", s: 0.36, e: 0.54, f: 0.05 },
+  { label: "🌇 golden hour", s: 0.6, e: 0.76, f: 0.05 },
+  { label: "🌆 Saturday evening", s: 0.84, e: 2, f: 0.05 },
+];
+const WASHES = ["morning", "rain", "golden", "evening"];
+const NIGHT_STARS = Array.from({ length: 22 }, (_, i) => ({
+  left: `${(i * 41 + 9) % 100}%`,
+  top: `${(i * 29 + 6) % 90}%`,
+  size: i % 4 === 0 ? 16 : 11,
+}));
+
+function BookSky() {
+  return (
+    <div className="sb-sky" aria-hidden>
+      {TIMES.map((t, i) => (
+        <div key={t.label} className={`sb-wash sb-wash-${WASHES[i]}`} style={vars({ s: t.s, e: t.e, f: t.f })} />
+      ))}
+      <div className="sb-stars">
+        {NIGHT_STARS.map((s, i) => (
+          <span key={i} style={{ left: s.left, top: s.top, fontSize: s.size }}>
+            ✦
+          </span>
+        ))}
+      </div>
+      <div className="sb-sun" />
+      <div className="sb-moon" />
+      <div className="sb-rain" />
+      {[1, 2, 3].map((n) => (
+        <svg key={n} className={`sb-sky-cloud sb-sky-cloud-${n}`} viewBox="0 0 160 80">
+          <path d={CLOUD_PATH} fill="#fffaf0" stroke="#33261d" strokeWidth="3.5" strokeLinejoin="round" filter="url(#ink-wobble)" />
+        </svg>
+      ))}
+      <svg className="sb-sky-hills" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0 60 C220 18 420 34 640 58 S1080 20 1440 50 V120 H0Z" fill="#c7dcb2" stroke="#33261d" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        <path d="M0 92 C260 60 520 74 780 94 S1240 70 1440 84 V120 H0Z" fill="#a9c99a" stroke="#33261d" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+      </svg>
+    </div>
+  );
+}
 
 /** Scroll ranges (0..1 of the pinned scene) in which each leaf turns: the cover, then three pages. */
 const TURNS = [
@@ -43,10 +86,14 @@ export function StorybookLanding() {
 
   return (
     <div className="sb">
-      <StorybookFilters />
-
       <section className="sb-scene" ref={bookRef}>
         <div className="sb-sticky">
+          <BookSky />
+          {TIMES.map((t) => (
+            <span key={t.label} className="sb-time sb-hand" style={vars({ s: t.s, e: t.e, f: t.f })} aria-hidden>
+              {t.label}
+            </span>
+          ))}
           <header className="sb-nav">
             <Link href="/" className="sb-logo">
               <Bee size={40} />
@@ -305,9 +352,11 @@ export function StorybookLanding() {
       <section id="start" className="sb-finale">
         <div className="sb-finale-sky" ref={finaleRef}>
           <div className="sb-finale-sun" aria-hidden />
-          <Cloud className="sb-finale-cloud sb-c1" />
-          <Cloud className="sb-finale-cloud sb-c2" />
-          <Cloud className="sb-finale-cloud sb-c3" />
+          {[1, 2, 3].map((n) => (
+            <svg key={n} className={`sb-finale-cloud sb-c${n}`} viewBox="0 0 160 80" aria-hidden>
+              <path d={CLOUD_PATH} fill="#fffaf0" stroke="#33261d" strokeWidth="3.5" strokeLinejoin="round" filter="url(#ink-wobble)" />
+            </svg>
+          ))}
           <div className="sb-finale-bee" aria-hidden>
             <Bee size={120} floating />
           </div>
@@ -326,8 +375,8 @@ export function StorybookLanding() {
             </Link>
           </div>
           <svg className="sb-finale-hills" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden>
-            <path d="M0 80 C240 24 480 40 720 72 S1200 30 1440 64 V160 H0Z" fill="#bfe6ad" />
-            <path d="M0 118 C300 74 560 90 820 118 S1260 96 1440 110 V160 H0Z" fill="#9fd897" />
+            <path d="M0 80 C240 24 480 40 720 72 S1200 30 1440 64 V160 H0Z" fill="#c7dcb2" stroke="#33261d" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+            <path d="M0 118 C300 74 560 90 820 118 S1260 96 1440 110 V160 H0Z" fill="#a9c99a" stroke="#33261d" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
           </svg>
         </div>
         <p className="sb-footer">Maybee runs on Solana devnet. Points are for play only and have no value.</p>

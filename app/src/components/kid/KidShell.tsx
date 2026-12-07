@@ -26,32 +26,42 @@ function KidHeader({ child }: { child: ChildProfile }) {
   const path = usePathname();
   const session = useKidSession();
   return (
-    <div className="card flex flex-wrap items-center gap-5 p-5">
-      <span className="flex h-20 w-20 items-center justify-center rounded-[28px] bg-sky-soft text-5xl">
+    <div className="card flex flex-wrap items-center gap-6 px-6 py-5">
+      <span className="grid h-20 w-[4.6rem] place-items-center rounded-[50%] border-2 border-ink bg-honey-soft text-5xl shadow-[inset_0_0_0_4px_var(--paper)]">
         {avatarEmoji(child.avatarId)}
       </span>
       <div>
-        <div className="font-display text-3xl leading-tight font-bold">Hi, {child.nickname}!</div>
-        <div className="flex items-center gap-4 font-display text-xl font-semibold">
-          <span className="text-honey-deep">🍯 {child.points} points</span>
-          <span className="text-no-deep">
-            <span className="flame">🔥</span> {child.stats.currentStreak} streak
+        <div className="font-hand text-lg leading-none text-ink-soft">This book belongs to</div>
+        <div className="mt-1 font-display text-3xl leading-tight font-bold">{child.nickname}</div>
+      </div>
+      <div className="flex items-center gap-3">
+        <span className="stamp h-[4.5rem] w-[4.5rem] text-honey-deep">
+          <span className="text-xl">
+            {child.points}
+            <small className="block text-[9px] tracking-[0.18em] uppercase">points</small>
           </span>
-        </div>
+        </span>
+        <span className="stamp h-[4.5rem] w-[4.5rem] rotate-[14deg] text-no-deep">
+          <span className="text-xl">
+            <span className="flame">🔥</span>
+            {child.stats.currentStreak}
+            <small className="block text-[9px] tracking-[0.18em] uppercase">streak</small>
+          </span>
+        </span>
       </div>
       <nav className="ml-auto flex items-center gap-2">
         {TABS.map((t) => (
           <Link
             key={t.href}
             href={t.href}
-            className={`rounded-full px-4 py-2.5 font-display text-lg font-semibold transition ${
-              path === t.href ? "bg-ink text-white" : "bg-cream text-ink hover:bg-sky-soft"
+            className={`rounded-full border-2 border-ink px-4 py-2 font-display text-[15px] font-bold shadow-[0_2px_0_var(--ink)] transition hover:-translate-y-px ${
+              path === t.href ? "bg-grape text-[#fbf0d4]" : "bg-paper text-ink"
             }`}
           >
             {t.emoji} {t.label}
           </Link>
         ))}
-        <Button tone="ghost" className="px-4 py-2.5 text-base" onClick={session.lock} title="Lock">
+        <Button tone="ghost" className="px-3.5 py-2 text-base" onClick={session.lock} title="Lock">
           🔒
         </Button>
       </nav>
