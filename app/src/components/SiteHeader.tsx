@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
+import { useNavIndicator } from "@/lib/maybee/motion";
 import { PHASE_LABEL, useSkyPhase } from "@/lib/maybee/sky";
 
 import { Bee } from "./Bee";
@@ -14,10 +15,9 @@ const NAV = [
   { href: "/admin", label: "Curator" },
 ];
 
-/** A little rubber stamp: play points only. */
 export function PlayPointsBadge() {
   return (
-    <span className="hidden -rotate-3 rounded-lg border-2 border-dashed border-no-deep/70 bg-paper/80 px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-no-deep uppercase lg:inline-block">
+    <span className="hidden rounded-full bg-no-soft px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-no-deep uppercase lg:inline-block">
       Play points only
     </span>
   );
@@ -26,29 +26,34 @@ export function PlayPointsBadge() {
 function SkyNote() {
   const phase = useSkyPhase();
   return (
-    <span className="font-hand hidden rounded-full border-2 border-ink bg-paper px-3 py-1 text-base md:inline-block">
+    <span className="font-hand hidden rounded-full bg-[rgba(51,38,29,0.05)] px-3 py-1 text-base md:inline-block">
       {PHASE_LABEL[phase]}
     </span>
   );
 }
 
 function NavLinks({ path }: { path: string | null }) {
+  const active = NAV.find((item) => !!path && (path === item.href || path.startsWith(`${item.href}/`)))?.href ?? null;
+  const { navRef, indicatorRef } = useNavIndicator<HTMLSpanElement>(active);
   return (
-    <nav className="ml-2 flex items-center gap-2">
-      {NAV.map((item) => {
-        const active = !!path && (path === item.href || path.startsWith(`${item.href}/`));
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`rounded-full border-2 border-ink px-4 py-1.5 font-display text-[15px] font-bold shadow-[0_2px_0_var(--ink)] transition hover:-translate-y-px ${
-              active ? "bg-grape text-[#fbf0d4]" : "bg-paper text-ink"
-            }`}
-          >
-            {item.label}
-          </Link>
-        );
-      })}
+    <nav ref={navRef} className="relative ml-2 flex items-center gap-1 rounded-full bg-[rgba(51,38,29,0.05)] p-1">
+      {NAV.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          data-active={item.href === active}
+          className={`relative z-10 rounded-full px-4 py-1.5 font-display text-[15px] font-bold transition-colors duration-300 ${
+            item.href === active ? "text-[#fbf0d4]" : "text-ink-soft hover:text-ink"
+          }`}
+        >
+          {item.label}
+        </Link>
+      ))}
+      <span
+        ref={indicatorRef}
+        aria-hidden
+        className="absolute top-0 left-0 rounded-full bg-gradient-to-b from-[#548c7a] to-[#3d6a5c] opacity-0 shadow-[0_8px_16px_-8px_rgba(44,79,68,0.9)] transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+      />
     </nav>
   );
 }
@@ -60,19 +65,15 @@ function ActiveNavLinks() {
 
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex w-full max-w-6xl items-center gap-3 px-6 pt-5">
-      <Link
-        href="/"
-        className="flex items-center gap-2 rounded-full border-2 border-ink bg-paper py-1 pr-4 pl-2 shadow-[0_2px_0_var(--ink)]"
-        title="Back to the story"
-      >
-        <Bee size={36} />
+    <header className="sticky top-3 z-40 mx-auto mt-3 flex w-[min(1152px,calc(100%-32px))] items-center gap-3 rounded-full border border-[var(--edge)] bg-[rgba(255,252,244,0.78)] py-1.5 pr-2 pl-3 shadow-[var(--shadow-soft)] backdrop-blur-xl">
+      <Link href="/" className="group flex items-center gap-2" title="Back to the story">
+        <Bee size={38} className="transition-transform duration-500 group-hover:-rotate-12" />
         <span className="font-display text-2xl font-extrabold italic">Maybee</span>
       </Link>
       <Suspense fallback={<NavLinks path={null} />}>
         <ActiveNavLinks />
       </Suspense>
-      <div className="ml-auto flex items-center gap-3">
+      <div className="ml-auto flex items-center gap-2">
         <SkyNote />
         <PlayPointsBadge />
       </div>

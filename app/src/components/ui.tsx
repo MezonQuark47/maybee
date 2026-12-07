@@ -18,7 +18,7 @@ export function Card({ className = "", children }: { className?: string; childre
 
 export function Pill({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md border-[1.5px] border-ink/60 px-2 py-0.5 text-xs font-bold ${className}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold shadow-[inset_0_0_0_1px_rgba(51,38,29,0.06)] ${className}`}>
       {children}
     </span>
   );
@@ -43,13 +43,15 @@ export function Toggle({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-9 w-16 shrink-0 rounded-full border-2 border-ink transition ${
-        checked ? "bg-[var(--stamp-yes)]" : "bg-cream"
+      className={`relative h-8 w-14 shrink-0 rounded-full transition-colors duration-300 ${
+        checked
+          ? "bg-gradient-to-b from-[#6cb979] to-[#4a9a59] shadow-[inset_0_1px_2px_rgba(0,0,0,0.18)]"
+          : "bg-[rgba(51,38,29,0.12)] shadow-[inset_0_1px_2px_rgba(51,38,29,0.18)]"
       } disabled:opacity-50`}
     >
       <span
-        className={`absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border-2 border-ink bg-paper transition-all ${
-          checked ? "left-[calc(100%-1.9rem)]" : "left-0.5"
+        className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow-[0_2px_6px_rgba(51,38,29,0.35)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          checked ? "left-7" : "left-1"
         }`}
       />
     </button>
@@ -73,13 +75,13 @@ export function Stepper({
 }) {
   const clamp = (n: number) => Math.max(min, Math.min(max, n));
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-paper p-1">
+    <div className="inline-flex items-center gap-1.5 rounded-full bg-white/75 p-1 shadow-[inset_0_0_0_1.5px_rgba(51,38,29,0.1)]">
       <button
         type="button"
         aria-label="Less"
         onClick={() => onChange(clamp(value - step))}
         disabled={value <= min}
-        className="h-9 w-9 rounded-full bg-honey-soft font-display text-2xl font-bold text-ink disabled:opacity-40"
+        className="h-9 w-9 rounded-full bg-honey-soft font-display text-xl font-bold text-ink transition duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-honey active:scale-90 disabled:opacity-40"
       >
         −
       </button>
@@ -92,7 +94,7 @@ export function Stepper({
         aria-label="More"
         onClick={() => onChange(clamp(value + step))}
         disabled={value >= max}
-        className="h-9 w-9 rounded-full bg-honey-soft font-display text-2xl font-bold text-ink disabled:opacity-40"
+        className="h-9 w-9 rounded-full bg-honey-soft font-display text-xl font-bold text-ink transition duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-honey active:scale-90 disabled:opacity-40"
       >
         +
       </button>
@@ -128,7 +130,7 @@ export function Modal({
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-xl border-2 border-dashed border-line-strong bg-paper px-4 py-3">
+    <div className="panel px-4 py-3">
       <div className="font-hand text-base leading-none text-ink-soft">{label}</div>
       <div className="font-display text-2xl font-bold">{value}</div>
       {hint && <div className="font-hand text-sm text-ink-soft">{hint}</div>}
@@ -138,7 +140,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 
 export function EmptyState({ emoji, title, body }: { emoji: string; title: string; body: string }) {
   return (
-    <div className="rounded-[18px] border-2 border-dashed border-ink/40 bg-paper/60 px-6 py-10 text-center">
+    <div className="surface rounded-[26px] border-2 border-dashed border-[rgba(51,38,29,0.15)] bg-white/45 px-6 py-10 text-center backdrop-blur-sm">
       <div className="text-4xl">{emoji}</div>
       <div className="mt-2 font-display text-xl font-bold">{title}</div>
       <p className="font-hand mx-auto mt-1 max-w-sm text-lg text-ink-soft">{body}</p>

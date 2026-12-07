@@ -1,15 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { ActivityFeed } from "@/components/ActivityFeed";
 import { Button, Pill } from "@/components/ui";
 import { useMaybee } from "@/lib/maybee/hooks";
+import { useTilt } from "@/lib/maybee/motion";
 import { avatarEmoji, MAX_CHILDREN } from "@/lib/maybee/policy";
 
 import { CreateChildWizard } from "./CreateChildWizard";
 import { WalletButton } from "./ParentGate";
+
+function KidCard({ href, children }: { href: string; children: ReactNode }) {
+  const ref = useTilt<HTMLAnchorElement>(4);
+  return (
+    <Link ref={ref} href={href} className="card lift block p-6">
+      {children}
+    </Link>
+  );
+}
 
 export function FamilyOverview({ parent, startCreating = false }: { parent: string; startCreating?: boolean }) {
   const state = useMaybee();
@@ -28,7 +38,7 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
   const familyEvents = state.activity.filter((e) => e.parent === parent || (e.child && kidIds.has(e.child)));
 
   return (
-    <div className="space-y-10 pt-4">
+    <div className="stagger space-y-10 pt-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-hand text-xl text-ink-soft">The family book</p>
@@ -56,14 +66,14 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
       {creating ? (
         <CreateChildWizard parent={parent} onClose={() => setCreating(false)} />
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {kids.map((k) => {
             const reqs = pendingRequests.filter((r) => r.child === k.id).length;
             const goals = pendingGoals.filter((m) => m.scope.kind === "goal" && m.scope.child === k.id).length;
             return (
-              <Link key={k.id} href={`/parent/children/${encodeURIComponent(k.id)}`} className="card block p-6 transition hover:-translate-y-1">
+              <KidCard key={k.id} href={`/parent/children/${encodeURIComponent(k.id)}`}>
                 <div className="flex items-center gap-4">
-                  <span className="grid h-[4.4rem] w-16 place-items-center rounded-[50%] border-2 border-ink bg-honey-soft text-4xl shadow-[inset_0_0_0_4px_var(--paper)]">
+                  <span className="avatar-ring h-16 w-16 text-4xl">
                     {avatarEmoji(k.avatarId)}
                   </span>
                   <div className="flex-1">
@@ -79,16 +89,16 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
                   {reqs > 0 && <Pill className="bg-grape-soft text-grape-deep">💌 {reqs} request</Pill>}
                   {goals > 0 && <Pill className="bg-sky-soft text-ink">🎯 {goals} goal</Pill>}
                 </div>
-              </Link>
+              </KidCard>
             );
           })}
           {kids.length < MAX_CHILDREN && (
             <button
               type="button"
               onClick={() => setCreating(true)}
-              className="flex min-h-44 flex-col items-center justify-center rounded-[18px] border-2 border-dashed border-ink/40 bg-paper/50 p-6 transition hover:-translate-y-0.5 hover:bg-paper"
+              className="group flex min-h-44 flex-col items-center justify-center rounded-[26px] border-2 border-dashed border-[rgba(51,38,29,0.18)] bg-white/40 p-6 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:bg-white/70"
             >
-              <span className="text-4xl">➕</span>
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-honey-soft text-3xl transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-90">➕</span>
               <span className="mt-2 font-display text-xl font-bold">Add a kid</span>
               <span className="font-hand text-lg text-ink-soft">a blank page for up to {MAX_CHILDREN} kids</span>
             </button>

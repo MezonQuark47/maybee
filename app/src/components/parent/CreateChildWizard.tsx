@@ -180,7 +180,7 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
           </div>
           {pin2.length > 0 && !pinOk && <p className="text-sm font-bold text-no-deep">The PINs don&apos;t match yet.</p>}
 
-          <div className="flex items-center justify-between rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
+          <div className="flex items-center justify-between panel px-5 py-4">
             <div>
               <div className="font-display text-lg font-bold">Starting points</div>
               <div className="text-sm text-ink-soft">Play points only. They can never be bought or cashed out.</div>

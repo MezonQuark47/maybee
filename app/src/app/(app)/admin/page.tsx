@@ -45,7 +45,7 @@ function TemplatePicker({ curator, now }: { curator: string; now: number }) {
       <p className="text-sm text-ink-soft">Templates from the content plan, with fresh times. Fast ones close in minutes for live demos.</p>
       <ul className="mt-4 max-h-[460px] space-y-2 overflow-y-auto pr-1">
         {globalTemplates(now).map((t) => (
-          <li key={t.question} className="flex items-center gap-3 rounded-xl border-2 border-dashed border-line-strong bg-paper px-4 py-3">
+          <li key={t.question} className="flex items-center gap-3 panel px-4 py-3">
             <span className="text-xl">{categoryInfo(t.category).emoji}</span>
             <span className="flex-1 text-sm font-bold">
               {t.question}
@@ -87,7 +87,7 @@ function GlobalMarketRow({ curator, m, now }: { curator: string | null; m: Marke
   const giveBack = attempt(() => returnPoints(m));
 
   return (
-    <li className="rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
+    <li className="panel px-5 py-4">
       <div className="flex flex-wrap items-start gap-3">
         <span className="text-xl">{categoryInfo(m.category).emoji}</span>
         <div className="flex-1">

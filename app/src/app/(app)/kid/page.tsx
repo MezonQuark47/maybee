@@ -24,7 +24,7 @@ function AllowanceCard({ child, signer, now, onRefusal }: { child: ChildProfile;
   if (child.policy.weeklyAllowance <= 0) return null;
   return (
     <Card className="flex flex-wrap items-center gap-4 bg-honey-soft px-6 py-4">
-      <span className="grid h-14 w-14 -rotate-6 place-items-center rounded-xl border-2 border-ink bg-paper text-3xl">🎁</span>
+      <span className="grid h-14 w-14 -rotate-6 place-items-center rounded-2xl bg-white/85 text-3xl shadow-[var(--shadow-soft)] transition-transform duration-500 hover:rotate-6">🎁</span>
       <div className="flex-1">
         <div className="font-display text-xl font-bold">Weekly allowance: {child.policy.weeklyAllowance} points</div>
         <div className="font-hand text-lg text-ink-soft">
@@ -61,7 +61,7 @@ function ResultsToCollect({ child }: { child: ChildProfile }) {
       <h2 className="mb-5 font-display text-3xl font-bold">
         <span className="ink-underline">Results are in!</span> 🎉
       </h2>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="stagger grid gap-4 md:grid-cols-2">
         {ready.map(({ p, m }) => {
           const payout = settledPayout(m, p, child.policy.refundOnFailBps);
           const isGoal = m.scope.kind === "goal";
@@ -147,7 +147,7 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
         {openNow.length === 0 ? (
           <EmptyState emoji="🐝" title="No questions right now" body="New questions arrive soon. Check back later!" />
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="stagger grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {openNow.map((m) => (
               <MarketCard
                 key={m.id}
@@ -168,7 +168,7 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
           <h2 className="mb-5 font-display text-3xl font-bold">
             <span className="ink-underline">Waiting for results</span> ⏳
           </h2>
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="stagger grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {waiting.map((m) => (
               <MarketCard
                 key={m.id}
@@ -188,7 +188,7 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
         <section>
           <h2 className="mb-1 font-display text-2xl font-bold">More topics</h2>
           <p className="font-hand mb-4 text-lg text-ink-soft">These pages are still closed. You can ask your parent!</p>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {lockedCategories.map((c) => {
               const count = markets.filter((m) => m.category === c.id && m.status === "open").length;
               return (
@@ -196,7 +196,7 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
                   key={c.id}
                   type="button"
                   onClick={() => setRefusal({ code: "CategoryNotAllowed", params: { category: c.id } })}
-                  className="rounded-[18px] border-2 border-dashed border-ink/50 bg-paper/70 p-5 text-left grayscale transition hover:-translate-y-0.5 hover:grayscale-0"
+                  className="surface rounded-[26px] border-2 border-dashed border-[rgba(51,38,29,0.18)] bg-white/45 p-5 text-left grayscale backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:bg-white/70 hover:grayscale-0"
                 >
                   <div className="text-3xl">{c.emoji}</div>
                   <div className="mt-2 font-display text-lg font-bold">{c.name}</div>

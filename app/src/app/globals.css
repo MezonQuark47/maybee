@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /* Maybee: a picture book under a living sky.
-   Paper, ink and watercolour everywhere: the landing page is the book, the app is its pages,
-   and the sky above every page follows the family's clock (night at a kid's bedtime). */
+   The landing page is the book; the app is the meadow outside it: a living landscape behind
+   every page (clouds drift, pollen floats, a bee flies by, fireflies at bedtime) with soft,
+   frosted paper cards floating on top. Same palette and type as the book. */
 
 :root {
   --page: #f6eedd;
@@ -30,6 +31,16 @@
   --sky-soft: #e5f0f8;
   --stamp-yes: #a8d5a2;
   --stamp-no: #f2aaa6;
+
+  --edge: rgba(51, 38, 29, 0.1);
+  --shadow-soft:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 1px 2px rgba(51, 38, 29, 0.06), 0 12px 28px -14px rgba(51, 38, 29, 0.24),
+    0 34px 64px -36px rgba(51, 38, 29, 0.3);
+  --shadow-lift:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 2px 4px rgba(51, 38, 29, 0.06), 0 22px 40px -16px rgba(51, 38, 29, 0.3),
+    0 50px 90px -44px rgba(51, 38, 29, 0.4);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.33 0 0 0 0 0.22 0 0 0 0.14 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
@@ -81,7 +92,7 @@ h3,
   font-variation-settings:
     "SOFT" 100,
     "WONK" 1;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.015em;
 }
 
 .font-hand {
@@ -95,87 +106,179 @@ h3,
 }
 
 @layer components {
-  /* A page or card: paper, a little grain, an ink edge and a printed shadow. */
+  /* Frosted paper floating over the meadow: soft depth, a whisper of grain. */
   .card {
-    background-color: var(--paper);
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(180deg, rgba(255, 253, 248, 0.92), rgba(252, 246, 233, 0.84));
+    border: 1px solid var(--edge);
+    border-radius: 26px;
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(14px) saturate(1.15);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
     background-image: var(--grain);
-    border: 2px solid var(--ink);
-    border-radius: 18px;
-    box-shadow: 3px 4px 0 rgba(51, 38, 29, 0.92);
+    opacity: 0.5;
+    pointer-events: none;
   }
 
-  /* Buttons look stamped onto the page. */
+  /* Cards you can pick up: they lift, tilt toward the pointer and catch the light. */
+  .lift {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+    transition:
+      transform 0.5s var(--ease-out),
+      box-shadow 0.35s ease;
+    will-change: transform;
+  }
+  .lift:hover {
+    --lift: -5px;
+    box-shadow: var(--shadow-lift);
+  }
+  .lift::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.55), transparent 42%);
+    opacity: 0;
+    mix-blend-mode: soft-light;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .lift:hover::after {
+    opacity: 1;
+  }
+
+  /* Soft inner panel (inside cards). */
+  .panel {
+    border-radius: 18px;
+    background: rgba(51, 38, 29, 0.035);
+    box-shadow: inset 0 0 0 1px rgba(51, 38, 29, 0.05);
+  }
+
+  /* Buttons: rounded, glossy, springy; a sheen sweeps across on hover. */
   .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: 2px solid var(--ink);
+    border: 0;
     border-radius: 999px;
-    padding: 0.72rem 1.35rem;
+    padding: 0.8rem 1.45rem;
     font-family: var(--font-fraunces), Georgia, serif;
     font-variation-settings: "SOFT" 100;
     font-weight: 700;
     font-size: 1.05rem;
     line-height: 1;
-    box-shadow: 0 3px 0 var(--ink);
     transition:
-      transform 0.1s ease,
-      box-shadow 0.1s ease,
-      filter 0.15s ease;
+      transform 0.35s var(--spring),
+      box-shadow 0.25s ease,
+      filter 0.2s ease;
     cursor: pointer;
     user-select: none;
   }
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%);
+    background-size: 250% 100%;
+    background-position: 130% 0;
+    opacity: 0;
+    transition:
+      background-position 0.75s ease,
+      opacity 0.2s ease;
+    pointer-events: none;
+  }
   .btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 0 var(--ink);
+    transform: translateY(-2px) scale(1.02);
+  }
+  .btn:hover:not(:disabled)::after {
+    opacity: 1;
+    background-position: -30% 0;
   }
   .btn:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 var(--ink);
+    transform: translateY(1px) scale(0.96);
+    transition-duration: 0.08s;
   }
   .btn:disabled {
     cursor: not-allowed;
-    filter: grayscale(0.5);
-    opacity: 0.5;
+    filter: grayscale(0.55);
+    opacity: 0.45;
+  }
+  .btn:focus-visible {
+    outline: 3px solid rgba(242, 193, 78, 0.7);
+    outline-offset: 3px;
   }
   .btn-honey {
-    background: var(--honey);
     color: var(--ink);
+    background: linear-gradient(180deg, #f8d474 0%, #efb636 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.65),
+      inset 0 -2px 0 rgba(168, 119, 15, 0.22),
+      0 10px 20px -10px rgba(200, 140, 20, 0.75);
   }
   .btn-yes {
-    background: var(--stamp-yes);
-    color: var(--ink);
+    color: #fff;
+    background: linear-gradient(180deg, #6cb979 0%, #4a9a59 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+      0 10px 20px -10px rgba(60, 117, 71, 0.8);
   }
   .btn-no {
-    background: var(--stamp-no);
-    color: var(--ink);
+    color: #fff;
+    background: linear-gradient(180deg, #e2789a 0%, #c4527a 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+      0 10px 20px -10px rgba(155, 58, 93, 0.8);
   }
   .btn-grape {
-    background: var(--grape);
     color: #fbf0d4;
+    background: linear-gradient(180deg, #548c7a 0%, #3d6a5c 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.15),
+      0 10px 20px -10px rgba(44, 79, 68, 0.8);
   }
   .btn-ghost {
-    background: var(--paper);
     color: var(--ink);
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(51, 38, 29, 0.13),
+      0 8px 16px -12px rgba(51, 38, 29, 0.4);
+    backdrop-filter: blur(8px);
   }
 
   .input {
     width: 100%;
-    border-radius: 12px;
-    border: 2px solid var(--line-strong);
-    background: #fffdf7;
-    padding: 0.7rem 0.95rem;
+    border-radius: 14px;
+    border: 1.5px solid rgba(51, 38, 29, 0.14);
+    background: rgba(255, 255, 255, 0.75);
+    padding: 0.75rem 1rem;
     font-weight: 500;
     color: var(--ink);
     outline: none;
     transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
   }
   .input:focus {
-    border-color: var(--ink);
-    box-shadow: 0 0 0 4px var(--honey-soft);
+    border-color: var(--honey-deep);
+    background: #fff;
+    box-shadow: 0 0 0 5px rgba(242, 193, 78, 0.25);
   }
 
   /* Labels are handwritten notes in the margin. */
@@ -187,12 +290,19 @@ h3,
     color: var(--ink-soft);
   }
 
-  /* A yellow sticky note with a strip of tape. */
+  /* A yellow sticky note with a strip of tape and a lifted corner. */
   .sticky-note {
     position: relative;
-    background: #fff0a3;
-    background-image: var(--grain);
-    box-shadow: 0 14px 18px -12px rgba(60, 40, 20, 0.55);
+    background:
+      linear-gradient(135deg, transparent 88%, rgba(0, 0, 0, 0.06) 88%, transparent 100%),
+      linear-gradient(180deg, #fff6b5 0%, #ffeb8f 100%);
+    box-shadow:
+      0 1px 1px rgba(51, 38, 29, 0.08),
+      0 18px 24px -16px rgba(60, 40, 20, 0.5);
+    transition: transform 0.4s var(--spring);
+  }
+  .sticky-note:hover {
+    transform: rotate(0deg) scale(1.01);
   }
   .sticky-note::before {
     content: "";
@@ -202,181 +312,288 @@ h3,
     width: 84px;
     height: 20px;
     background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(51, 38, 29, 0.08);
+    box-shadow: 0 1px 2px rgba(51, 38, 29, 0.08);
     transform: translateX(-50%) rotate(-2deg);
   }
 
-  /* A round rubber stamp. */
+  /* A medal: a soft disc with a coloured rim; it lands with a little slam. */
   .stamp {
     display: inline-grid;
     place-items: center;
-    border: 3px double currentColor;
     border-radius: 999px;
     font-family: var(--font-fraunces), Georgia, serif;
     font-weight: 800;
     line-height: 0.95;
     text-align: center;
-    transform: rotate(-8deg);
+    background:
+      radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 45%),
+      linear-gradient(160deg, #fffaf0, #f6ead2);
+    box-shadow:
+      inset 0 0 0 3px rgba(255, 255, 255, 0.9),
+      0 0 0 2.5px currentColor,
+      0 10px 18px -10px rgba(51, 38, 29, 0.55);
+    animation: stamp-slam 0.7s var(--spring) both;
   }
 
-  /* Ruled notebook paper. */
-  .ruled {
-    background-image:
-      linear-gradient(90deg, transparent 38px, rgba(196, 82, 122, 0.35) 38px 40px, transparent 40px),
-      repeating-linear-gradient(transparent 0 31px, rgba(95, 159, 209, 0.28) 31px 32px);
+  /* A hand-drawn squiggle under a heading; it draws itself in. */
+  .ink-underline {
+    padding-bottom: 6px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6 C 40 2, 80 9, 120 5 S 180 3, 198 6' fill='none' stroke='%23f2c14e' stroke-width='4' stroke-linecap='round'/></svg>")
+      bottom left / 0% 10px no-repeat;
+    animation: underline-draw 0.9s 0.25s var(--ease-out) forwards;
   }
 
   /* Just the red margin line of a notebook page. */
   .margin-line {
     background-image:
-      linear-gradient(90deg, transparent 38px, rgba(196, 82, 122, 0.4) 38px 40px, transparent 40px),
-      var(--grain);
+      linear-gradient(90deg, transparent 38px, rgba(196, 82, 122, 0.35) 38px 40px, transparent 40px),
+      linear-gradient(180deg, rgba(255, 253, 248, 0.92), rgba(252, 246, 233, 0.84));
   }
 
-  /* A hand-drawn squiggle under a heading. */
-  .ink-underline {
-    padding-bottom: 6px;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6 C 40 2, 80 9, 120 5 S 180 3, 198 6' fill='none' stroke='%23f2c14e' stroke-width='4' stroke-linecap='round'/></svg>")
-      bottom left / 100% 10px no-repeat;
+  /* A ring of colour around a kid's avatar. */
+  .avatar-ring {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 30%, #fffdf6 0%, #fbeec7 70%) padding-box,
+      conic-gradient(from 200deg, #f2c14e, #e2789a, #8fc3e8, #a8d5a2, #f2c14e) border-box;
+    border: 3px solid transparent;
+    box-shadow: 0 10px 22px -12px rgba(51, 38, 29, 0.55);
+  }
+
+  /* Page entrances: children rise in one after another. */
+  .stagger > * {
+    animation: rise 0.65s var(--ease-out) both;
+  }
+  .stagger > *:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .stagger > *:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .stagger > *:nth-child(4) {
+    animation-delay: 0.18s;
+  }
+  .stagger > *:nth-child(5) {
+    animation-delay: 0.24s;
+  }
+  .stagger > *:nth-child(6) {
+    animation-delay: 0.3s;
+  }
+  .stagger > *:nth-child(7) {
+    animation-delay: 0.36s;
+  }
+  .stagger > *:nth-child(n + 8) {
+    animation-delay: 0.42s;
   }
 }
 
-/* --- The sky above every app page ------------------------------------------- */
+/* --- The meadow behind every app page -------------------------------------- */
 
 .sky-app {
   position: relative;
   isolation: isolate;
 }
-.sky-band {
-  position: absolute;
-  inset: 0 0 auto;
+.scene {
+  position: fixed;
+  inset: 0;
   z-index: -1;
-  height: 330px;
   overflow: hidden;
   pointer-events: none;
+  transition: background 1.2s ease;
 }
-.sky-band::after {
+.scene::after {
   content: "";
   position: absolute;
   inset: 0;
   background-image: var(--grain);
-  opacity: 0.9;
   mix-blend-mode: multiply;
+  opacity: 0.8;
 }
-.sky-band[data-phase="morning"] {
+.scene[data-phase="morning"] {
   background:
-    radial-gradient(45% 70% at 18% 35%, rgba(255, 214, 176, 0.95), transparent 70%),
-    radial-gradient(40% 60% at 78% 25%, rgba(246, 190, 172, 0.85), transparent 70%),
-    linear-gradient(180deg, #f5c9ad 0%, #f8dcc6 55%, #f6eedd 100%);
+    radial-gradient(40% 45% at 14% 28%, rgba(255, 214, 176, 0.95), transparent 70%),
+    radial-gradient(38% 40% at 84% 18%, rgba(246, 190, 172, 0.8), transparent 70%),
+    linear-gradient(180deg, #f5c9ad 0%, #f8dcc6 38%, #f4ead8 70%, #eef0dc 100%);
 }
-.sky-band[data-phase="day"] {
+.scene[data-phase="day"] {
   background:
-    radial-gradient(50% 75% at 22% 30%, rgba(170, 210, 238, 0.95), transparent 70%),
-    radial-gradient(45% 65% at 80% 20%, rgba(150, 196, 232, 0.9), transparent 70%),
-    linear-gradient(180deg, #a9cfee 0%, #cfe3f2 55%, #f6eedd 100%);
+    radial-gradient(45% 45% at 20% 25%, rgba(170, 210, 238, 0.95), transparent 70%),
+    radial-gradient(40% 40% at 82% 15%, rgba(150, 196, 232, 0.9), transparent 70%),
+    linear-gradient(180deg, #a9cfee 0%, #cfe3f2 40%, #ecefe2 72%, #eef0dc 100%);
 }
-.sky-band[data-phase="golden"] {
+.scene[data-phase="golden"] {
   background:
-    radial-gradient(45% 70% at 75% 45%, rgba(246, 176, 110, 0.95), transparent 70%),
-    radial-gradient(45% 60% at 20% 25%, rgba(241, 160, 150, 0.8), transparent 70%),
-    linear-gradient(180deg, #f2b48a 0%, #f7d2a6 55%, #f6eedd 100%);
+    radial-gradient(40% 45% at 76% 40%, rgba(246, 176, 110, 0.95), transparent 70%),
+    radial-gradient(40% 40% at 18% 22%, rgba(241, 160, 150, 0.8), transparent 70%),
+    linear-gradient(180deg, #f2b48a 0%, #f7d2a6 40%, #f4e6d2 72%, #eee8d4 100%);
 }
-.sky-band[data-phase="evening"] {
+.scene[data-phase="evening"] {
   background:
-    radial-gradient(45% 70% at 25% 30%, rgba(186, 166, 222, 0.95), transparent 70%),
-    radial-gradient(45% 65% at 78% 35%, rgba(232, 172, 190, 0.8), transparent 70%),
-    linear-gradient(180deg, #b7a6da 0%, #dcc8e4 55%, #f6eedd 100%);
+    radial-gradient(42% 45% at 24% 26%, rgba(186, 166, 222, 0.95), transparent 70%),
+    radial-gradient(40% 42% at 78% 30%, rgba(232, 172, 190, 0.8), transparent 70%),
+    linear-gradient(180deg, #b7a6da 0%, #dcc8e4 40%, #efe2e2 72%, #ece5d8 100%);
 }
-.sky-band[data-phase="night"] {
+.scene[data-phase="night"] {
   background:
-    radial-gradient(50% 70% at 75% 25%, rgba(62, 78, 150, 0.95), transparent 70%),
-    linear-gradient(180deg, #1c2554 0%, #2b3772 60%, #3c4683 100%);
+    radial-gradient(50% 45% at 74% 18%, rgba(70, 88, 168, 0.9), transparent 70%),
+    linear-gradient(180deg, #161f4a 0%, #243066 45%, #2f3a72 75%, #334070 100%);
 }
-.sky-sun {
+.scene[data-phase="night"]::after {
+  opacity: 0.35;
+}
+
+.scene-sun {
   position: absolute;
-  top: 54px;
-  right: 11%;
-  width: 118px;
-  height: 118px;
+  top: 11vh;
+  right: 13vw;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
-  background: radial-gradient(circle at 45% 42%, #ffe6a0 0%, #f2c14e 55%, rgba(242, 193, 78, 0) 72%);
-  filter: url(#ink-wash);
+  background: radial-gradient(circle at 45% 42%, #fff1b8 0%, #f7c948 52%, rgba(247, 201, 72, 0) 72%);
+  animation: sun-breathe 7s ease-in-out infinite;
 }
-.sky-band[data-phase="morning"] .sky-sun {
-  top: 120px;
+.scene-sun::after {
+  content: "";
+  position: absolute;
+  inset: -70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 222, 130, 0.35), transparent 62%);
+}
+.scene[data-phase="morning"] .scene-sun {
+  top: 30vh;
   right: auto;
-  left: 8%;
+  left: 8vw;
 }
-.sky-band[data-phase="golden"] .sky-sun {
-  top: 150px;
-  right: 7%;
+.scene[data-phase="golden"] .scene-sun {
+  top: 34vh;
   background: radial-gradient(circle at 45% 42%, #ffd68a 0%, #f0a04b 55%, rgba(240, 160, 75, 0) 72%);
 }
-.sky-band[data-phase="evening"] .sky-sun,
-.sky-band[data-phase="night"] .sky-sun {
+.scene[data-phase="evening"] .scene-sun,
+.scene[data-phase="night"] .scene-sun {
   display: none;
 }
-.sky-moon {
+.scene-moon {
   display: none;
   position: absolute;
-  top: 46px;
-  right: 12%;
-  width: 84px;
-  height: 84px;
+  top: 10vh;
+  right: 12vw;
+  width: 92px;
+  height: 92px;
   border-radius: 50%;
-  box-shadow: inset -20px 8px 0 0 #fff2c2;
+  box-shadow: inset -22px 9px 0 0 #fff2c2;
   transform: rotate(-22deg);
+  filter: drop-shadow(0 0 24px rgba(255, 242, 194, 0.45));
+  animation: moon-glow 6s ease-in-out infinite;
 }
-.sky-band[data-phase="evening"] .sky-moon,
-.sky-band[data-phase="night"] .sky-moon {
+.scene[data-phase="evening"] .scene-moon,
+.scene[data-phase="night"] .scene-moon {
   display: block;
 }
-.sky-band[data-phase="evening"] .sky-moon {
-  opacity: 0.75;
+.scene[data-phase="evening"] .scene-moon {
+  opacity: 0.7;
 }
-.sky-stars {
+.scene-stars {
   display: none;
   position: absolute;
-  inset: 0;
+  inset: 0 0 35%;
 }
-.sky-band[data-phase="night"] .sky-stars {
+.scene[data-phase="night"] .scene-stars {
   display: block;
 }
-.sky-star {
+.scene-star {
   position: absolute;
   color: #fff3c9;
-  font-size: 12px;
   line-height: 1;
-  animation: sky-twinkle 3s ease-in-out infinite;
+  text-shadow: 0 0 10px rgba(255, 243, 201, 0.8);
+  animation: twinkle 3.2s ease-in-out infinite;
 }
-@keyframes sky-twinkle {
-  50% {
-    opacity: 0.3;
-    transform: scale(0.7);
-  }
-}
-.sky-cloud {
+
+.scene-cloud {
   position: absolute;
+  left: 0;
+  animation: cloud-drift var(--dur) linear infinite;
+  animation-delay: var(--delay);
 }
-.sky-cloud svg {
+.scene-cloud svg {
   width: 100%;
   overflow: visible;
 }
-.sky-band[data-phase="night"] .sky-cloud {
-  opacity: 0.35;
+.scene[data-phase="night"] .scene-cloud {
+  opacity: 0.22;
 }
-.sky-hills {
+
+.scene-hills {
   position: absolute;
-  left: -2%;
-  bottom: -2px;
-  width: 104%;
-  height: 110px;
+  left: -4%;
+  width: 108%;
+  bottom: 0;
 }
-.sky-band[data-phase="night"] .sky-hills .hill-back {
-  fill: #3e5a6e;
+.scene-hills-far {
+  height: 40vh;
+  transform: translateY(calc(var(--scroll, 0) * 0.035px));
 }
-.sky-band[data-phase="night"] .sky-hills .hill-front {
-  fill: #2f4a58;
+.scene-hills-mid {
+  height: 30vh;
+  transform: translateY(calc(var(--scroll, 0) * 0.07px));
+}
+.scene-hills-near {
+  height: 19vh;
+  transform: translateY(calc(var(--scroll, 0) * 0.12px));
+}
+.scene[data-phase="night"] .scene-hills-far path {
+  fill: #3b4f73;
+}
+.scene[data-phase="night"] .scene-hills-mid path {
+  fill: #33496a;
+}
+.scene[data-phase="night"] .scene-hills-near path {
+  fill: #2a3f5a;
+}
+.scene-flower {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 4.5s ease-in-out infinite;
+}
+
+/* Pollen by day, fireflies by night. */
+.scene-mote {
+  position: absolute;
+  bottom: -4vh;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3c2 0%, #f2c14e 55%, rgba(242, 193, 78, 0) 72%);
+  animation: mote-float var(--dur) linear infinite;
+  animation-delay: var(--delay);
+  opacity: 0;
+}
+.scene[data-phase="night"] .scene-mote {
+  background: radial-gradient(circle, #fbffd0 0%, #d8f27a 45%, rgba(216, 242, 122, 0) 72%);
+  filter: drop-shadow(0 0 6px rgba(216, 242, 122, 0.9));
+  animation-name: firefly;
+}
+
+.scene-bee {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 54px;
+  offset-path: path("M -120 380 C 240 160, 560 520, 920 300 S 1500 120, 2200 360");
+  offset-rotate: 0deg;
+  animation: bee-flight 26s linear infinite;
+  animation-delay: 4s;
+  opacity: 0;
+}
+.scene[data-phase="night"] .scene-bee {
+  display: none;
+}
+
+/* At bedtime the meadow is dark: words that sit straight on it turn moonlight-white. */
+.sky-app[data-sky="night"] main :is(h1, h2, h3, p, .on-sky):not(.card *, .surface *, .sticky-note *, .sky-bedtime *) {
+  color: #f4efe2;
+}
+.sky-app[data-sky="night"] > footer {
+  color: #c9c3e6;
 }
 
 /* Bedtime: a page from the night chapter */
@@ -387,11 +604,22 @@ h3,
   align-items: center;
   gap: 28px;
   padding: 26px 32px;
-  border: 2px solid var(--ink);
-  border-radius: 18px;
+  border-radius: 26px;
   background: radial-gradient(120% 140% at 80% 0%, #3b4a92 0%, #1d2656 60%, #151c42 100%);
   color: #f6edd6;
-  box-shadow: 3px 4px 0 rgba(51, 38, 29, 0.92);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.12) inset,
+    0 24px 48px -24px rgba(10, 14, 40, 0.8);
+}
+.sky-bedtime::after {
+  content: "✦   ✧      ✦        ✧   ✦";
+  position: absolute;
+  top: 14px;
+  right: 36px;
+  color: rgba(255, 243, 201, 0.7);
+  font-size: 14px;
+  letter-spacing: 6px;
+  animation: twinkle 3s ease-in-out infinite;
 }
 .sky-bedtime-art {
   position: relative;
@@ -409,6 +637,8 @@ h3,
   border-radius: 50%;
   box-shadow: inset -26px 10px 0 0 #fff2c2;
   transform: rotate(-24deg);
+  filter: drop-shadow(0 0 18px rgba(255, 242, 194, 0.45));
+  animation: moon-glow 5s ease-in-out infinite;
 }
 .sky-bedtime-art svg {
   position: absolute;
@@ -425,9 +655,131 @@ h3,
   font-weight: 700;
   font-size: 20px;
   color: #fff2c2;
-  animation: sky-zzz 2.6s ease-in-out infinite;
+  animation: zzz 2.6s ease-in-out infinite;
 }
-@keyframes sky-zzz {
+
+/* --- Keyframes ----------------------------------------------------------------- */
+
+/* `translate`/`scale` (not `transform`) so a finished entrance never fights a card's hover tilt. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+.rise {
+  animation: rise 0.6s var(--ease-out) both;
+}
+@keyframes stamp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-20deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-5deg);
+  }
+  100% {
+    transform: scale(1) rotate(-8deg);
+  }
+}
+@keyframes underline-draw {
+  to {
+    background-size: 100% 10px;
+  }
+}
+@keyframes sun-breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes moon-glow {
+  50% {
+    filter: drop-shadow(0 0 34px rgba(255, 242, 194, 0.65));
+  }
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-32vw);
+  }
+  to {
+    transform: translateX(118vw);
+  }
+}
+@keyframes sway {
+  50% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes mote-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  12% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 60px), -88vh);
+  }
+}
+@keyframes firefly {
+  0% {
+    opacity: 0;
+    transform: translate(0, -20vh);
+  }
+  20% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.2;
+    transform: translate(var(--dx, 40px), -28vh);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx, 40px) * -1), -36vh);
+  }
+}
+@keyframes bee-flight {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+  }
+  56% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes zzz {
   0% {
     opacity: 0;
     transform: translate(0, 8px) scale(0.8);
@@ -440,20 +792,13 @@ h3,
     transform: translate(18px, -26px) scale(1.15);
   }
 }
-
-/* Motion: a gentle entrance, a buzzing bee and a happy pop on wins. */
-@keyframes rise {
+@keyframes shimmer {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    background-position: -150% 0;
   }
   to {
-    opacity: 1;
-    transform: none;
+    background-position: 250% 0;
   }
-}
-.rise {
-  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes buzz {
@@ -490,7 +835,7 @@ h3,
     opacity: 0;
   }
   60% {
-    transform: scale(1.06);
+    transform: scale(1.05);
     opacity: 1;
   }
   100% {
@@ -498,7 +843,7 @@ h3,
   }
 }
 .pop {
-  animation: pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: pop 0.5s var(--spring) both;
 }
 
 @keyframes flicker {
@@ -507,7 +852,7 @@ h3,
     transform: scale(1) rotate(-2deg);
   }
   50% {
-    transform: scale(1.12) rotate(3deg);
+    transform: scale(1.14) rotate(3deg);
   }
 }
 .flame {
@@ -515,27 +860,57 @@ h3,
   animation: flicker 1.2s ease-in-out infinite;
 }
 
-/* Wallet adapter button, restyled as a stamp. */
+/* The odds bar: a soft track, a glossy fill and a slow glint. */
+.odds-track {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f1b9c8, #e897ae);
+  box-shadow: inset 0 1px 2px rgba(51, 38, 29, 0.2);
+}
+.odds-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8ccf8f, #5aa967);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    2px 0 4px rgba(51, 38, 29, 0.15);
+  transition: width 0.9s var(--spring);
+}
+.odds-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 3.2s ease-in-out infinite;
+}
+
+/* Wallet adapter button, restyled to match. */
 .wallet-adapter-button-trigger,
 .wallet-adapter-button {
   font-family: var(--font-fraunces), Georgia, serif !important;
   font-weight: 700 !important;
-  border: 2px solid var(--ink) !important;
   border-radius: 999px !important;
   height: 46px !important;
-  background: var(--grape) !important;
+  background: linear-gradient(180deg, #548c7a 0%, #3d6a5c 100%) !important;
   color: #fbf0d4 !important;
-  box-shadow: 0 3px 0 var(--ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 10px 20px -10px rgba(44, 79, 68, 0.8);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise,
-  .buzz,
-  .wing,
-  .pop,
-  .flame,
-  .sky-star,
-  .sky-zzz {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .ink-underline {
+    background-size: 100% 10px;
   }
 }

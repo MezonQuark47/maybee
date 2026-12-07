@@ -102,7 +102,7 @@ function ProposeGoal({ child, signer, onRefusal }: { child: ChildProfile; signer
           </button>
         ))}
       </div>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 panel px-5 py-4">
         <span className="font-display text-lg font-bold">Points to back it</span>
         <Stepper value={Math.min(stake, maxStake)} min={1} max={maxStake} onChange={setStake} />
       </div>
@@ -116,7 +116,7 @@ function ProposeGoal({ child, signer, onRefusal }: { child: ChildProfile; signer
 
 function GoalItem({ m, now }: { m: Market; now: number }) {
   return (
-    <li className="rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
+    <li className="panel px-5 py-4">
       <div className="font-display text-lg leading-tight font-bold">{m.question}</div>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-sm font-bold text-ink-soft">
         <span>{m.goalStake} points</span>

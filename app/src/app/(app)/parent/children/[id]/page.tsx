@@ -124,7 +124,7 @@ function GoalRow({ parent, market, now }: { parent: string; market: Market; now:
   const [note, setNote] = useState("");
   const deadlinePassed = now >= market.resolveAfterTs;
   return (
-    <li className="rounded-xl border-2 border-ink bg-paper px-5 py-4 shadow-[2px_3px_0_var(--ink)]">
+    <li className="panel px-5 py-4">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1">
           <div className="font-display text-lg leading-tight font-bold">🎯 {market.question}</div>
@@ -226,7 +226,7 @@ function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile 
     <Card className="p-7">
       <h2 className="font-display text-2xl font-bold">Controls</h2>
       <div className="mt-4 grid gap-3">
-        <div className="flex items-center justify-between gap-4 rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
+        <div className="flex items-center justify-between gap-4 panel px-5 py-4">
           <div>
             <div className="font-display text-lg font-bold">{child.active ? "Account is active" : "Account is paused"}</div>
             <div className="text-sm text-ink-soft">Pausing blocks every guess until you resume.</div>
@@ -235,7 +235,7 @@ function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile 
             {child.active ? "Pause" : "Resume"}
           </Button>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 panel px-5 py-4">
           <div>
             <div className="font-display text-lg font-bold">Bonus points</div>
             <div className="text-sm text-ink-soft">A reward for chores or good days. Play points only.</div>
@@ -245,7 +245,7 @@ function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile 
             <Button onClick={() => backend.grantPoints(parent, child.id, grant)}>Give</Button>
           </div>
         </div>
-        <div className="flex items-center justify-between gap-4 rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
+        <div className="flex items-center justify-between gap-4 panel px-5 py-4">
           <div>
             <div className="font-display text-lg font-bold">New device key</div>
             <div className="text-sm text-ink-soft">Lost the device? This makes a new invite and the old key stops working.</div>
@@ -298,13 +298,13 @@ function ChildDetail({ parent, childId }: { parent: string; childId: string }) {
   const cooling = child.stats.cooldownUntil > now;
 
   return (
-    <div className="space-y-8 pt-4">
+    <div className="stagger space-y-8 pt-4">
       <Link href="/parent" className="font-hand text-xl text-grape">
         ← back to the family book
       </Link>
 
       <Card className="flex flex-wrap items-center gap-6 p-7">
-        <span className="grid h-[6.4rem] w-24 place-items-center rounded-[50%] border-2 border-ink bg-honey-soft text-6xl shadow-[inset_0_0_0_5px_var(--paper)]">
+        <span className="avatar-ring h-24 w-24 text-6xl">
           {avatarEmoji(child.avatarId)}
         </span>
         <div className="flex-1">
@@ -341,7 +341,7 @@ function ChildDetail({ parent, childId }: { parent: string; childId: string }) {
                 const m = state.markets[p.market];
                 if (!m) return null;
                 return (
-                  <li key={positionKey(p.market, p.child)} className="flex items-center gap-3 rounded-xl border-2 border-dashed border-line-strong bg-paper px-4 py-3">
+                  <li key={positionKey(p.market, p.child)} className="flex items-center gap-3 panel px-4 py-3">
                     <span className="text-xl">{categoryInfo(m.category).emoji}</span>
                     <span className="flex-1 text-sm font-bold">{m.question}</span>
                     <Pill className={p.side ? "bg-yes-soft text-yes-deep" : "bg-no-soft text-no-deep"}>

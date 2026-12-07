@@ -9,6 +9,7 @@ import { Loading } from "@/components/Loading";
 import { useKidSession } from "@/components/providers/KidSession";
 import { Button, Card } from "@/components/ui";
 import { useHydrated, useLoaded, useMaybee, useNow } from "@/lib/maybee/hooks";
+import { useCountUp, useNavIndicator } from "@/lib/maybee/motion";
 import { avatarEmoji } from "@/lib/maybee/policy";
 import { localHour, withinHours } from "@/lib/maybee/rules";
 import { setSkyOverride } from "@/lib/maybee/sky";
@@ -22,14 +23,39 @@ const TABS = [
 
 const hourLabel = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
-function KidHeader({ child }: { child: ChildProfile }) {
+function KidTabs() {
   const path = usePathname();
+  const active = TABS.find((t) => t.href === path)?.href ?? null;
+  const { navRef, indicatorRef } = useNavIndicator<HTMLSpanElement>(active);
+  return (
+    <nav ref={navRef} className="relative flex items-center gap-1 rounded-full bg-[rgba(51,38,29,0.05)] p-1">
+      {TABS.map((t) => (
+        <Link
+          key={t.href}
+          href={t.href}
+          data-active={t.href === active}
+          className={`relative z-10 rounded-full px-4 py-2 font-display text-[15px] font-bold transition-colors duration-300 ${
+            t.href === active ? "text-[#fbf0d4]" : "text-ink-soft hover:text-ink"
+          }`}
+        >
+          {t.emoji} {t.label}
+        </Link>
+      ))}
+      <span
+        ref={indicatorRef}
+        aria-hidden
+        className="absolute top-0 left-0 rounded-full bg-gradient-to-b from-[#548c7a] to-[#3d6a5c] opacity-0 shadow-[0_8px_16px_-8px_rgba(44,79,68,0.9)] transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+      />
+    </nav>
+  );
+}
+
+function KidHeader({ child }: { child: ChildProfile }) {
   const session = useKidSession();
+  const points = useCountUp(child.points);
   return (
     <div className="card flex flex-wrap items-center gap-6 px-6 py-5">
-      <span className="grid h-20 w-[4.6rem] place-items-center rounded-[50%] border-2 border-ink bg-honey-soft text-5xl shadow-[inset_0_0_0_4px_var(--paper)]">
-        {avatarEmoji(child.avatarId)}
-      </span>
+      <span className="avatar-ring h-20 w-20 text-5xl">{avatarEmoji(child.avatarId)}</span>
       <div>
         <div className="font-hand text-lg leading-none text-ink-soft">This book belongs to</div>
         <div className="mt-1 font-display text-3xl leading-tight font-bold">{child.nickname}</div>
@@ -37,11 +63,11 @@ function KidHeader({ child }: { child: ChildProfile }) {
       <div className="flex items-center gap-3">
         <span className="stamp h-[4.5rem] w-[4.5rem] text-honey-deep">
           <span className="text-xl">
-            {child.points}
+            {points}
             <small className="block text-[9px] tracking-[0.18em] uppercase">points</small>
           </span>
         </span>
-        <span className="stamp h-[4.5rem] w-[4.5rem] rotate-[14deg] text-no-deep">
+        <span className="stamp h-[4.5rem] w-[4.5rem] rotate-[14deg] text-no-deep [animation-delay:0.12s]">
           <span className="text-xl">
             <span className="flame">🔥</span>
             {child.stats.currentStreak}
@@ -49,22 +75,12 @@ function KidHeader({ child }: { child: ChildProfile }) {
           </span>
         </span>
       </div>
-      <nav className="ml-auto flex items-center gap-2">
-        {TABS.map((t) => (
-          <Link
-            key={t.href}
-            href={t.href}
-            className={`rounded-full border-2 border-ink px-4 py-2 font-display text-[15px] font-bold shadow-[0_2px_0_var(--ink)] transition hover:-translate-y-px ${
-              path === t.href ? "bg-grape text-[#fbf0d4]" : "bg-paper text-ink"
-            }`}
-          >
-            {t.emoji} {t.label}
-          </Link>
-        ))}
+      <div className="ml-auto flex items-center gap-2">
+        <KidTabs />
         <Button tone="ghost" className="px-3.5 py-2 text-base" onClick={session.lock} title="Lock">
           🔒
         </Button>
-      </nav>
+      </div>
     </div>
   );
 }
@@ -72,7 +88,7 @@ function KidHeader({ child }: { child: ChildProfile }) {
 /** Outside the play hours a parent set, the sky turns to night and Maybee says goodnight. */
 function Bedtime({ child }: { child: ChildProfile }) {
   return (
-    <div className="sky-bedtime surface pop">
+    <div className="sky-bedtime pop">
       <div className="sky-bedtime-art" aria-hidden>
         <Bee size={84} />
         <span className="sky-zzz">z z Z</span>
@@ -143,7 +159,7 @@ export function KidShell({ children }: { children: (ctx: { child: ChildProfile; 
   }
 
   return (
-    <div className="space-y-8">
+    <div className="stagger space-y-8">
       <KidHeader child={child} />
       {bedtime && <Bedtime child={child} />}
       {children({ child, signer })}

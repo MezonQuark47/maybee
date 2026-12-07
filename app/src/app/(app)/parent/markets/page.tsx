@@ -104,7 +104,7 @@ function FamilyMarketRow({ parent, market, now }: { parent: string; market: Mark
   const canResolve = market.status === "open" && now >= market.resolveAfterTs;
   const chance = yesChance(market);
   return (
-    <li className="rounded-xl border-2 border-dashed border-line-strong bg-paper px-5 py-4">
+    <li className="panel px-5 py-4">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1">
           <div className="font-display text-lg leading-tight font-bold">{market.question}</div>

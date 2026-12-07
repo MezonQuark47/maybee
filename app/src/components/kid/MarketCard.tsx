@@ -6,6 +6,7 @@ import { Button, Stepper } from "@/components/ui";
 import { categoryInfo } from "@/lib/maybee/categories";
 import { MaybeeError } from "@/lib/maybee/errors";
 import { countdown } from "@/lib/maybee/hooks";
+import { useTilt } from "@/lib/maybee/motion";
 import { canCheckResult, checkResult, isAutomatic, missedPriceWindow, returnPoints } from "@/lib/maybee/resolve";
 import { assertCanPredict, estimatePayout, yesChance } from "@/lib/maybee/rules";
 import { backend } from "@/lib/maybee/backend";
@@ -22,8 +23,8 @@ export function OddsBar({ market }: { market: Market }) {
         <span className="text-yes-deep">YES {chance}%</span>
         <span className="text-no-deep">NO {100 - chance}%</span>
       </div>
-      <div className="mt-1.5 flex h-3.5 overflow-hidden rounded-full border-2 border-ink bg-[var(--stamp-no)]">
-        <div className="h-full border-r-2 border-ink bg-[var(--stamp-yes)] transition-all duration-500" style={{ width: `${chance}%` }} />
+      <div className="odds-track mt-1.5">
+        <div className="odds-fill" style={{ width: `${chance}%` }} />
       </div>
     </div>
   );
@@ -45,6 +46,7 @@ export function MarketCard({
   onRefusal: (r: Refusal) => void;
 }) {
   const info = categoryInfo(market.category);
+  const tiltRef = useTilt<HTMLElement>(3);
   const [side, setSide] = useState<boolean | null>(position ? position.side : null);
   const [amount, setAmount] = useState(Math.min(5, child.policy.maxStakePerMarket));
   const [busy, setBusy] = useState(false);
@@ -104,16 +106,23 @@ export function MarketCard({
   };
 
   return (
-    <article className="card flex flex-col p-6">
-      <div className="flex items-center justify-between gap-2">
-        <span className="rounded-md border-2 border-ink px-2.5 py-0.5 text-sm font-bold" style={{ background: info.tint }}>
-          {info.emoji} {info.name}
+    <article ref={tiltRef} className="card lift flex flex-col overflow-hidden">
+      <div
+        className="flex items-center justify-between gap-2 px-6 pt-5 pb-4"
+        style={{ background: `linear-gradient(135deg, ${info.tint} 0%, transparent 80%)` }}
+      >
+        <span className="inline-flex items-center gap-2 font-display text-[15px] font-bold">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/75 text-xl shadow-[0_6px_12px_-8px_rgba(51,38,29,0.6)]">
+            {info.emoji}
+          </span>
+          {info.name}
         </span>
-        <span className="font-hand text-lg text-ink-soft">
+        <span className="font-hand shrink-0 rounded-full bg-white/65 px-3 py-0.5 text-lg whitespace-nowrap text-ink-soft">
           {open ? `⏱ ${countdown(market.closeTs, now)}` : market.status === "open" ? "⏳ waiting" : ""}
         </span>
       </div>
-      <h3 className="mt-3 font-display text-[1.6rem] leading-[1.1] font-bold">{market.question}</h3>
+      <div className="flex flex-1 flex-col px-6 pb-6">
+      <h3 className="mt-1 font-display text-[1.6rem] leading-[1.1] font-bold">{market.question}</h3>
       <p className="font-hand mt-1 text-base text-ink-soft">{sourceLabel(market.source)}</p>
       <div className="mt-4">
         <OddsBar market={market} />
@@ -146,7 +155,7 @@ export function MarketCard({
             </Button>
           </div>
           {side !== null && (
-            <div className="pop space-y-3 rounded-xl border-2 border-dashed border-line-strong bg-cream/60 p-4">
+            <div className="pop panel space-y-3 p-4">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-hand text-lg text-ink-soft">How many points?</span>
                 <Stepper value={stake} min={1} max={room} onChange={setAmount} />
@@ -161,7 +170,7 @@ export function MarketCard({
           )}
         </div>
       ) : market.status === "open" ? (
-        <div className="mt-5 rounded-xl border-2 border-dashed border-line-strong bg-cream/60 p-4 text-center">
+        <div className="panel mt-5 p-4 text-center">
           {missedPriceWindow(market, now) ? (
             <>
               <p className="font-bold text-ink-soft">Nobody checked the price in time, so this question is cancelled.</p>
@@ -187,6 +196,7 @@ export function MarketCard({
       ) : null}
 
       {note && <p className="font-hand mt-3 text-center text-lg text-grape-deep">{note}</p>}
+      </div>
     </article>
   );
 }

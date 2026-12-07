@@ -15,10 +15,10 @@ Built for the Solana Foundation "Perps and Prediction Markets" hackathon. It run
 | The storybook landing page | Chapter three: rules a grown-up sets |
 |---|---|
 | ![Storybook landing page](docs/screenshots/01-landing.jpg) | ![The rules chapter of the book](docs/screenshots/02-story.jpg) |
-| **Kid zone: "this book belongs to…"** | **Bedtime: play hours, enforced on-chain** |
+| **Kid zone: story cards that tilt toward you** | **Bedtime: play hours, enforced on-chain** |
 | ![Kid zone](docs/screenshots/03-kid-zone.jpg) | ![Bedtime in the kid zone](docs/screenshots/04-bedtime.jpg) |
 
-![Parent rules: topics and limits checked by the Solana program](docs/screenshots/05-parent-rules.jpg)
+![The family book: parents see every kid, guess and request, over a living meadow](docs/screenshots/05-family.jpg)
 
 ## The problem (30 seconds)
 
