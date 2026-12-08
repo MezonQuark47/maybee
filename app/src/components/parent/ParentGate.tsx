@@ -1,6 +1,7 @@
 "use client";
 
 import { useWallet } from "@solana/wallet-adapter-react";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
 
@@ -15,6 +16,30 @@ export const WalletButton = dynamic(
   () => import("@solana/wallet-adapter-react-ui").then((m) => m.WalletMultiButton),
   { ssr: false }
 );
+
+/**
+ * Header control for parents. With the wallet-less test key it says so, instead of a
+ * "Select Wallet" button that makes it look as if nobody is signed in. Connecting a wallet
+ * takes over without forgetting the test key.
+ */
+export function ParentKeyButton() {
+  const { publicKey } = useWallet();
+  const demo = useDemoParent();
+  const { setVisible } = useWalletModal();
+  if (publicKey || !demo) return <WalletButton />;
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full bg-white/75 py-1.5 pr-1.5 pl-4 text-sm font-bold shadow-[inset_0_0_0_1px_rgba(51,38,29,0.1)]">
+      🧪 Test parent · devnet
+      <button
+        type="button"
+        onClick={() => setVisible(true)}
+        className="rounded-full bg-gradient-to-b from-[#548c7a] to-[#3d6a5c] px-3 py-1 text-xs text-[#fbf0d4] transition hover:brightness-110"
+      >
+        Use my wallet
+      </button>
+    </span>
+  );
+}
 
 /** The connected wallet, or the wallet-less demo parent key when no wallet is connected. */
 export const useParentKey = () => {

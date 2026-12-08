@@ -10,7 +10,7 @@ import { useTilt } from "@/lib/maybee/motion";
 import { avatarEmoji, MAX_CHILDREN } from "@/lib/maybee/policy";
 
 import { CreateChildWizard } from "./CreateChildWizard";
-import { WalletButton } from "./ParentGate";
+import { ParentKeyButton } from "./ParentGate";
 
 function KidCard({ href, children }: { href: string; children: ReactNode }) {
   const ref = useTilt<HTMLAnchorElement>(4);
@@ -48,7 +48,7 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
           <Link href="/parent/markets" className="btn btn-ghost">
             🏠 Family questions
           </Link>
-          <WalletButton />
+          <ParentKeyButton />
         </div>
       </div>
 
@@ -113,11 +113,13 @@ export function FamilyOverview({ parent, startCreating = false }: { parent: stri
         <ActivityFeed events={familyEvents} />
       </section>
 
-      <div className="flex justify-end">
-        <Button tone="ghost" onClick={() => setCreating(true)} disabled={creating || kids.length >= MAX_CHILDREN}>
-          + Add another kid
-        </Button>
-      </div>
+      {kids.length > 0 && (
+        <div className="flex justify-end">
+          <Button tone="ghost" onClick={() => setCreating(true)} disabled={creating || kids.length >= MAX_CHILDREN}>
+            + Add another kid
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
