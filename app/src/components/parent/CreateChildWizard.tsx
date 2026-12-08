@@ -14,6 +14,7 @@ import {
   NICKNAME_MAX,
 } from "@/lib/maybee/policy";
 import { backend } from "@/lib/maybee/backend";
+import { rememberJudgePin } from "@/lib/maybee/judge";
 import type { Policy } from "@/lib/maybee/types";
 
 import { LimitEditor, TopicToggles } from "./PolicyEditor";
@@ -94,6 +95,7 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
         nickname: child.nickname,
         avatarId,
       });
+      rememberJudgePin(child.id, pin);
       setInvite(inviteLink(window.location.origin, payload));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");

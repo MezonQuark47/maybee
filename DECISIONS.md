@@ -109,3 +109,10 @@ Choices made where the spec was impossible, ambiguous or needed a simpler path. 
     - The parent names the winner with one tap: the winner's question settles YES and every other option NO, all in one transaction, so a pick-one question is never half settled. Creating the options is batched the same way.
     - Each option keeps its own seeded pool, so a right pick pays like a YES/NO question (about double), not like long odds. For kids that keeps the numbers small and easy to follow.
     - The kid zone puts one family question first ("This week's family pick") and spreads the others through the list, so family life sits next to weather and prices.
+
+25. **Judge mode: demo kids with their PINs on show.**
+    - A judge cannot reach the kid zone without an invite, and a kid's invite plus PIN is that kid's key. So during judging the join page offers the demo family's kids, Captain Honey and Little Owl, and the PIN pad shows their PIN on a note that says kids normally type it themselves.
+    - Their invites (PIN-encrypted keys) live in `app/src/lib/maybee/judge.ts`. Before publishing them we checked each one against the chain: decrypted with its PIN, its key matches the registered child signer. They are devnet play-points accounts made for trying the app, so publishing them is a choice, not a leak.
+    - Little Owl plays any time (play hours 0 to 24), so a judge in any time zone can guess. Captain Honey keeps 07:00 to 23:00, so bedtime is there to see.
+    - A kid created in this browser also gets its PIN shown on the pad, for a judge who made one a minute ago.
+    - `NEXT_PUBLIC_MAYBEE_JUDGE_MODE=off` hides all of it.

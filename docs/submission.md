@@ -47,6 +47,11 @@ Kids grow up surrounded by guessing games built to keep them playing, and parent
 - **Kid-sized actions.** A 5-point guess is a real transaction that costs a fraction of a cent.
 - **Wallet-native parents.** Parents sign with Solflare or Phantom, and every action shows a devnet explorer link.
 
+## How judges can try it
+
+- Kid zone: pick a demo kid on the join page. The PIN is shown there during judging: Little Owl (5678) can play any time, and Captain Honey (1234) keeps play hours, so at night you meet bedtime.
+- Parent side: "Try it on devnet without a wallet" creates a funded devnet key, so every parent action is a real transaction.
+
 ## What's built
 
 - **Anchor 1.2.2 program on devnet.**

@@ -10,6 +10,14 @@ Built for the Solana Foundation "Perps and Prediction Markets" hackathon. It run
   - The landing page is the book: its pages turn as you scroll, and the sky behind it moves from morning to evening.
   - The app's pages share its paper, ink and watercolour. Their sky follows the local clock and turns to night at a kid's bedtime.
 
+## For judges: try it in two minutes
+
+- **Kid zone:** open **Kid zone** and pick a kid from our demo family. The PIN is shown on the PIN pad while Maybee is being judged; kids normally keep it to themselves.
+  - 🦉 **Little Owl** (PIN 5678) can play any time.
+  - 🦊 **Captain Honey** (PIN 1234) keeps play hours (07:00 to 23:00, Istanbul time), so at night you will meet bedtime, a rule the Solana program enforces.
+- **Parent side:** open **For parents** and choose "Try it on devnet without a wallet". The app makes a throwaway devnet key, funds it, and every action you take is a real transaction. Create a kid, then open its invite to play as that kid.
+- Set `NEXT_PUBLIC_MAYBEE_JUDGE_MODE=off` to hide the demo kids and PINs after judging.
+
 ## Screenshots
 
 | The storybook landing page | Chapter three: rules a grown-up sets |

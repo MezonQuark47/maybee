@@ -9,6 +9,7 @@ import { Loading } from "@/components/Loading";
 import { useKidSession } from "@/components/providers/KidSession";
 import { Button, Card } from "@/components/ui";
 import { useHydrated, useLoaded, useMaybee, useNow } from "@/lib/maybee/hooks";
+import { JUDGE_MODE } from "@/lib/maybee/judge";
 import { useCountUp, useNavIndicator } from "@/lib/maybee/motion";
 import { avatarEmoji } from "@/lib/maybee/policy";
 import { localHour, withinHours } from "@/lib/maybee/rules";
@@ -137,6 +138,9 @@ export function KidShell({ children }: { children: (ctx: { child: ChildProfile; 
         <Link href="/join" className="btn btn-honey mt-6">
           {session.kids.length ? "Type my PIN" : "I have an invite"}
         </Link>
+        {JUDGE_MODE && (
+          <p className="font-hand mt-4 text-lg text-ink-soft">🎟 Judges: demo kids and their PINs are on the next page.</p>
+        )}
       </Card>
     );
   }
