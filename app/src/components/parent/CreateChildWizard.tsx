@@ -81,8 +81,17 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
   const [error, setError] = useState<string | null>(null);
   const [invite, setInvite] = useState<string | null>(null);
 
-  const pinOk = isValidPin(pin) && pin === pin2;
+  const pinValid = isValidPin(pin);
+  const pinOk = pinValid && pin === pin2;
   const canSubmit = nickname.trim().length > 0 && pinOk && !busy;
+  const missing = [
+    nickname.trim().length === 0 && "a nickname",
+    !pinValid && "a PIN of 4 to 6 digits",
+    pinValid && pin !== pin2 && "the same PIN in Repeat PIN",
+  ].filter((m): m is string => Boolean(m));
+  const pinState = pinValid ? "ok" : undefined;
+  const pinMismatch = pinValid && pin2.length >= pin.length && !pinOk;
+  const pin2State = pinOk ? "ok" : pinMismatch ? "bad" : undefined;
 
   const submit = async () => {
     setBusy(true);
@@ -162,37 +171,48 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="label" htmlFor="pin">
-                PIN (4 to 6 digits)
-              </label>
-              <input
-                id="pin"
-                className="input text-center text-2xl tracking-[0.4em]"
-                inputMode="numeric"
-                type="password"
-                maxLength={6}
-                value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-              />
+          <div className="pin-box">
+            <div className="font-display text-lg font-bold">🔒 Your kid&apos;s PIN</div>
+            <p className="mb-3 text-sm text-ink-soft">Your kid types it to open their zone. Pick 4 to 6 digits you both remember.</p>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="label" htmlFor="pin">
+                  PIN {pinState === "ok" && <span aria-hidden className="text-yes-deep">✓</span>}
+                </label>
+                <input
+                  id="pin"
+                  className="input input-pin"
+                  data-state={pinState}
+                  inputMode="numeric"
+                  type="password"
+                  maxLength={6}
+                  placeholder="••••"
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="pin2">
+                  Repeat PIN {pin2State === "ok" && <span aria-hidden className="text-yes-deep">✓</span>}
+                </label>
+                <input
+                  id="pin2"
+                  className="input input-pin"
+                  data-state={pin2State}
+                  inputMode="numeric"
+                  type="password"
+                  maxLength={6}
+                  placeholder="••••"
+                  value={pin2}
+                  onChange={(e) => setPin2(e.target.value.replace(/\D/g, ""))}
+                />
+              </div>
             </div>
-            <div>
-              <label className="label" htmlFor="pin2">
-                Repeat PIN
-              </label>
-              <input
-                id="pin2"
-                className="input text-center text-2xl tracking-[0.4em]"
-                inputMode="numeric"
-                type="password"
-                maxLength={6}
-                value={pin2}
-                onChange={(e) => setPin2(e.target.value.replace(/\D/g, ""))}
-              />
-            </div>
+            {pin.length > 0 && !pinValid && (
+              <p className="mt-2 text-sm font-bold text-ink-soft">{pin.length} of at least 4 digits.</p>
+            )}
+            {pinMismatch && <p className="mt-2 text-sm font-bold text-no-deep">The PINs don&apos;t match yet.</p>}
           </div>
-          {pin2.length > 0 && !pinOk && <p className="text-sm font-bold text-no-deep">The PINs don&apos;t match yet.</p>}
 
           <div className="flex items-center justify-between panel px-5 py-4">
             <div>
@@ -227,9 +247,13 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
         <Button disabled={!canSubmit} onClick={submit} className="text-lg">
           {busy ? "Creating…" : "Create kid & invite"}
         </Button>
-        <span className="text-sm text-muted">
-          On devnet this also sends {DEFAULT_CHILD_FEE_SOL} test SOL to your kid&apos;s key for fees.
-        </span>
+        {!busy && missing.length > 0 ? (
+          <span className="text-sm font-bold text-no-deep">To continue, add {missing.join(" and ")}.</span>
+        ) : (
+          <span className="text-sm text-muted">
+            On devnet this also sends {DEFAULT_CHILD_FEE_SOL} test SOL to your kid&apos;s key for fees.
+          </span>
+        )}
       </div>
     </Card>
   );
