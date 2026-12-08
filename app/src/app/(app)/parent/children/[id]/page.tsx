@@ -294,7 +294,7 @@ function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile 
             <div className="font-display text-lg font-bold">New device key</div>
             <div className="text-sm text-ink-soft">Lost the device? This makes a new invite and the old key stops working.</div>
           </div>
-          <Button tone="ghost" onClick={() => setRotateOpen(true)}>
+          <Button tone="ghost" className="shrink-0 whitespace-nowrap" onClick={() => setRotateOpen(true)}>
             🔑 New key
           </Button>
         </div>
