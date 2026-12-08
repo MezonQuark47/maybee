@@ -1,6 +1,3 @@
-// Domain model. Field names mirror the on-chain accounts so the local demo
-// store and the Anchor client can share every screen.
-
 export type Pubkey = string;
 
 export enum Category {
@@ -15,12 +12,10 @@ export enum Category {
 }
 
 export interface Policy {
-  /** u16 bitmask of allowed categories. */
   allowedCategories: number;
   maxStakePerMarket: number;
   weeklyLossCap: number;
   maxOpenPositions: number;
-  /** N losses in a row trigger the cooldown. */
   cooldownAfterLosses: number;
   cooldownSeconds: number;
   allowedHoursStart: number;
@@ -45,7 +40,6 @@ export interface ChildStats {
 }
 
 export interface ChildProfile {
-  /** Child profile address (PDA ["child", parent, index]). */
   id: string;
   parent: Pubkey;
   index: number;
@@ -92,14 +86,12 @@ export type ResolutionSource =
       metric: WeatherMetric;
       thresholdE2: number;
       comparator: Comparator;
-      /** Unix seconds of the local day the question is about. */
       date: number;
     }
   | {
       kind: "pyth";
       feedId: string;
       feedLabel: string;
-      /** Price threshold in the feed's integer units (price * 10^-expo). */
       threshold: number;
       expo: number;
       comparator: Comparator;
@@ -124,7 +116,6 @@ export interface Market {
   status: MarketStatus;
   outcome: boolean | null;
   evidenceUri: string | null;
-  /** Personal Goals only. */
   goalStake: number;
   matchBps: number;
   createdAt: number;
@@ -133,7 +124,6 @@ export interface Market {
 export interface Position {
   market: number;
   child: string;
-  /** true = YES. */
   side: boolean;
   amount: number;
   claimed: boolean;
@@ -187,6 +177,5 @@ export interface ActivityEvent {
   parent?: Pubkey;
   child?: string;
   market?: number;
-  /** Plain-language line for the parent's activity feed. */
   text: string;
 }

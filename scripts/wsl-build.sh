@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Builds the Anchor program inside WSL (native filesystem is much faster than
-# /mnt/c for cargo) and copies the IDL and TypeScript types back to the app.
-# Usage (from Windows): wsl.exe -d Ubuntu -- bash -l /mnt/c/Users/Administrator/Desktop/Maybee/scripts/wsl-build.sh [anchor build args]
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$HOME/.local/share/solana/install/active_release/bin:$HOME/.local/bin:$PATH"
 
@@ -9,7 +6,6 @@ SRC="/mnt/c/Users/Administrator/Desktop/Maybee"
 DST="$HOME/maybee-build"
 mkdir -p "$DST/target/deploy" "$DST/keys"
 
-# Sync the Anchor workspace (not the web app).
 files=(Anchor.toml Cargo.toml rust-toolchain.toml programs)
 [ -f "$SRC/Cargo.lock" ] && files+=(Cargo.lock)
 rm -rf "$DST/programs"

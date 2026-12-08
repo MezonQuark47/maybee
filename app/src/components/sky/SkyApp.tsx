@@ -6,7 +6,6 @@ import { useSkyPhase } from "@/lib/maybee/sky";
 
 import { SkyBackdrop } from "./SkyBackdrop";
 
-/** Wraps the app pages in the living meadow. `--scroll` drives a gentle parallax on the hills. */
 export function SkyApp({ children }: { children: ReactNode }) {
   const phase = useSkyPhase();
   const ref = useRef<HTMLDivElement>(null);

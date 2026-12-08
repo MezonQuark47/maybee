@@ -8,7 +8,6 @@ import { backend, NETWORK } from "@/lib/maybee/backend";
 import { explorerTx, keypairWallet, onTxEvent, type SignerWallet, type TxEvent } from "@/lib/maybee/chain/client";
 import { getDemoParentKeypair, useDemoParent } from "@/lib/maybee/demoParent";
 
-/** Hands the current signers to the backend: the parent wallet (or demo key) and the unlocked kid key. */
 export function ChainSigners() {
   const wallet = useAnchorWallet();
   const demo = useDemoParent();
@@ -30,7 +29,6 @@ export function ChainSigners() {
   return null;
 }
 
-/** Shows each devnet transaction: sending, confirmed (with an explorer link) or failed. */
 export function TxToaster() {
   const [event, setEvent] = useState<TxEvent | null>(null);
 

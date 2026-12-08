@@ -58,7 +58,6 @@ function NavLinks({ path }: { path: string | null }) {
   );
 }
 
-/** The pathname is runtime data on dynamic routes, so it streams in under Suspense. */
 function ActiveNavLinks() {
   return <NavLinks path={usePathname()} />;
 }

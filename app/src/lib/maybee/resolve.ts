@@ -1,6 +1,3 @@
-// "Check result": settles automatic markets once their time has come.
-// Pyth markets are permissionless; weather markets are settled by the robot key.
-
 import { readPythPrice, weatherOutcome } from "./oracles";
 import { backend } from "./backend";
 import { missedPriceWindow, priceWindowProblem } from "./rules";
@@ -35,8 +32,7 @@ export const checkResult = async (m: Market) => {
     await backend.resolveByResolver(WEATHER_ROBOT, m.id, result.outcome, result.evidence);
     return;
   }
-  throw new Error("A grown-up decides this one.");
+  throw new Error("This one isn't checked automatically.");
 };
 
-/** Anyone may cancel a price question whose settlement window passed; every stake comes back. */
 export const returnPoints = (m: Market) => backend.cancelMissedMarket(m.id);

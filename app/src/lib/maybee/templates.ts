@@ -1,6 +1,3 @@
-// Example questions from the product spec, with resolution sources and timing
-// relative to "now". Used by the demo seed, the curator page and the parent page.
-
 import { PRICE_FEEDS } from "./feeds";
 import { Category, Comparator, WeatherMetric, type ResolutionSource } from "./types";
 
@@ -17,13 +14,11 @@ const HOUR = 3_600;
 const DAY = 86_400;
 const TR_OFFSET = 180 * MINUTE;
 
-/** Unix seconds for a local (UTC+3) wall-clock time `days` days from today. */
 const localAt = (now: number, days: number, hour: number, minute = 0) => {
   const localMidnight = Math.floor((now + TR_OFFSET) / DAY) * DAY - TR_OFFSET;
   return localMidnight + days * DAY + hour * HOUR + minute * MINUTE;
 };
 
-/** Days from today until the next given weekday (0 = Sunday), local time. */
 const daysUntil = (now: number, weekday: number) => {
   const today = new Date((now + TR_OFFSET) * 1000).getUTCDay();
   const diff = (weekday - today + 7) % 7;
@@ -66,7 +61,6 @@ const pyth = (key: string, price: number, comparator: Comparator): ResolutionSou
 
 const manual: ResolutionSource = { kind: "manual" };
 
-/** Global (curator) markets: at least two per category, some closing within minutes for a live demo. */
 export const globalTemplates = (now: number, livePrices: Partial<Record<string, number>> = {}): MarketDraft[] => {
   const sat = daysUntil(now, 6);
   const fri = daysUntil(now, 5);
@@ -75,7 +69,6 @@ export const globalTemplates = (now: number, livePrices: Partial<Record<string, 
   const gold = livePrices.XAUUSD ? Math.round(livePrices.XAUUSD / 10) * 10 : 3750;
 
   return [
-    // Weather: resolved automatically by the weather robot (Open-Meteo).
     {
       category: Category.Weather,
       question: "Will today's forecast high in Istanbul be above 8°C?",
@@ -104,7 +97,6 @@ export const globalTemplates = (now: number, livePrices: Partial<Record<string, 
       resolveAfterTs: Date.UTC(2026, 11, 20, 21) / 1000,
       source: weather("Istanbul", 41.0082, 28.9784, WeatherMetric.Snowfall, 0.1, Comparator.Above, Date.UTC(2026, 11, 19, 21) / 1000),
     },
-    // Space & Science.
     {
       category: Category.Space,
       question: "Will the next scheduled rocket launch lift off on its planned day?",
@@ -119,7 +111,6 @@ export const globalTemplates = (now: number, livePrices: Partial<Record<string, 
       resolveAfterTs: localAt(now, sun, 21),
       source: manual,
     },
-    // Animals & Nature.
     {
       category: Category.Animals,
       question: "Will the zoo announce the new baby animal's name before Friday?",
@@ -134,7 +125,6 @@ export const globalTemplates = (now: number, livePrices: Partial<Record<string, 
       resolveAfterTs: Date.UTC(2026, 11, 14, 21) / 1000,
       source: manual,
     },
-    // Movies, Games & Music.
     {
       category: Category.Movies,
       question: "Will the new animated movie be #1 at the box office this weekend?",
@@ -149,7 +139,6 @@ export const globalTemplates = (now: number, livePrices: Partial<Record<string, 
       resolveAfterTs: localAt(now, 4, 12),
       source: manual,
     },
-    // Sports (off by default for new kids).
     {
       category: Category.Sports,
       question: "Will the national team score 2 or more goals in Saturday's match?",
@@ -164,7 +153,6 @@ export const globalTemplates = (now: number, livePrices: Partial<Record<string, 
       resolveAfterTs: localAt(now, sun, 22),
       source: manual,
     },
-    // Money & Prices: settled by Pyth, permissionless.
     {
       category: Category.Money,
       question: `Will 1 SOL be worth more than $${sol} in 10 minutes?`,
@@ -189,20 +177,13 @@ export const globalTemplates = (now: number, livePrices: Partial<Record<string, 
   ];
 };
 
-/** Family questions a parent can start from. */
-/** A "pick one" family question; the form fills in the family's kids as options. */
 export interface ChoiceDraft {
   stem: string;
-  /** Options added after the kids' nicknames. */
   extraOptions: string[];
   closeTs: number;
   resolveAfterTs: number;
 }
 
-/**
- * Family questions for parents: everyday habits, a little money sense, and "who will…?" picks.
- * Yes/no ones name a kid when the family has some ("Will Captain Honey study for 3 hours on Saturday?").
- */
 export const familyTemplates = (now: number, kidNames: string[] = []) => {
   const fri = daysUntil(now, 5);
   const sat = fri + 1;
@@ -217,10 +198,10 @@ export const familyTemplates = (now: number, kidNames: string[] = []) => {
     { question: "Will we have pizza on Friday night?", closeTs: localAt(now, fri, 17), resolveAfterTs: localAt(now, fri, 21) },
   ].map((d) => ({ ...d, category: Category.Family, source: manual }));
   const choices: ChoiceDraft[] = [
-    { stem: "Who will read the most books this week?", extraOptions: ["A grown-up"], closeTs: localAt(now, 1, 20), resolveAfterTs: localAt(now, sun, 20) },
-    { stem: "Who will help the most with chores this weekend?", extraOptions: ["A grown-up"], closeTs: localAt(now, fri, 20), resolveAfterTs: localAt(now, sun, 21) },
+    { stem: "Who will read the most books this week?", extraOptions: ["A parent"], closeTs: localAt(now, 1, 20), resolveAfterTs: localAt(now, sun, 20) },
+    { stem: "Who will help the most with chores this weekend?", extraOptions: ["A parent"], closeTs: localAt(now, fri, 20), resolveAfterTs: localAt(now, sun, 21) },
     { stem: "Who will save the most play points this week?", extraOptions: [], closeTs: localAt(now, 1, 20), resolveAfterTs: localAt(now, sun, 20) },
-    { stem: "Who will have the least screen time on Saturday?", extraOptions: ["A grown-up"], closeTs: localAt(now, fri, 21), resolveAfterTs: localAt(now, sat, 22) },
+    { stem: "Who will have the least screen time on Saturday?", extraOptions: ["A parent"], closeTs: localAt(now, fri, 21), resolveAfterTs: localAt(now, sat, 22) },
   ];
   return { yesNo, choices };
 };
@@ -235,7 +216,7 @@ export const GOAL_TEMPLATES = [
 export const sourceLabel = (source: ResolutionSource) => {
   switch (source.kind) {
     case "manual":
-      return "Decided by a grown-up";
+      return "Checked by hand";
     case "resolver":
       return `Weather robot checks ${source.place}`;
     case "pyth":

@@ -1,5 +1,3 @@
-//! Instructions only the child's registered device key can sign.
-
 use anchor_lang::prelude::*;
 
 use crate::constants::*;
@@ -52,7 +50,6 @@ pub struct RequestLimitChange<'info> {
     pub system_program: Program<'info, System>,
 }
 
-/// "Ask my parent". The reason is a code from a fixed list, never free text.
 pub fn handle_request_limit_change(
     ctx: Context<RequestLimitChange>,
     kind: u8,

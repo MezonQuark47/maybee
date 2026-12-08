@@ -1,18 +1,11 @@
-// Pyth price feeds used by "Money & Prices" markets.
-// Checked on devnet on 2026-12-07: each sponsored push account (shard 0)
-// exists and updates. USD/TRY has no devnet push account, so it is not offered.
-
 export interface PriceFeed {
   key: "EURUSD" | "XAUUSD" | "XAGUSD" | "SOLUSD" | "BTCUSD";
   label: string;
   kidLabel: string;
   emoji: string;
-  /** Pyth feed id (hex, no 0x). */
   feedId: string;
-  /** Sponsored PriceUpdateV2 account on devnet (Pyth push oracle, shard 0). */
   devnetAccount: string;
   expo: number;
-  /** How fresh the on-chain price must be when a market resolves. */
   maxAgeSecs: number;
   unit: string;
 }

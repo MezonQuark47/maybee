@@ -49,7 +49,6 @@ export function InviteCard({ link, nickname, avatar, onDone }: { link: string; n
               {copied ? "Copied ✓" : "Copy"}
             </Button>
           </div>
-          {/* The link and QR code are for the kid's device; this opens the invite on the current site. */}
           <a
             href={`/join${new URL(link).hash}`}
             className="mt-2 inline-block text-sm font-bold text-grape underline-offset-4 hover:underline"
@@ -75,7 +74,6 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
   const [pin2, setPin2] = useState("");
   const [points, setPoints] = useState(DEFAULT_STARTING_POINTS);
   const [policy, setPolicy] = useState<Policy>(DEFAULT_POLICY);
-  // Play hours follow the parent's own clock (the server render uses the default zone).
   const zone = useSyncExternalStore(noopSubscribe, localOffsetMinutes, () => DEFAULT_POLICY.utcOffsetMinutes);
   const effectivePolicy: Policy = { ...policy, utcOffsetMinutes: zone };
   const [showLimits, setShowLimits] = useState(false);
@@ -167,7 +165,7 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="label" htmlFor="pin">
-                PIN (4-6 digits)
+                PIN (4 to 6 digits)
               </label>
               <input
                 id="pin"

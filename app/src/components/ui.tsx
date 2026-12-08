@@ -4,10 +4,6 @@ import { useEffect, useState, type ButtonHTMLAttributes, type MouseEvent, type R
 
 type Tone = "honey" | "yes" | "no" | "grape" | "ghost";
 
-/**
- * When onClick returns a promise (a transaction), the button stays disabled until it settles, so a
- * double click never sends twice. Failures are shown by the transaction toaster or by the caller.
- */
 export function Button({
   tone = "honey",
   className = "",

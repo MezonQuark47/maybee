@@ -1,5 +1,3 @@
-//! Instructions only the parent can sign.
-
 use anchor_lang::prelude::*;
 use anchor_lang::system_program;
 
@@ -41,7 +39,7 @@ pub struct CreateChild<'info> {
         bump
     )]
     pub child_profile: Account<'info, ChildProfile>,
-    /// CHECK: The child's new device key, created in the parent's browser. It only receives lamports for fees.
+    /// CHECK: new device key, only receives lamports
     #[account(mut)]
     pub child_signer: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
@@ -84,7 +82,6 @@ pub fn handle_create_child(
     Ok(())
 }
 
-/// Parent-only access to one child profile.
 #[derive(Accounts)]
 pub struct ManageChild<'info> {
     pub parent: Signer<'info>,
@@ -117,7 +114,6 @@ pub fn handle_grant_points(ctx: Context<ManageChild>, amount: u64) -> Result<()>
     Ok(())
 }
 
-/// Lost device: register a new key (the old one stops working) and fund it.
 #[derive(Accounts)]
 pub struct RotateChildSigner<'info> {
     #[account(mut)]
@@ -129,7 +125,7 @@ pub struct RotateChildSigner<'info> {
         has_one = parent @ MaybeeError::Unauthorized
     )]
     pub child_profile: Account<'info, ChildProfile>,
-    /// CHECK: The new device key. It only receives lamports for fees.
+    /// CHECK: new device key, only receives lamports
     #[account(mut)]
     pub new_signer: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
@@ -152,7 +148,7 @@ pub struct TopUpChildFees<'info> {
         has_one = parent @ MaybeeError::Unauthorized
     )]
     pub child_profile: Account<'info, ChildProfile>,
-    /// CHECK: Must be the child's registered device key.
+    /// CHECK: child signer
     #[account(mut, address = child_profile.child_signer @ MaybeeError::NotChildSigner)]
     pub child_signer: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,

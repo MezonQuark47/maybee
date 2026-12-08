@@ -27,7 +27,6 @@ const pinMessage = (e: unknown) => {
   return "Oops, that PIN didn't work. Try again!";
 };
 
-/** Judge mode: the kid's PIN, shown on purpose while Maybee is being judged. */
 function JudgePinNote({ pin, busy, onUse }: { pin: string; busy: boolean; onUse: () => void }) {
   return (
     <div className="sticky-note mx-auto mt-7 max-w-xs -rotate-[0.8deg] rounded-sm px-5 py-4 text-left">
@@ -50,7 +49,6 @@ function JudgePinNote({ pin, busy, onUse }: { pin: string; busy: boolean; onUse:
   );
 }
 
-/** Judge mode: one tap opens a demo kid's invite; the next screen shows the PIN. */
 function DemoKids({ hide }: { hide: string[] }) {
   const kids = demoKids().filter((k) => !hide.includes(k.payload.child));
   if (kids.length === 0) return null;
@@ -79,7 +77,6 @@ export default function JoinPage() {
   const state = useMaybee();
   const loaded = useLoaded();
   const kids = session.kids.filter((k) => !!state.children[k.childId]);
-  // The invite travels in the URL #fragment, which never reaches a server.
   const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash, () => "");
   const invite = useMemo<InvitePayload | null>(() => parseInviteFragment(hash), [hash]);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -88,7 +85,6 @@ export default function JoinPage() {
   const [error, setError] = useState<string | null>(null);
 
   const finish = () => {
-    // Drop the invite from the address bar and history.
     window.history.replaceState(null, "", "/join");
     router.push("/kid");
   };
@@ -116,7 +112,6 @@ export default function JoinPage() {
 
   const stored = kids.map((k) => k.childId);
 
-  // 1. Arriving with an invite link.
   if (invite) {
     const judgePin = judgePinFor(invite.child);
     return (
@@ -132,7 +127,6 @@ export default function JoinPage() {
     );
   }
 
-  // 2. Returning on this device.
   if (kids.length > 0) {
     const pick = choosing ? null : (chosen ?? (kids.length === 1 ? kids[0].childId : null));
     const kid = kids.find((k) => k.childId === pick);
@@ -189,14 +183,13 @@ export default function JoinPage() {
     );
   }
 
-  // 3. No invite, nothing stored.
   return (
     <Card className="rise mx-auto mt-6 max-w-lg p-10 text-center">
       <Bee size={96} floating className="mx-auto" />
       <h1 className="mt-4 font-display text-4xl font-bold">Ask your parent for an invite</h1>
       <p className="mt-2 text-ink-soft">
-        Kids join Maybee with an invite link or QR code from a parent, plus a secret PIN. There&apos;s no sign-up for
-        kids.
+        Kids join Maybee with an invite link or QR code from a parent, plus a secret PIN. Kids can&apos;t sign up on
+        their own.
       </p>
       <DemoKids hide={stored} />
     </Card>

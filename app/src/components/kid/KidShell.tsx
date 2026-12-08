@@ -86,7 +86,6 @@ function KidHeader({ child }: { child: ChildProfile }) {
   );
 }
 
-/** Outside the play hours a parent set, the sky turns to night and Maybee says goodnight. */
 function Bedtime({ child }: { child: ChildProfile }) {
   return (
     <div className="sky-bedtime pop">
@@ -106,7 +105,6 @@ function Bedtime({ child }: { child: ChildProfile }) {
   );
 }
 
-/** Renders children only for an unlocked kid whose device key is still the registered one. */
 export function KidShell({ children }: { children: (ctx: { child: ChildProfile; signer: string }) => ReactNode }) {
   const hydrated = useHydrated();
   const session = useKidSession();

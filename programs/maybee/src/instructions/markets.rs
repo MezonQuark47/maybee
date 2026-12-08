@@ -1,5 +1,3 @@
-//! Markets: create, predict, cancel, resolve (manual, weather robot, Pyth), claim.
-
 use anchor_lang::prelude::*;
 
 use crate::constants::*;
@@ -16,7 +14,6 @@ pub struct CreateMarketParams {
     pub close_ts: i64,
     pub resolve_after_ts: i64,
     pub source: ResolutionSource,
-    /// false = Global (curator only), true = Family (the creator's own kids).
     pub family: bool,
 }
 
@@ -26,7 +23,6 @@ pub struct CreateMarket<'info> {
     pub creator: Signer<'info>,
     #[account(mut, seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
-    /// Required for Family markets: the creator's parent profile.
     #[account(seeds = [PARENT_SEED, creator.key().as_ref()], bump = parent_profile.bump)]
     pub parent_profile: Option<Account<'info, ParentProfile>>,
     #[account(
@@ -174,13 +170,10 @@ pub struct CancelMarket<'info> {
     pub market: Account<'info, Market>,
 }
 
-/// Creator (or curator for global markets) cancels; every stake is refunded through `claim`.
 pub fn handle_cancel_market(ctx: Context<CancelMarket>) -> Result<()> {
     let ts = Clock::get()?.unix_timestamp;
     let authority = ctx.accounts.authority.key();
     let market = &mut ctx.accounts.market;
-    // A price question that nobody settled in its window can never settle any more
-    // (the price account has moved on), so anyone may cancel it and every stake comes back.
     let missed_price_window = match &market.source {
         ResolutionSource::Pyth { max_age_secs, .. } => {
             ts > market.resolve_after_ts.saturating_add(2 * i64::from(*max_age_secs))
@@ -191,7 +184,7 @@ pub fn handle_cancel_market(ctx: Context<CancelMarket>) -> Result<()> {
         || match &market.scope {
             Scope::Global => authority == ctx.accounts.config.curator || authority == market.creator,
             Scope::Family { parent } => authority == *parent,
-            Scope::Goal { .. } => false, // goals use reject_goal
+            Scope::Goal { .. } => false,
         };
     require!(allowed, MaybeeError::Unauthorized);
     require!(market.status == MarketStatus::Open, MaybeeError::WrongStatus);
@@ -219,7 +212,6 @@ pub struct ResolveMarket<'info> {
     pub market: Account<'info, Market>,
 }
 
-/// Curator for Global manual markets; the owning parent for Family markets.
 pub fn handle_resolve_manual(ctx: Context<ResolveMarket>, outcome: bool, evidence_uri: String) -> Result<()> {
     let resolver = ctx.accounts.resolver.key();
     let ts = Clock::get()?.unix_timestamp;
@@ -228,7 +220,7 @@ pub fn handle_resolve_manual(ctx: Context<ResolveMarket>, outcome: bool, evidenc
     let allowed = match &market.scope {
         Scope::Global => resolver == ctx.accounts.config.curator,
         Scope::Family { parent } => resolver == *parent,
-        Scope::Goal { .. } => false, // goals use resolve_goal
+        Scope::Goal { .. } => false,
     };
     require!(allowed, MaybeeError::Unauthorized);
     set_outcome(market, outcome, evidence_uri, ts)?;
@@ -236,7 +228,6 @@ pub fn handle_resolve_manual(ctx: Context<ResolveMarket>, outcome: bool, evidenc
     Ok(())
 }
 
-/// The weather robot's key resolves Resolver markets, with the Open-Meteo request as evidence.
 pub fn handle_resolve_by_resolver(ctx: Context<ResolveMarket>, outcome: bool, evidence_uri: String) -> Result<()> {
     require_keys_eq!(ctx.accounts.resolver.key(), ctx.accounts.config.resolver, MaybeeError::Unauthorized);
     let ts = Clock::get()?.unix_timestamp;
@@ -251,12 +242,10 @@ pub fn handle_resolve_by_resolver(ctx: Context<ResolveMarket>, outcome: bool, ev
 pub struct ResolveByPyth<'info> {
     #[account(mut, seeds = [MARKET_SEED, &market.id.to_le_bytes()], bump = market.bump)]
     pub market: Account<'info, Market>,
-    /// CHECK: The feed's sponsored Pyth `PriceUpdateV2` account; address, owner, discriminator,
-    /// verification and feed are checked in the handler.
+    /// CHECK: sponsored pyth price account, checked in the handler
     pub price_update: UncheckedAccount<'info>,
 }
 
-/// Permissionless: anyone, even a kid, can settle a price question once a fresh price exists.
 pub fn handle_resolve_by_pyth(ctx: Context<ResolveByPyth>) -> Result<()> {
     let ts = Clock::get()?.unix_timestamp;
     let market = &mut ctx.accounts.market;
@@ -271,8 +260,6 @@ pub fn handle_resolve_by_pyth(ctx: Context<ResolveByPyth>) -> Result<()> {
     let price = read_price_update(&ctx.accounts.price_update.to_account_info())?;
     require!(price.feed_id == feed_id, MaybeeError::PythWrongFeed);
     require!(price.expo == expo, MaybeeError::PythWrongFeed);
-    // The settlement price must be published inside [deadline, deadline + window]. Nobody can
-    // wait for a better price later, and a price from before the deadline never counts.
     require!(price.publish_time >= market.resolve_after_ts, MaybeeError::PythStale);
     require!(
         price.publish_time <= market.resolve_after_ts.saturating_add(i64::from(max_age_secs)),
@@ -302,12 +289,11 @@ pub struct Claim<'info> {
         bump = position.bump
     )]
     pub position: Account<'info, Position>,
-    /// CHECK: Gets the position's rent back; must be the child's registered key.
+    /// CHECK: child signer, gets the rent back
     #[account(mut, address = child_profile.child_signer @ MaybeeError::NotChildSigner)]
     pub child_signer: UncheckedAccount<'info>,
 }
 
-/// Anyone can call; the points always go to the position's child.
 pub fn handle_claim(ctx: Context<Claim>) -> Result<()> {
     let ts = Clock::get()?.unix_timestamp;
     let market = &ctx.accounts.market;

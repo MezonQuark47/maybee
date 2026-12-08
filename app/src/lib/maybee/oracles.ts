@@ -1,6 +1,3 @@
-// Off-chain readers for the two automatic resolution sources:
-// Open-Meteo (weather robot) and Pyth price accounts on devnet.
-
 import { Connection, PublicKey } from "@solana/web3.js";
 
 import { feedById, PYTH_RECEIVER_PROGRAM } from "./feeds";
@@ -10,8 +7,6 @@ export const DEVNET_RPC = process.env.NEXT_PUBLIC_SOLANA_RPC_URL?.trim() || "htt
 
 let connection: Connection | null = null;
 export const devnet = () => (connection ??= new Connection(DEVNET_RPC, "confirmed"));
-
-// --- Weather (Open-Meteo, free, no API key) ---------------------------------
 
 const METRIC_FIELD: Record<WeatherMetric, string> = {
   [WeatherMetric.MaxTemperature]: "temperature_2m_max",
@@ -50,7 +45,6 @@ export const openMeteoUrl = (source: WeatherSource) => {
 export const compare = (value: number, threshold: number, comparator: Comparator) =>
   comparator === Comparator.Above ? value > threshold : value < threshold;
 
-/** Fetches the day's value and computes the outcome, with the request URL as evidence. */
 export const weatherOutcome = async (source: WeatherSource) => {
   const url = openMeteoUrl(source);
   const res = await fetch(url);
@@ -61,8 +55,6 @@ export const weatherOutcome = async (source: WeatherSource) => {
   return { value: raw, outcome: compare(raw, source.thresholdE2 / 100, source.comparator), evidence: url };
 };
 
-// --- Pyth (PriceUpdateV2 accounts on devnet) -----------------------------------
-
 export interface PythPrice {
   feedId: string;
   value: number;
@@ -72,16 +64,15 @@ export interface PythPrice {
   account: string;
 }
 
-/** Decodes a Pyth receiver PriceUpdateV2 account. */
 export const decodePriceUpdate = (data: Uint8Array, account: string): PythPrice => {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-  let o = 8 + 32; // discriminator + write authority
+  let o = 8 + 32;
   const level = data[o];
-  o += level === 0 ? 2 : 1; // Partial { num_signatures: u8 } or Full
+  o += level === 0 ? 2 : 1;
   const feedId = Array.from(data.slice(o, o + 32), (b) => b.toString(16).padStart(2, "0")).join("");
   o += 32;
   const value = Number(view.getBigInt64(o, true));
-  o += 16; // price + conf
+  o += 16;
   const expo = view.getInt32(o, true);
   o += 4;
   const publishTime = Number(view.getBigInt64(o, true));

@@ -1,7 +1,5 @@
 use anchor_lang::prelude::*;
 
-/// Kid-facing refusals come first (the app maps each to a friendly message),
-/// then authorization and validation errors.
 #[error_code]
 pub enum MaybeeError {
     #[msg("This topic isn't turned on yet")]

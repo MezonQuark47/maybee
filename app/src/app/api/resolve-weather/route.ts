@@ -9,12 +9,7 @@ import { resolverKeypair, SERVER_RPC } from "@/lib/maybee/server/keys";
 import { clientIp, RateLimit } from "@/lib/maybee/server/limits";
 import type { WeatherMetric, Comparator } from "@/lib/maybee/types";
 
-// The weather robot: settles a due weather question from Open-Meteo, signed
-// with the program's `resolver` key. The resolver bot uses the same logic.
-// One settlement per question at a time, and a per-IP limit, so nobody can make the
-// robot pay for a pile of duplicate transactions.
 const inFlight = new Set<number>();
-// Waiting for a devnet confirmation can take longer than a host's default function time.
 export const maxDuration = 60;
 const perIp = new RateLimit(20, 60_000);
 

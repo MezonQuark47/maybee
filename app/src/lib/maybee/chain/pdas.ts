@@ -1,9 +1,6 @@
-// Program-derived addresses, mirroring the seeds in programs/maybee/src/constants.rs.
-
 import { Buffer } from "buffer";
 import { PublicKey } from "@solana/web3.js";
 
-/** The program the live site runs on devnet. */
 export const DEFAULT_PROGRAM_ID = "6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA";
 
 export const PROGRAM_ID = new PublicKey(process.env.NEXT_PUBLIC_MAYBEE_PROGRAM_ID?.trim() || DEFAULT_PROGRAM_ID);

@@ -17,11 +17,6 @@ export const WalletButton = dynamic(
   { ssr: false }
 );
 
-/**
- * Header control for parents. With the wallet-less test key it says so, instead of a
- * "Select Wallet" button that makes it look as if nobody is signed in. Connecting a wallet
- * takes over without forgetting the test key.
- */
 export function ParentKeyButton() {
   const { publicKey } = useWallet();
   const demo = useDemoParent();
@@ -41,14 +36,12 @@ export function ParentKeyButton() {
   );
 }
 
-/** The connected wallet, or the wallet-less demo parent key when no wallet is connected. */
 export const useParentKey = () => {
   const { publicKey } = useWallet();
   const demo = useDemoParent();
   return publicKey?.toBase58() ?? demo;
 };
 
-/** Renders children only for a connected (or demo), registered parent. */
 export function ParentGate({ children }: { children: (parent: string) => ReactNode }) {
   const hydrated = useHydrated();
   const parent = useParentKey();
@@ -64,7 +57,7 @@ export function ParentGate({ children }: { children: (parent: string) => ReactNo
     return (
       <Card className="mx-auto mt-10 max-w-xl p-10 text-center">
         <Bee size={84} floating className="mx-auto" />
-        <h1 className="mt-4 font-display text-4xl font-bold">Hi, grown-up!</h1>
+        <h1 className="mt-4 font-display text-4xl font-bold">Hi, parent!</h1>
         <p className="mt-2 text-ink-soft">
           Connect Solflare or Phantom (set to <strong>devnet</strong>) to create your kids&apos; accounts and set
           their rules.

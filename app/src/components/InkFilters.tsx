@@ -1,5 +1,3 @@
-/** Shared SVG filters for the picture-book look: soft watercolour washes and hand-drawn lines.
- *  Rendered once in the root layout; referenced as url(#ink-wash) and url(#ink-wobble). */
 export function InkFilters() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>

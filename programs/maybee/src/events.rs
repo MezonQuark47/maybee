@@ -1,7 +1,5 @@
 use anchor_lang::prelude::*;
 
-// Events feed the parent's activity timeline.
-
 #[event]
 pub struct ChildCreated {
     pub parent: Pubkey,

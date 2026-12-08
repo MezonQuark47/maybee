@@ -3,10 +3,6 @@
 import { Keypair } from "@solana/web3.js";
 import { useSyncExternalStore } from "react";
 
-// "Try without a wallet": a throwaway devnet parent key kept in this browser.
-// On devnet the server funds it with a little test SOL (see /api/fund), so
-// every parent action is still a real, signed transaction.
-
 const KEY = "maybee:demoParent:v2";
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; keypair: Keypair | null } = { raw: null, keypair: null };
@@ -35,7 +31,6 @@ export const getDemoParentKeypair = (): Keypair | null => {
 
 const notify = () => listeners.forEach((l) => l());
 
-/** Asks the server to send devnet SOL for fees. Resolves to an error message, if any. */
 export const fundDemoParent = async (address: string): Promise<string | null> => {
   try {
     const res = await fetch("/api/fund", {
@@ -71,7 +66,6 @@ export const leaveDemoParent = () => {
   notify();
 };
 
-/** Public key of the demo parent, or null. */
 export const useDemoParent = () =>
   useSyncExternalStore(
     (l) => {

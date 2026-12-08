@@ -10,11 +10,9 @@ import { LimitKind, type ChildProfile } from "@/lib/maybee/types";
 export interface Refusal {
   code: MaybeeError["code"];
   params: MaybeeError["params"];
-  /** What the kid was trying to do, used to size the request. */
   attempt?: { amount?: number; existingStake?: number };
 }
 
-/** The value to request from the parent for a given refusal. */
 const requestedValue = (kind: LimitKind, child: ChildProfile, r: Refusal) => {
   const p = child.policy;
   switch (kind) {
@@ -62,7 +60,7 @@ export function RefusalModal({
         <div className="text-center">
           <div className="text-6xl">💌</div>
           <h3 className="mt-2 font-display text-3xl font-bold">Sent!</h3>
-          <p className="mt-1 text-ink-soft">Your parent will see your request. Good things come to those who wait!</p>
+          <p className="mt-1 text-ink-soft">Your parent will see your request and answer soon.</p>
           <Button className="mt-6" onClick={close}>
             Yay, OK
           </Button>

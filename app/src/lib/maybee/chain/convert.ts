@@ -1,6 +1,3 @@
-// Converts between on-chain account data (Anchor: u64/i64 as BN, camelCase)
-// and the app's domain model, so every screen works on both backends.
-
 import { Buffer } from "buffer";
 import BN from "bn.js";
 import type { PublicKey } from "@solana/web3.js";
@@ -49,7 +46,6 @@ export const policyToChain = (p: Policy): ChainPolicy => ({
   refundOnFailBps: p.refundOnFailBps,
 });
 
-/** A decoded Anchor account or argument. Untyped at this boundary; the converters below type it. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Raw = any;
 

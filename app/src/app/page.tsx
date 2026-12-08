@@ -6,7 +6,7 @@ import "@/components/landing/storybook/storybook.css";
 export const metadata: Metadata = {
   title: "Maybee: little guesses, big lessons",
   description:
-    "A play-points prediction game for kids where every rule a parent sets is enforced on-chain by a Solana program. Points only, no real money.",
+    "A prediction game for kids, played with points instead of money. Every rule a parent sets is checked by a Solana program.",
 };
 
 export default function Home() {

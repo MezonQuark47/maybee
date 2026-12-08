@@ -1,6 +1,3 @@
-// Devnet backend: the same operations as the local demo store, sent as real
-// transactions to the Maybee program. State is read back from the chain.
-
 import "./polyfills";
 
 import { AnchorProvider, Program, type Idl } from "@anchor-lang/core";
@@ -44,7 +41,6 @@ import {
 } from "./convert";
 import { PROGRAM_ID, childPda, configPda, limitRequestPda, marketPda, parentPda, positionPda } from "./pdas";
 
-/** Account type by discriminator (hex), from the IDL. */
 const ACCOUNT_TYPES = new Map<string, string>(
   (idlJson as { accounts: { name: string; discriminator: number[] }[] }).accounts.map((a) => [
     Buffer.from(a.discriminator).toString("hex"),
@@ -77,21 +73,19 @@ export const keypairWallet = (kp: Keypair): SignerWallet => ({
 const readOnlyWallet: SignerWallet = {
   publicKey: Keypair.generate().publicKey,
   signTransaction: async () => {
-    throw new Error("Read-only wallet cannot sign");
+    throw new Error("This wallet can't sign");
   },
   signAllTransactions: async () => {
-    throw new Error("Read-only wallet cannot sign");
+    throw new Error("This wallet can't sign");
   },
 };
 
 const LAMPORTS_PER_SOL = 1_000_000_000;
 let decodeWarned = false;
-/** Program() camel-cases the IDL, so the coder knows accounts as "childProfile", not "ChildProfile". */
 const lowerFirst = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
 const POLL_MS = 12_000;
 const HISTORY_KEY = "maybee:history:v1";
 
-/** Known weather locations, so cards can name the place the robot checks. */
 const PLACES: { name: string; lat: number; lon: number }[] = [
   { name: "Istanbul", lat: 41.0082, lon: 28.9784 },
   { name: "Ankara", lat: 39.9334, lon: 32.8597 },
@@ -121,7 +115,6 @@ const REFUSALS = new Set<string>([
   "AllowanceNotReady",
 ]);
 
-/** Maps an Anchor error to the app's error codes, keeping a readable message. */
 const toMaybeeError = (e: unknown) => {
   if (e instanceof MaybeeError) return e;
   const err = e as { error?: { errorCode?: { code?: string }; errorMessage?: string }; message?: string; logs?: string[] };
@@ -140,7 +133,6 @@ const SERVER_SNAPSHOT = emptyState();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyProgram = Program<Idl> & { methods: any; account: any };
 
-/** Transaction lifecycle events, shown as a small toast with an explorer link. */
 export type TxEvent =
   | { kind: "pending" }
   | { kind: "confirmed"; signature: string }
@@ -168,8 +160,6 @@ export class ChainMaybee {
   private timer: ReturnType<typeof setInterval> | null = null;
   private refreshing: Promise<void> | null = null;
   private loadedOnce = false;
-
-  // --- React glue -----------------------------------------------------------
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -219,7 +209,6 @@ export class ChainMaybee {
     return this.kidWallet;
   }
 
-  /** Any available signer pays for permissionless actions (claim, Pyth check). */
   private anySigner() {
     const w = this.kidWallet ?? this.parentWallet;
     if (!w) throw new MaybeeError("NotAuthorized", {}, "Connect a wallet or unlock a kid account");
@@ -241,13 +230,9 @@ export class ChainMaybee {
     return signature;
   }
 
-  // --- Reads ------------------------------------------------------------------
-
   async refresh(force = false) {
     if (this.refreshing && !force) return this.refreshing;
     const run = async () => {
-      // One getProgramAccounts call (public devnet RPC rate-limits heavily),
-      // then each account is decoded by its 8-byte discriminator.
       const program = this.program();
       const raw = await this.connection.getProgramAccounts(PROGRAM_ID, { commitment: "confirmed" });
       const byType: Record<string, { publicKey: PublicKey; account: Raw }[]> = {};
@@ -257,7 +242,6 @@ export class ChainMaybee {
         try {
           (byType[type] ??= []).push({ publicKey: pubkey, account: program.coder.accounts.decode(lowerFirst(type), account.data) });
         } catch (e) {
-          // Accounts from older layouts are skipped; log once so problems are visible.
           if (!decodeWarned) {
             decodeWarned = true;
             console.error("[maybee] could not decode", type, pubkey.toBase58(), e);
@@ -335,8 +319,6 @@ export class ChainMaybee {
     return (raw.marketCount as BN).toNumber();
   }
 
-  // --- Setup ------------------------------------------------------------------
-
   async becomeCurator() {
     throw new MaybeeError("NotAuthorized", {}, "On devnet the curator is set in the program config");
   }
@@ -359,8 +341,6 @@ export class ChainMaybee {
         .rpc()
     );
   }
-
-  // --- Child management (parent signs) ------------------------------------------
 
   async createChild(
     parent: Pubkey,
@@ -461,8 +441,6 @@ export class ChainMaybee {
     );
   }
 
-  // --- Markets ------------------------------------------------------------------
-
   async createMarket(creator: Pubkey, scope: "global" | "family", draft: MarketDraft) {
     const wallet = this.parentWallet?.publicKey.toBase58() === creator ? this.parentWallet : this.parentSigner(creator);
     const creatorKey = new PublicKey(creator);
@@ -499,7 +477,6 @@ export class ChainMaybee {
     );
   }
 
-  /** Sends instructions in order, packing as many into each transaction as the size limit allows. */
   private async sendPacked(wallet: SignerWallet, ixs: TransactionInstruction[]) {
     const provider = new AnchorProvider(this.connection, wallet, { commitment: "confirmed" });
     const { blockhash } = await this.connection.getLatestBlockhash();
@@ -549,7 +526,6 @@ export class ChainMaybee {
   async resolveFamilyChoice(parent: Pubkey, marketIds: number[], winnerId: number, evidence: string | null) {
     const wallet = this.parentSigner(parent);
     const program = this.program(wallet);
-    // Only options still open, so a retry after a partial failure finishes the job.
     const ids = marketIds.filter((id) => this.state.markets[id]?.status === "open");
     const ixs: TransactionInstruction[] = await Promise.all(
       ids.map((id) =>
@@ -577,7 +553,6 @@ export class ChainMaybee {
     await this.sendPacked(wallet, ixs);
   }
 
-  /** Permissionless once a price question's settlement window has passed: every stake is refunded. */
   async cancelMissedMarket(marketId: number) {
     const wallet = this.anySigner();
     await this.send(() =>
@@ -598,7 +573,6 @@ export class ChainMaybee {
     );
   }
 
-  /** The weather robot's key lives on the server; this asks it to settle a due market. */
   async resolveByResolver(_resolver: Pubkey, marketId: number) {
     const res = await fetch("/api/resolve-weather", {
       method: "POST",
@@ -610,7 +584,6 @@ export class ChainMaybee {
     await this.refresh(true);
   }
 
-  /** Permissionless: anyone can settle a price question from the on-chain Pyth account. */
   async resolveByPyth(marketId: number, price: { account: string }) {
     const wallet = this.anySigner();
     await this.send(() =>
@@ -620,8 +593,6 @@ export class ChainMaybee {
         .rpc()
     );
   }
-
-  // --- Child actions (child signer signs) ---------------------------------------
 
   async placePrediction(signer: Pubkey, childId: string, marketId: number, side: boolean, amount: number) {
     const wallet = this.kidSigner(signer);
@@ -642,7 +613,6 @@ export class ChainMaybee {
     );
   }
 
-  /** Anyone can call; the points always go to the position's child. */
   async claim(marketId: number, childId: string) {
     const wallet = this.anySigner();
     const position = this.state.positions[positionKey(marketId, childId)];
@@ -696,8 +666,6 @@ export class ChainMaybee {
     );
     return this.state.limitRequests[request.toBase58()];
   }
-
-  // --- Personal Goals -------------------------------------------------------------
 
   async proposeGoal(signer: Pubkey, childId: string, title: string, deadline: number, stake: number) {
     const wallet = this.kidSigner(signer);
@@ -762,9 +730,6 @@ export class ChainMaybee {
   }
 }
 
-// --- Activity and history ---------------------------------------------------------
-
-/** On-chain state carries timestamps, so the feed is rebuilt from accounts. */
 const deriveActivity = (s: MaybeeState): ActivityEvent[] => {
   const events: ActivityEvent[] = [];
   for (const c of Object.values(s.children)) {

@@ -1,4 +1,3 @@
-/** The Maybee bee as SVG content in a 72 x 64 box, so it can also be placed inside another <svg>. */
 export function BeeGlyph() {
   return (
     <>

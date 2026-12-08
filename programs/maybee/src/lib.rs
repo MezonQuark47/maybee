@@ -1,7 +1,3 @@
-//! Maybee: a play-points prediction market for kids where every rule a parent
-//! sets is enforced on-chain. Points live inside each child profile and can
-//! never be transferred, bought or cashed out.
-
 pub mod constants;
 pub mod errors;
 pub mod events;
@@ -22,8 +18,6 @@ declare_id!("6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA");
 pub mod maybee {
     use super::*;
 
-    // --- Setup ---------------------------------------------------------------
-
     pub fn initialize_config(ctx: Context<InitializeConfig>, curator: Pubkey, resolver: Pubkey) -> Result<()> {
         crate::instructions::admin::handle_initialize_config(ctx, curator, resolver)
     }
@@ -35,8 +29,6 @@ pub mod maybee {
     pub fn register_parent(ctx: Context<RegisterParent>) -> Result<()> {
         crate::instructions::admin::handle_register_parent(ctx)
     }
-
-    // --- Child management (parent signs) ---------------------------------------
 
     pub fn create_child(
         ctx: Context<CreateChild>,
@@ -73,8 +65,6 @@ pub mod maybee {
         crate::instructions::parent::handle_respond_limit_request(ctx, approve)
     }
 
-    // --- Child actions (child signer signs) -------------------------------------
-
     pub fn claim_allowance(ctx: Context<ClaimAllowance>) -> Result<()> {
         crate::instructions::child::handle_claim_allowance(ctx)
     }
@@ -87,8 +77,6 @@ pub mod maybee {
     ) -> Result<()> {
         crate::instructions::child::handle_request_limit_change(ctx, kind, requested_value, reason_code)
     }
-
-    // --- Markets --------------------------------------------------------------
 
     pub fn create_market(ctx: Context<CreateMarket>, params: CreateMarketParams) -> Result<()> {
         crate::instructions::markets::handle_create_market(ctx, params)
@@ -117,8 +105,6 @@ pub mod maybee {
     pub fn claim(ctx: Context<Claim>) -> Result<()> {
         crate::instructions::markets::handle_claim(ctx)
     }
-
-    // --- Personal Goals ---------------------------------------------------------
 
     pub fn propose_goal(ctx: Context<ProposeGoal>, title: String, deadline: i64, stake: u64) -> Result<()> {
         crate::instructions::goals::handle_propose_goal(ctx, title, deadline, stake)

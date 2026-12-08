@@ -13,7 +13,6 @@ import { backend } from "@/lib/maybee/backend";
 import { GOAL_TEMPLATES } from "@/lib/maybee/templates";
 import type { ChildProfile, Market } from "@/lib/maybee/types";
 
-// Tiny client-side filter for custom goal titles (English and Turkish).
 const BLOCKED = ["stupid", "idiot", "hate", "kill", "dumb", "salak", "aptal", "gerizekal", "lan", "mal "];
 const isClean = (text: string) => !BLOCKED.some((w) => text.toLowerCase().includes(w));
 

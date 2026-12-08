@@ -190,7 +190,7 @@ export function MarketCard({
           ) : isAutomatic(market) ? (
             <p className="font-hand text-lg text-ink-soft">The result can be checked in {countdown(market.resolveAfterTs, now)}.</p>
           ) : (
-            <p className="font-hand text-lg text-ink-soft">A grown-up will share the answer soon.</p>
+            <p className="font-hand text-lg text-ink-soft">The answer will be shared soon.</p>
           )}
         </div>
       ) : null}

@@ -418,9 +418,6 @@ export type Maybee = {
         },
         {
           "name": "parentProfile",
-          "docs": [
-            "Required for Family markets: the creator's parent profile."
-          ],
           "optional": true,
           "pda": {
             "seeds": [
@@ -1151,10 +1148,7 @@ export type Maybee = {
           }
         },
         {
-          "name": "priceUpdate",
-          "docs": [
-            "verification and feed are checked in the handler."
-          ]
+          "name": "priceUpdate"
         }
       ],
       "args": []
@@ -2156,9 +2150,6 @@ export type Maybee = {
     },
     {
       "name": "childProfile",
-      "docs": [
-        "A child exists only because a parent created it: PDA [\"child\", parent, index]."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -2168,9 +2159,6 @@ export type Maybee = {
           },
           {
             "name": "childSigner",
-            "docs": [
-              "The device key created by the parent's app. Only this key can act for the child."
-            ],
             "type": "pubkey"
           },
           {
@@ -2187,9 +2175,6 @@ export type Maybee = {
           },
           {
             "name": "points",
-            "docs": [
-              "Play points. They can never be transferred, bought or cashed out."
-            ],
             "type": "u64"
           },
           {
@@ -2249,9 +2234,6 @@ export type Maybee = {
     },
     {
       "name": "config",
-      "docs": [
-        "Global settings: who curates global questions and which key is the weather robot."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -2313,9 +2295,6 @@ export type Maybee = {
           },
           {
             "name": "family",
-            "docs": [
-              "false = Global (curator only), true = Family (the creator's own kids)."
-            ],
             "type": "bool"
           }
         ]
@@ -2375,9 +2354,6 @@ export type Maybee = {
     },
     {
       "name": "limitRequest",
-      "docs": [
-        "\"Ask my parent\": PDA [\"limit_req\", child_profile, nonce]."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -2403,9 +2379,6 @@ export type Maybee = {
           },
           {
             "name": "status",
-            "docs": [
-              "0 = pending, 1 = approved, 2 = denied."
-            ],
             "type": "u8"
           },
           {
@@ -2465,9 +2438,6 @@ export type Maybee = {
     },
     {
       "name": "market",
-      "docs": [
-        "A YES/NO question with parimutuel pools. Seeds give odds before anyone predicts."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -2547,9 +2517,6 @@ export type Maybee = {
           },
           {
             "name": "goalStake",
-            "docs": [
-              "Personal Goals only."
-            ],
             "type": "u64"
           },
           {
@@ -2641,17 +2608,11 @@ export type Maybee = {
     },
     {
       "name": "policy",
-      "docs": [
-        "Rules a parent sets for one child. Only the parent can change them."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
           {
             "name": "allowedCategories",
-            "docs": [
-              "Bit i set = category i allowed."
-            ],
             "type": "u16"
           },
           {
@@ -2660,9 +2621,6 @@ export type Maybee = {
           },
           {
             "name": "weeklyLossCap",
-            "docs": [
-              "Points at risk plus points lost in one week must stay at or below this."
-            ],
             "type": "u64"
           },
           {
@@ -2671,9 +2629,6 @@ export type Maybee = {
           },
           {
             "name": "cooldownAfterLosses",
-            "docs": [
-              "This many losses in a row start a cooldown."
-            ],
             "type": "u8"
           },
           {
@@ -2721,9 +2676,6 @@ export type Maybee = {
     },
     {
       "name": "position",
-      "docs": [
-        "One child's stake in one market: PDA [\"position\", market, child_profile]."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -2841,10 +2793,6 @@ export type Maybee = {
               },
               {
                 "name": "maxAgeSecs",
-                "docs": [
-                  "Settlement window: the price must be published within this many seconds after",
-                  "`resolve_after_ts`. If nobody settles in time, anyone may cancel (refunds)."
-                ],
                 "type": "u32"
               }
             ]

@@ -1,17 +1,4 @@
-// Maybee robot: keeps automatic questions settling on time.
-//
-// - Weather questions: once `resolve_after_ts` has passed, it asks Open-Meteo (free, no API key)
-//   for the stored place, metric and day, and settles with the program's resolver key.
-//   The Open-Meteo request URL is stored on-chain as evidence.
-// - Price questions: anyone may settle these from Pyth. The robot makes sure it happens inside
-//   the settlement window, and cancels (every stake refunded) a question whose window was missed.
-//
-// Usage (from the repo root):
-//   node resolver/robot.mjs           # check every 30 seconds (ROBOT_INTERVAL_SECS to change)
-//   node resolver/robot.mjs --once    # one pass, then exit
-// Key: MAYBEE_RESOLVER_SECRET (JSON array) or keys/resolver.json. It also pays the fees for
-// price settlements, so keep a little devnet SOL on it.
-
+// node resolver/robot.mjs [--once]
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -28,17 +15,15 @@ const idl = JSON.parse(fs.readFileSync(path.join(root, "app/src/lib/maybee/idl/m
 const PROGRAM_ID = new PublicKey(idl.address);
 const CONFIG = PublicKey.findProgramAddressSync([Buffer.from("config")], PROGRAM_ID)[0];
 
-// Pyth's sponsored push feeds live at a PDA of the push oracle program: [shard (u16 LE), feed id].
 const PYTH_PUSH_ORACLE = new PublicKey("pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT");
 const pushAccount = (feedId) =>
   PublicKey.findProgramAddressSync([Buffer.from([0, 0]), Buffer.from(feedId)], PYTH_PUSH_ORACLE)[0];
 
-/** publish_time of a PriceUpdateV2 account (8 discriminator + 32 authority + verification level). */
 const readPublishTime = async (connection, account) => {
   const info = await connection.getAccountInfo(account);
   if (!info) return null;
-  const base = info.data[40] === 1 ? 41 : 42; // Full is 1 byte, Partial carries a signature count
-  return Number(info.data.readBigInt64LE(base + 52)); // after feed id, price, conf, exponent
+  const base = info.data[40] === 1 ? 41 : 42;
+  return Number(info.data.readBigInt64LE(base + 52));
 };
 
 const loadRobotKey = () => {

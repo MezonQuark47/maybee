@@ -1,6 +1,5 @@
 use anchor_lang::prelude::*;
 
-/// Global settings: who curates global questions and which key is the weather robot.
 #[account]
 #[derive(InitSpace)]
 pub struct Config {
@@ -21,16 +20,12 @@ pub struct ParentProfile {
     pub bump: u8,
 }
 
-/// Rules a parent sets for one child. Only the parent can change them.
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
 pub struct Policy {
-    /// Bit i set = category i allowed.
     pub allowed_categories: u16,
     pub max_stake_per_market: u64,
-    /// Points at risk plus points lost in one week must stay at or below this.
     pub weekly_loss_cap: u64,
     pub max_open_positions: u8,
-    /// This many losses in a row start a cooldown.
     pub cooldown_after_losses: u8,
     pub cooldown_seconds: u32,
     pub allowed_hours_start: u8,
@@ -55,18 +50,15 @@ pub struct Stats {
     pub last_allowance_ts: i64,
 }
 
-/// A child exists only because a parent created it: PDA ["child", parent, index].
 #[account]
 #[derive(InitSpace)]
 pub struct ChildProfile {
     pub parent: Pubkey,
-    /// The device key created by the parent's app. Only this key can act for the child.
     pub child_signer: Pubkey,
     pub index: u8,
     #[max_len(48)]
     pub nickname: String,
     pub avatar_id: u8,
-    /// Play points. They can never be transferred, bought or cashed out.
     pub points: u64,
     pub active: bool,
     pub policy: Policy,
@@ -86,7 +78,6 @@ pub enum Scope {
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, PartialEq, Eq, InitSpace, Debug)]
 pub enum ResolutionSource {
     Manual,
-    /// Weather robot (Open-Meteo). `comparator`: 0 = above, 1 = below.
     Resolver {
         location_lat_e4: i32,
         location_lon_e4: i32,
@@ -95,14 +86,11 @@ pub enum ResolutionSource {
         comparator: u8,
         date: i64,
     },
-    /// Pyth price feed. `threshold` is in the feed's integer units (price * 10^-expo).
     Pyth {
         feed_id: [u8; 32],
         threshold: i64,
         expo: i32,
         comparator: u8,
-        /// Settlement window: the price must be published within this many seconds after
-        /// `resolve_after_ts`. If nobody settles in time, anyone may cancel (refunds).
         max_age_secs: u32,
     },
 }
@@ -115,7 +103,6 @@ pub enum MarketStatus {
     Cancelled,
 }
 
-/// A YES/NO question with parimutuel pools. Seeds give odds before anyone predicts.
 #[account]
 #[derive(InitSpace)]
 pub struct Market {
@@ -136,14 +123,12 @@ pub struct Market {
     pub outcome: Option<bool>,
     #[max_len(200)]
     pub evidence_uri: String,
-    /// Personal Goals only.
     pub goal_stake: u64,
     pub match_bps: u16,
     pub created_at: i64,
     pub bump: u8,
 }
 
-/// One child's stake in one market: PDA ["position", market, child_profile].
 #[account]
 #[derive(InitSpace)]
 pub struct Position {
@@ -155,7 +140,6 @@ pub struct Position {
     pub bump: u8,
 }
 
-/// "Ask my parent": PDA ["limit_req", child_profile, nonce].
 #[account]
 #[derive(InitSpace)]
 pub struct LimitRequest {
@@ -164,7 +148,6 @@ pub struct LimitRequest {
     pub kind: u8,
     pub requested_value: u64,
     pub reason_code: u8,
-    /// 0 = pending, 1 = approved, 2 = denied.
     pub status: u8,
     pub created_at: i64,
     pub bump: u8,

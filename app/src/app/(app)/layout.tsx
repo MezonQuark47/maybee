@@ -1,7 +1,6 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { SkyApp } from "@/components/sky/SkyApp";
 
-/** The app's pages: a watercolour sky at the top of each page, the header, then the page itself. */
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <SkyApp>

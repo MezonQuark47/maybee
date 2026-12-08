@@ -13,7 +13,6 @@ pub const QUESTION_MAX_BYTES: usize = 280;
 pub const GOAL_TITLE_MAX_CHARS: usize = 60;
 pub const EVIDENCE_MAX_BYTES: usize = 200;
 
-/// Play points each market starts with on both sides, owned by nobody.
 pub const DEFAULT_SEED: u64 = 100;
 pub const MAX_MATCH_BPS: u16 = 50_000;
 

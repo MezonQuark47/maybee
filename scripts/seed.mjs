@@ -1,16 +1,4 @@
-// Seeds Maybee on devnet: config, global markets (some closing within minutes
-// for a live demo), one demo family with two kids, a family question and a
-// pending goal. Prints the kids' invite links.
-//
-// Usage (from the repo root): node scripts/seed.mjs [flags]
-//   (no flags)      config, every global question and the demo family
-//   --markets-only  config and the global questions
-//   --skip-markets  config and the demo family
-//   --quick         two questions that settle within ~10 minutes (weather + SOL), for filming
-//   --prices        only the Friday 18:00 euro and gold questions
-//   --app-url=...   base URL for the printed invite links (default: the live site)
-// Keys live in ./keys (git-ignored): deployer.json (admin + curator), resolver.json, demo-parent.json.
-
+// node scripts/seed.mjs [--markets-only | --skip-markets | --quick | --prices] [--app-url=URL]
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -34,8 +22,6 @@ const RPC = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
 const idl = JSON.parse(fs.readFileSync(path.join(root, "app/src/lib/maybee/idl/maybee.json"), "utf8"));
 const PROGRAM_ID = new PublicKey(idl.address);
 const connection = new Connection(RPC, "confirmed");
-
-// --- keys -------------------------------------------------------------------------
 
 const keyFile = (name) => path.join(root, "keys", name);
 const loadOrCreate = (name) => {
@@ -64,8 +50,6 @@ const fund = async (to, sol) => {
   console.log(`  funded ${to.publicKey.toBase58()} with ${sol} SOL`);
 };
 
-// --- PDAs ---------------------------------------------------------------------------
-
 const pda = (seeds) => PublicKey.findProgramAddressSync(seeds, PROGRAM_ID)[0];
 const u64 = (n) => {
   const b = Buffer.alloc(8);
@@ -78,8 +62,6 @@ const childPda = (p, i) => pda([Buffer.from("child"), p.toBuffer(), Buffer.from(
 const marketPda = (id) => pda([Buffer.from("market"), u64(id)]);
 const positionPda = (m, c) => pda([Buffer.from("position"), m.toBuffer(), c.toBuffer()]);
 
-// --- time helpers (Turkey, UTC+3) ------------------------------------------------------
-
 const TR = 3 * 3600;
 const now = () => Math.floor(Date.now() / 1000);
 const localAt = (days, hour, minute = 0) => {
@@ -91,8 +73,6 @@ const daysUntil = (weekday) => {
   const diff = (weekday - today + 7) % 7;
   return diff === 0 ? 7 : diff;
 };
-
-// --- sources -----------------------------------------------------------------------------
 
 const manual = { manual: {} };
 const weather = (lat, lon, metric, threshold, comparator, date) => ({
@@ -130,8 +110,6 @@ const livePrice = async (feed) => {
   return price * 10 ** feed.expo;
 };
 
-// --- invites (same format as app/src/lib/maybee/crypto.ts) ---------------------------------
-
 const b64url = (bytes) => Buffer.from(bytes).toString("base64url");
 const inviteLink = async (kp, pin, child, nickname, avatarId) => {
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -148,9 +126,7 @@ const inviteLink = async (kp, pin, child, nickname, avatarId) => {
   return `${APP_URL}/join#${["m1", child.toBase58(), 250000, b64url(salt), b64url(iv), b64url(ek), avatarId, encodeURIComponent(nickname)].join(".")}`;
 };
 
-// --- steps ----------------------------------------------------------------------------------
-
-const ALL_DEFAULT = 0b1100_1111; // Weather, Space, Animals, Movies, Family, Goals
+const ALL_DEFAULT = 0b1100_1111;
 
 const policy = (overrides = {}) => ({
   allowedCategories: ALL_DEFAULT,
@@ -202,11 +178,10 @@ const createMarket = async (program, creator, draft, family = false) => {
     })
     .rpc();
   console.log(`  #${id} ${draft.question}`);
-  await sleep(1500); // stay under the public devnet RPC rate limit
+  await sleep(1500);
   return id;
 };
 
-/** Friday 18:00 price questions, with thresholds near today's devnet price. */
 const fridayPriceDrafts = async () => {
   const fri = daysUntil(5);
   const eur = Math.round((await livePrice(FEEDS.EUR)) * 100) / 100;
@@ -250,7 +225,6 @@ const seedGlobalMarkets = async () => {
   for (const d of drafts) await createMarket(program, deployer.publicKey, d);
 };
 
-/** Only the fast demo questions (weather + SOL price), for filming resolution live. */
 const seedQuickMarkets = async () => {
   const program = programFor(deployer);
   const t = now();
@@ -317,7 +291,6 @@ const seedFamily = async () => {
     true
   );
 
-  // A pending goal from the first kid, signed with the kid's own key.
   const first = links[0];
   const kidProgram = programFor(first.signer);
   const config = await kidProgram.account.config.fetch(configPda);

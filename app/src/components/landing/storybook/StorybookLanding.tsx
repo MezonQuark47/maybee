@@ -10,7 +10,6 @@ import { CLOUD_PATH } from "@/components/sky/Cloud";
 
 import { CoverBee, Pencil, RainArt, RainbowArt } from "./art";
 
-/** The time of day behind the book, as the chapters turn (s..e is fully shown, f is the fade). */
 const TIMES = [
   { label: "☀️ Tuesday morning", s: -1, e: 0.24, f: 0.07 },
   { label: "🌧️ a rainy afternoon", s: 0.36, e: 0.54, f: 0.05 },
@@ -53,7 +52,6 @@ function BookSky() {
   );
 }
 
-/** Scroll ranges (0..1 of the pinned scene) in which each leaf turns: the cover, then three pages. */
 const TURNS = [
   [0.04, 0.16],
   [0.3, 0.4],
@@ -100,7 +98,7 @@ export function StorybookLanding() {
               Maybee
             </Link>
             <nav>
-              <a href="#notes">For grown-ups</a>
+              <a href="#notes">For parents</a>
               <a href="#start">Get started</a>
             </nav>
             <Link href={LINKS.parent} className="sb-btn sb-btn-small">
@@ -114,7 +112,7 @@ export function StorybookLanding() {
               <br />
               big lessons.
             </h2>
-            <p>A play-points prediction game where kids learn probability, patience and goals, inside rules a parent sets.</p>
+            <p>A prediction game for kids, played with points instead of money, inside rules their parent sets.</p>
           </div>
           <div className="sb-intro sb-intro-right">
             <p className="sb-hand" style={{ fontSize: 24, marginTop: 0 }}>
@@ -146,7 +144,7 @@ export function StorybookLanding() {
                     <small>points 🍯</small>
                   </span>
                 </div>
-                <p className="sb-end">The end… or your family&apos;s beginning?</p>
+                <p className="sb-end">The end.</p>
                 <div className="sb-page-ctas">
                   <Link href={LINKS.parent} className="sb-btn">
                     Start your story →
@@ -162,11 +160,11 @@ export function StorybookLanding() {
               3,
               <Chapter n="three" title="The rules of the garden" folio={6}>
                 <p className="sb-text">
-                  Before the first guess, a grown-up wrote the garden rules. They live inside{" "}
-                  <strong>a Solana program</strong>, so every guess is checked against them, and not even the Maybee app
-                  can skip one.
+                  Before the first guess, a parent wrote the garden rules. They live inside{" "}
+                  <strong>a Solana program</strong>, so every guess is checked against them and the Maybee app can&apos;t
+                  skip one.
                 </p>
-                <p className="sb-hand sb-aside">set by grown-ups, kept by code</p>
+                <p className="sb-hand sb-aside">no sneaking past these!</p>
                 <ul className="sb-checklist">
                   {RULES.slice(0, 5).map((r) => (
                     <li key={r.title}>
@@ -176,7 +174,7 @@ export function StorybookLanding() {
                     </li>
                   ))}
                 </ul>
-                <span className="sb-onchain">⛓ Checked on-chain, on every guess</span>
+                <span className="sb-onchain">⛓ Checked on Solana for every guess</span>
               </Chapter>,
               <div className="sb-page-in">
                 <div className="sb-art">
@@ -192,8 +190,8 @@ export function StorybookLanding() {
               <Chapter n="two" title="A careful guess" folio={4}>
                 <p className="sb-text">
                   Captain Honey picks <strong>YES</strong> and backs it with {QUESTION.stake} play points. Only{" "}
-                  {QUESTION.yes}% of guesses say YES, so a right answer pays about {QUESTION.payout}. That&apos;s
-                  probability at work: the less likely the guess, the bigger the honey.
+                  {QUESTION.yes}% of guesses say YES, so a right answer pays about {QUESTION.payout}. The less likely
+                  the guess, the bigger the honey.
                 </p>
                 <p className="sb-hand sb-aside">less likely = more honey 🍯</p>
                 <div className="sb-qcard" style={{ transform: "rotate(1deg)" }}>
@@ -270,7 +268,7 @@ export function StorybookLanding() {
                   <CoverBee />
                 </div>
                 <p className="sb-cover-sub">Little guesses, big lessons</p>
-                <p className="sb-cover-foot">A play-points game for families · Solana devnet</p>
+                <p className="sb-cover-foot">A family game with play points · Solana devnet</p>
               </>,
               <div className="sb-page-in sb-endpaper">
                 <div className="sb-art">
@@ -293,7 +291,7 @@ export function StorybookLanding() {
       <section id="notes" className="sb-notes">
         <div className="sb-notebook sb-reveal" ref={notesRef}>
           <div>
-            <p className="sb-hand sb-notes-title">Notes for grown-ups ✏️</p>
+            <p className="sb-hand sb-notes-title">Notes for parents ✏️</p>
             <p className="sb-notes-lead">{PITCH}</p>
           </div>
           <div className="sb-notes-grid">
@@ -338,7 +336,7 @@ export function StorybookLanding() {
             </div>
           </div>
           <div className="sb-safety">
-            <h3>Safe by design</h3>
+            <h3>Keeping kids safe</h3>
             <ul className="sb-hand">
               {SAFETY.map((s) => (
                 <li key={s}>{s}</li>
@@ -348,7 +346,6 @@ export function StorybookLanding() {
         </div>
       </section>
 
-      {/* The story steps out of the book into the sky, where the app lives. */}
       <section id="start" className="sb-finale">
         <div className="sb-finale-sky" ref={finaleRef}>
           <div className="sb-finale-sun" aria-hidden />
@@ -360,11 +357,10 @@ export function StorybookLanding() {
           <div className="sb-finale-bee" aria-hidden>
             <Bee size={120} floating />
           </div>
-          <p className="sb-hand sb-finale-kicker">…and the story continues outside.</p>
-          <h2>Turn the last page into your family&apos;s first day.</h2>
+          <p className="sb-hand sb-finale-kicker">Your turn</p>
+          <h2>Try Maybee with your family.</h2>
           <p className="sb-finale-text">
-            Create your kids&apos; accounts in a minute, choose the rules, and let the guessing begin. Points only, on
-            Solana devnet.
+            Create your kids&apos; accounts in a minute and choose the rules. Points only, on Solana devnet.
           </p>
           <div className="sb-finale-ctas">
             <Link href={LINKS.parent} className="btn btn-honey">

@@ -1,6 +1,5 @@
 "use client";
 
-/** A happy burst for wins: honey, mint, grape and sky. No coins, no casino vibes. */
 export const celebrate = async () => {
   const confetti = (await import("canvas-confetti")).default;
   confetti({

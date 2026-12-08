@@ -32,8 +32,6 @@ const MATCH_OPTIONS = [
 function RulesPanel({ parent, child }: { parent: string; child: ChildProfile }) {
   const [draft, setDraft] = useState<Policy>(child.policy);
   const [saved, setSaved] = useState(false);
-  // Devnet polling rebuilds `child.policy` every few seconds, so compare by value: the draft
-  // only resets when the saved rules really change (a save or an approved request).
   const savedKey = JSON.stringify(child.policy);
   const [baseKey, setBaseKey] = useState(savedKey);
   if (baseKey !== savedKey) {
@@ -203,7 +201,6 @@ function GoalsPanel({ parent, child }: { parent: string; child: ChildProfile }) 
   );
 }
 
-/** Each guess, goal and request costs the kid's device key a little devnet SOL (rent and fees). */
 function DeviceFees({ parent, child }: { parent: string; child: ChildProfile }) {
   const [balance, setBalance] = useState<number | null>(null);
   const [checks, setChecks] = useState(0);
@@ -305,7 +302,7 @@ function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile 
 
       <Modal open={rotateOpen} onClose={() => setRotateOpen(false)}>
         <h3 className="font-display text-2xl font-bold">New device key</h3>
-        <p className="mt-1 text-sm text-ink-soft">Choose a PIN for the new invite (4-6 digits).</p>
+        <p className="mt-1 text-sm text-ink-soft">Choose a PIN for the new invite (4 to 6 digits).</p>
         <input
           className="input mt-4 text-center text-2xl tracking-[0.4em]"
           inputMode="numeric"
@@ -419,7 +416,6 @@ function ChildRoute() {
   return <ParentGate>{(parent) => <ChildDetail parent={parent} childId={childId} />}</ParentGate>;
 }
 
-// The route param is runtime data, so it streams in under Suspense.
 export default function ChildPage() {
   return (
     <Suspense fallback={<div className="h-64" />}>

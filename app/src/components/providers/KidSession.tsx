@@ -6,7 +6,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { decryptChildKey, type InvitePayload } from "@/lib/maybee/crypto";
 
-/** Only the PIN-encrypted invite payload is stored; the plain key lives in memory. */
 interface StoredKid {
   childId: string;
   payload: InvitePayload;
@@ -25,8 +24,6 @@ interface KidSessionValue {
 
 const IDB_KEY = "maybee:kids";
 
-// A sibling guessing PINs: after 5 wrong tries the pad waits 30 s, doubling up to 15 minutes.
-// Kept per kid in localStorage, so reloading the page does not reset it.
 const GUARD_KEY = "maybee:pinGuard";
 const FREE_TRIES = 5;
 type Guard = Record<string, { fails: number; until: number }>;
@@ -42,7 +39,7 @@ const writeGuard = (guard: Guard) => {
   try {
     localStorage.setItem(GUARD_KEY, JSON.stringify(guard));
   } catch {
-    /* private mode: no lockout memory */
+    /* ignore */
   }
 };
 

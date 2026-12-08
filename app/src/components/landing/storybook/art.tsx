@@ -1,10 +1,7 @@
-// Hand-drawn style illustrations for the storybook pages (each 400 x 400 units).
-
 import { BeeGlyph } from "@/components/BeeGlyph";
 
 const INK = "#33261d";
 
-/** Chapter 2: rain clouds over the rooftops, and a bee under an umbrella. */
 export function RainArt() {
   return (
     <svg viewBox="0 0 400 400" aria-hidden>
@@ -37,7 +34,6 @@ export function RainArt() {
   );
 }
 
-/** Chapter 4: the sun is back, with a rainbow, puddles and a happy bee. */
 export function RainbowArt() {
   const colors = ["#c8577e", "#f2b48a", "#f2c14e", "#a7c79a", "#9cc9e8"];
   return (
@@ -73,7 +69,6 @@ export function RainbowArt() {
   );
 }
 
-/** Inside cover: a honeycomb doodle frame around the bee. */
 export function CoverBee() {
   return (
     <svg viewBox="0 0 220 200" aria-hidden>
@@ -85,7 +80,6 @@ export function CoverBee() {
   );
 }
 
-/** A small pencil for the rules page. */
 export function Pencil() {
   return (
     <svg viewBox="0 0 220 40" aria-hidden>

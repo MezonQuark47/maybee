@@ -15,15 +15,12 @@ export const DEFAULT_POLICY: Policy = {
   refundOnFailBps: 5_000,
 };
 
-/** The browser's UTC offset in minutes, within the ±14 h the program accepts. */
 export const localOffsetMinutes = () => Math.max(-840, Math.min(840, -new Date().getTimezoneOffset()));
 
 export const DEFAULT_STARTING_POINTS = 100;
 
-/** Devnet SOL the parent sends to a new child key for fees and rent. */
 export const DEFAULT_CHILD_FEE_SOL = 0.05;
 
-/** Every new market gets this much play liquidity on each side so odds exist from the start. */
 export const DEFAULT_SEED = 100;
 
 export const MAX_CHILDREN = 8;
@@ -48,7 +45,6 @@ export const emptyStats = (): ChildStats => ({
   lastAllowanceTs: 0,
 });
 
-/** Avatar ids map to friendly animal emoji; no photos, ever. */
 export const AVATARS = ["🐝", "🦊", "🐼", "🐸", "🦉", "🐯", "🐨", "🐙", "🦄", "🐢", "🐧", "🦁"];
 
 export const avatarEmoji = (id: number) => AVATARS[id % AVATARS.length];

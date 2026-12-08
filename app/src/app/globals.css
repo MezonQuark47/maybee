@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-/* Maybee: a picture book under a living sky.
-   The landing page is the book; the app is the meadow outside it: a living landscape behind
-   every page (clouds drift, pollen floats, a bee flies by, fireflies at bedtime) with soft,
-   frosted paper cards floating on top. Same palette and type as the book. */
-
 :root {
   --page: #f6eedd;
   --cream: #efe3cb;
@@ -23,7 +18,6 @@
   --no: #c4527a;
   --no-deep: #9b3a5d;
   --no-soft: #f7e1e7;
-  /* "grape" is the book's cover green: the main action colour */
   --grape: #3d6a5c;
   --grape-deep: #2c4f44;
   --grape-soft: #e0ebe3;
@@ -106,7 +100,6 @@ h3,
 }
 
 @layer components {
-  /* Frosted paper floating over the meadow: soft depth, a whisper of grain. */
   .card {
     position: relative;
     isolation: isolate;
@@ -128,7 +121,6 @@ h3,
     pointer-events: none;
   }
 
-  /* Cards you can pick up: they lift, tilt toward the pointer and catch the light. */
   .lift {
     transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
     transition:
@@ -155,14 +147,12 @@ h3,
     opacity: 1;
   }
 
-  /* Soft inner panel (inside cards). */
   .panel {
     border-radius: 18px;
     background: rgba(51, 38, 29, 0.035);
     box-shadow: inset 0 0 0 1px rgba(51, 38, 29, 0.05);
   }
 
-  /* Buttons: rounded, glossy, springy; a sheen sweeps across on hover. */
   .btn {
     position: relative;
     isolation: isolate;
@@ -284,7 +274,6 @@ h3,
     box-shadow: 0 0 0 5px rgba(242, 193, 78, 0.25);
   }
 
-  /* Labels are handwritten notes in the margin. */
   .label {
     display: block;
     margin-bottom: 0.35rem;
@@ -293,7 +282,6 @@ h3,
     color: var(--ink-soft);
   }
 
-  /* A yellow sticky note with a strip of tape and a lifted corner. */
   .sticky-note {
     position: relative;
     background:
@@ -319,7 +307,6 @@ h3,
     transform: translateX(-50%) rotate(-2deg);
   }
 
-  /* A medal: a soft disc with a coloured rim; it lands with a little slam. */
   .stamp {
     display: inline-grid;
     place-items: center;
@@ -338,7 +325,6 @@ h3,
     animation: stamp-slam 0.7s var(--spring) both;
   }
 
-  /* A hand-drawn squiggle under a heading; it draws itself in. */
   .ink-underline {
     padding-bottom: 6px;
     background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6 C 40 2, 80 9, 120 5 S 180 3, 198 6' fill='none' stroke='%23f2c14e' stroke-width='4' stroke-linecap='round'/></svg>")
@@ -346,14 +332,12 @@ h3,
     animation: underline-draw 0.9s 0.25s var(--ease-out) forwards;
   }
 
-  /* Just the red margin line of a notebook page. */
   .margin-line {
     background-image:
       linear-gradient(90deg, transparent 38px, rgba(196, 82, 122, 0.35) 38px 40px, transparent 40px),
       linear-gradient(180deg, rgba(255, 253, 248, 0.92), rgba(252, 246, 233, 0.84));
   }
 
-  /* A ring of colour around a kid's avatar. */
   .avatar-ring {
     display: grid;
     place-items: center;
@@ -365,7 +349,6 @@ h3,
     box-shadow: 0 10px 22px -12px rgba(51, 38, 29, 0.55);
   }
 
-  /* Page entrances: children rise in one after another. */
   .stagger > * {
     animation: rise 0.65s var(--ease-out) both;
   }
@@ -391,8 +374,6 @@ h3,
     animation-delay: 0.42s;
   }
 }
-
-/* --- The meadow behind every app page -------------------------------------- */
 
 .sky-app {
   position: relative;
@@ -560,7 +541,6 @@ h3,
   animation: sway 4.5s ease-in-out infinite;
 }
 
-/* Pollen by day, fireflies by night. */
 .scene-mote {
   position: absolute;
   bottom: -4vh;
@@ -591,7 +571,6 @@ h3,
   display: none;
 }
 
-/* At bedtime the meadow is dark: words that sit straight on it turn moonlight-white. */
 .sky-app[data-sky="night"] main :is(h1, h2, h3, p, .on-sky):not(.card *, .surface *, .sticky-note *, .sky-bedtime *) {
   color: #f4efe2;
 }
@@ -599,7 +578,6 @@ h3,
   color: #c9c3e6;
 }
 
-/* Bedtime: a page from the night chapter */
 .sky-bedtime {
   position: relative;
   overflow: hidden;
@@ -661,9 +639,6 @@ h3,
   animation: zzz 2.6s ease-in-out infinite;
 }
 
-/* --- Keyframes ----------------------------------------------------------------- */
-
-/* `translate`/`scale` (not `transform`) so a finished entrance never fights a card's hover tilt. */
 @keyframes rise {
   from {
     opacity: 0;
@@ -863,7 +838,6 @@ h3,
   animation: flicker 1.2s ease-in-out infinite;
 }
 
-/* The odds bar: a soft track, a glossy fill and a slow glint. */
 .odds-track {
   position: relative;
   height: 12px;
@@ -891,7 +865,6 @@ h3,
   animation: shimmer 3.2s ease-in-out infinite;
 }
 
-/* Wallet adapter button, restyled to match. */
 .wallet-adapter-button-trigger,
 .wallet-adapter-button {
   font-family: var(--font-fraunces), Georgia, serif !important;

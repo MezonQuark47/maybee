@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-/** Big, friendly PIN keypad. Calls onSubmit with 4-6 digits. */
 export function PinPad({
   onSubmit,
   busy,
@@ -16,7 +15,6 @@ export function PinPad({
   const [shake, setShake] = useState(false);
   const [seenError, setSeenError] = useState(error);
 
-  // A new error clears the PIN and shakes the dots (adjusting state on a prop change, no effect needed).
   if (error !== seenError) {
     setSeenError(error);
     if (error) {

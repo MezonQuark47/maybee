@@ -1,8 +1,3 @@
-// Curator tool for global questions on devnet (signed with keys/deployer.json).
-//   node scripts/curator.mjs list
-//   node scripts/curator.mjs resolve <marketId> yes|no [evidence-url]
-//   node scripts/curator.mjs cancel <marketId>
-
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";

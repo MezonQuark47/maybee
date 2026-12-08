@@ -1,6 +1,5 @@
 import { BeeGlyph } from "./BeeGlyph";
 
-/** Maybee's mascot: a round, smiling bee. Wings flap; the body can float. */
 export function Bee({
   size = 44,
   className = "",

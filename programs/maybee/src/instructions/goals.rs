@@ -1,6 +1,3 @@
-//! Personal Goals: the child proposes and backs a goal with YES points,
-//! the parent approves (with an optional bonus) and later decides the result.
-
 use anchor_lang::prelude::*;
 
 use crate::constants::*;
@@ -41,7 +38,6 @@ pub struct ProposeGoal<'info> {
     pub system_program: Program<'info, System>,
 }
 
-/// The stake is locked right away; the goal waits for the parent's approval.
 pub fn handle_propose_goal(ctx: Context<ProposeGoal>, title: String, deadline: i64, stake: u64) -> Result<()> {
     require!(!ctx.accounts.config.paused, MaybeeError::ProgramPaused);
     let ts = Clock::get()?.unix_timestamp;
@@ -109,7 +105,6 @@ fn require_goal_parent(market: &Market, parent: &Pubkey) -> Result<()> {
     }
 }
 
-/// `match_bps = 10000` means the parent adds 1x the stake as a bonus if achieved.
 pub fn handle_approve_goal(ctx: Context<ParentGoal>, match_bps: u16) -> Result<()> {
     let market = &mut ctx.accounts.market;
     require_goal_parent(market, &ctx.accounts.parent.key())?;
@@ -154,12 +149,11 @@ pub struct RejectGoal<'info> {
         bump = position.bump
     )]
     pub position: Account<'info, Position>,
-    /// CHECK: Gets the position's rent back; must be the child's registered key.
+    /// CHECK: child signer, gets the rent back
     #[account(mut, address = child_profile.child_signer @ MaybeeError::NotChildSigner)]
     pub child_signer: UncheckedAccount<'info>,
 }
 
-/// Not approved: the goal is cancelled and the locked stake goes straight back.
 pub fn handle_reject_goal(ctx: Context<RejectGoal>) -> Result<()> {
     let child_key = ctx.accounts.child_profile.key();
     let market = &mut ctx.accounts.market;

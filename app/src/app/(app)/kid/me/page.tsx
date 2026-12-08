@@ -16,7 +16,7 @@ interface Badge {
 
 const badgesFor = (child: ChildProfile, history: HistoryItem[], placedAny: boolean): Badge[] => [
   { emoji: "🐣", name: "First guess", how: "Make your first prediction", earned: placedAny },
-  { emoji: "🔥", name: "3-streak", how: "Be right 3 times in a row", earned: child.stats.bestStreak >= 3 },
+  { emoji: "🔥", name: "3 in a row", how: "Be right 3 times in a row", earned: child.stats.bestStreak >= 3 },
   { emoji: "🎯", name: "Goal getter", how: "Achieve a personal goal", earned: history.some((h) => h.goal && h.won) },
   {
     emoji: "🌦️",
@@ -30,7 +30,6 @@ function KidMe({ child }: { child: ChildProfile }) {
   const state = useMaybee();
   const history = state.history[child.id] ?? [];
   const decided = child.stats.wins + child.stats.losses;
-  // Claimed guesses leave the open-position feed, so settled results and history count too.
   const placedAny =
     decided > 0 ||
     history.length > 0 ||

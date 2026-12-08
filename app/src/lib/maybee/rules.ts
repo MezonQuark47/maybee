@@ -1,6 +1,3 @@
-// Pure rule engine. The Anchor program enforces exactly these checks; the app
-// runs them first so kids get a friendly explanation instead of a failed tx.
-
 import { isAllowed } from "./categories";
 import { MaybeeError } from "./errors";
 import { WEEK_SECONDS } from "./policy";
@@ -8,10 +5,6 @@ import { Category, type ChildProfile, type ChildStats, type Market, type Positio
 
 export const nowSeconds = () => Math.floor(Date.now() / 1000);
 
-/**
- * A price question settles on a Pyth price published inside [deadline, deadline + window].
- * Returns why a price can't settle the market, or null when it can.
- */
 export const priceWindowProblem = (market: Market, publishTime: number): "early" | "missed" | null => {
   if (market.source.kind !== "pyth") return null;
   if (publishTime < market.resolveAfterTs) return "early";
@@ -19,7 +12,6 @@ export const priceWindowProblem = (market: Market, publishTime: number): "early"
   return null;
 };
 
-/** Twice the window after the deadline no settlement price can exist, so anyone may cancel (refunds). */
 export const missedPriceWindow = (market: Market, ts: number) =>
   market.status === "open" &&
   market.source.kind === "pyth" &&
@@ -36,7 +28,6 @@ export const localHour = (ts: number, utcOffsetMinutes: number) =>
 export const withinHours = (hour: number, start: number, end: number) =>
   start === end ? true : start < end ? hour >= start && hour < end : hour >= start || hour < end;
 
-/** Lazily resets weekly counters when a new week starts, like the program does. */
 export const rollWeek = (stats: ChildStats, ts: number): ChildStats => {
   const w = weekIndex(ts);
   return stats.weekIndex === w ? stats : { ...stats, weekIndex: w, weekAtRisk: 0, weekLost: 0 };
@@ -44,7 +35,6 @@ export const rollWeek = (stats: ChildStats, ts: number): ChildStats => {
 
 const marketOpen = (market: Market, ts: number) => market.status === "open" && ts < market.closeTs;
 
-/** Throws a MaybeeError for the first rule the prediction would break. */
 export const assertCanPredict = (params: {
   child: ChildProfile;
   market: Market;
@@ -85,14 +75,12 @@ export const assertCanPredict = (params: {
   if (!existing && stats.openPositions >= p.maxOpenPositions) {
     throw new MaybeeError("TooManyOpenPredictions", { count: stats.openPositions });
   }
-  // Goals never get here (their stake is set at proposal) and are not "at risk" anyway (see DECISIONS.md).
   if (stats.weekAtRisk + stats.weekLost + amount > p.weeklyLossCap) {
     throw new MaybeeError("WeeklyLossCapReached", { daysLeft: daysUntilNextWeek(ts) });
   }
   if (child.points < amount) throw new MaybeeError("InsufficientPoints", { points: child.points });
 };
 
-/** Checks for proposing a Personal Goal (stake is locked as a YES position). */
 export const assertCanProposeGoal = (child: ChildProfile, stake: number, ts: number) => {
   const p = child.policy;
   const stats = rollWeek(child.stats, ts);
@@ -108,7 +96,6 @@ export const assertCanProposeGoal = (child: ChildProfile, stake: number, ts: num
   if (child.points < stake) throw new MaybeeError("InsufficientPoints", { points: child.points });
 };
 
-/** Estimated payout if the given bet wins, counting the bet itself in the pools. */
 export const estimatePayout = (market: Market, side: boolean, amount: number, existing = 0) => {
   const yes = market.yesPool + (side ? amount : 0);
   const no = market.noPool + (side ? 0 : amount);
@@ -117,13 +104,11 @@ export const estimatePayout = (market: Market, side: boolean, amount: number, ex
   return winning > 0 ? Math.floor((stake * (yes + no)) / winning) : 0;
 };
 
-/** Chance of YES implied by the pools, 0-100. */
 export const yesChance = (market: Market) => {
   const total = market.yesPool + market.noPool;
   return total > 0 ? Math.round((market.yesPool / total) * 100) : 50;
 };
 
-/** Final payout of a position once its market is resolved or cancelled. */
 export const settledPayout = (market: Market, position: Position, refundOnFailBps: number) => {
   if (market.status === "cancelled") return position.amount;
   if (market.status !== "resolved" || market.outcome === null) return 0;
@@ -140,7 +125,6 @@ export const settledPayout = (market: Market, position: Position, refundOnFailBp
   return winning > 0 ? Math.floor((position.amount * (market.yesPool + market.noPool)) / winning) : 0;
 };
 
-/** Stats after claiming a settled position (wins, streaks, cooldown, weekly loss). */
 export const statsAfterClaim = (
   child: ChildProfile,
   market: Market,
@@ -170,8 +154,6 @@ export const statsAfterClaim = (
 
   next.losses += 1;
   next.currentStreak = 0;
-  // Goals count in wins and streaks, but a missed goal never triggers the
-  // gambling-style cooldown or the weekly loss cap (see DECISIONS.md).
   if (isGoal) return next;
   next.weekLost += position.amount;
   next.consecutiveLosses += 1;

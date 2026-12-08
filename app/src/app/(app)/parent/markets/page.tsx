@@ -41,7 +41,7 @@ type Mode = "yesno" | "pick";
 function CreateFamilyQuestion({ parent, kidNames }: { parent: string; kidNames: string[] }) {
   const [start] = useState(() => Math.floor(Date.now() / 1000));
   const templates = familyTemplates(start, kidNames);
-  const defaultOptions = [...kidNames, "A grown-up"].slice(0, CHOICE_MAX_OPTIONS);
+  const defaultOptions = [...kidNames, "A parent"].slice(0, CHOICE_MAX_OPTIONS);
   const [mode, setMode] = useState<Mode>("yesno");
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState<string[]>(() =>
@@ -69,7 +69,6 @@ function CreateFamilyQuestion({ parent, kidNames }: { parent: string; kidNames: 
     if (closeTs <= Math.floor(Date.now() / 1000) + 60) return setError("Guesses should close at least a minute from now.");
     if (resolveAfterTs < closeTs) return setError("You can only answer after guesses close.");
     const stem = question.trim().replaceAll(CHOICE_SEPARATOR, " - ");
-    // The middle dot joins a pick-one question to its option, so options never carry one.
     const list = options.map((o) => o.replaceAll("·", "").trim()).filter(Boolean);
     if (mode === "pick") {
       const problem = optionProblem(stem, list);
@@ -224,7 +223,7 @@ function CreateFamilyQuestion({ parent, kidNames }: { parent: string; kidNames: 
       </div>
       {error && <p className="mt-4 rounded-2xl bg-no-soft px-4 py-3 text-sm font-bold text-no-deep">{error}</p>}
       <Button className="mt-5" disabled={!question.trim()} onClick={submit}>
-        {done ? "Added ✓" : mode === "pick" ? "Add pick-one question" : "Add question"}
+        {done ? "Added ✓" : "Add question"}
       </Button>
     </Card>
   );
@@ -283,7 +282,6 @@ function FamilyMarketRow({ parent, market, now }: { parent: string; market: Mark
   );
 }
 
-/** A pick-one question: every option on one row, and one tap on the winner settles them all. */
 function FamilyChoiceRow({ parent, group, now }: { parent: string; group: ChoiceGroup; now: number }) {
   const [evidence, setEvidence] = useState("");
   const [busy, setBusy] = useState(false);

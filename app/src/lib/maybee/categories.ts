@@ -4,14 +4,11 @@ export interface CategoryInfo {
   id: Category;
   name: string;
   emoji: string;
-  /** Short helper line for parents. */
   parentHint: string;
-  /** Friendly line for kids. */
   kidHint: string;
   defaultOn: boolean;
   createdBy: "curator" | "parent" | "child";
   resolvesBy: string;
-  /** Soft background tint used on cards. */
   tint: string;
 }
 
@@ -75,11 +72,11 @@ export const CATEGORIES: CategoryInfo[] = [
     id: Category.Money,
     name: "Money & Prices",
     emoji: "💰",
-    parentHint: "Prices like the euro or gold, settled trustlessly by a Pyth price feed. Off by default.",
+    parentHint: "Prices like the euro or gold, settled by a Pyth price feed. Off by default.",
     kidHint: "Prices go up and down. Let's guess!",
     defaultOn: false,
     createdBy: "curator",
-    resolvesBy: "Pyth price feed, on-chain and automatic",
+    resolvesBy: "Pyth price feed, automatic",
     tint: "#FFF3D6",
   },
   {

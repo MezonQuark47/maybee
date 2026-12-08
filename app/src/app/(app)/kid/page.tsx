@@ -27,7 +27,6 @@ const nextAllowanceIn = (seconds: number) => {
 
 type Item = { kind: "market"; market: Market } | { kind: "choice"; group: ChoiceGroup };
 
-/** Spreads the family questions through the list: one after every few other questions. */
 const spread = <T,>(main: T[], extra: T[], every = 3) => {
   const out: T[] = [];
   let next = 0;
@@ -167,8 +166,6 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
     .sort((a, b) => a.closeTs - b.closeTs);
   const allowed = markets.filter((m) => isAllowed(child.policy.allowedCategories, m.category));
   const openNow = allowed.filter((m) => m.status === "open" && now < m.closeTs);
-  // "Pick one" family questions show as one card each. One family question leads the list
-  // (a pick-one first) and the other family questions are spread between the rest.
   const { choices: openChoices, singles: openSingles } = groupChoices(openNow);
   const familyItems: Item[] = [
     ...openChoices.map((group): Item => ({ kind: "choice", group })),

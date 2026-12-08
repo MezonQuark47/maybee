@@ -1,12 +1,5 @@
 name: Maybee robot
 
-# Keeps automatic questions settling while nobody is watching: every 10 minutes it runs one pass of
-# resolver/robot.mjs, which settles due weather questions with the resolver key (Open-Meteo),
-# settles price questions from Pyth inside their window, and cancels (full refund) a price
-# question whose window was missed.
-# Needs the repository secret MAYBEE_RESOLVER_SECRET: the JSON array from keys/resolver.json.
-# Optional secret SOLANA_RPC_URL for a devnet RPC other than the public one.
-
 on:
   schedule:
     - cron: "*/10 * * * *"

@@ -1,13 +1,7 @@
-// Judge mode: while Maybee is being judged, the join page offers the demo family's kids and
-// shows their PINs, so judges can open the kid zone in one tap. Kids normally keep their PIN
-// to themselves; these are devnet play-points accounts made for trying the app, published on
-// purpose. Set NEXT_PUBLIC_MAYBEE_JUDGE_MODE=off to hide all of it.
-
 import { parseInviteFragment, type InvitePayload } from "./crypto";
 
 export const JUDGE_MODE = process.env.NEXT_PUBLIC_MAYBEE_JUDGE_MODE !== "off";
 
-/** The demo family's kids: PIN-encrypted invite fragments (the part after /join#) and their PINs. */
 const DEMO_KIDS: { pin: string; invite: string }[] = [
   {
     pin: "1234",
@@ -35,7 +29,6 @@ export const demoKids = (): DemoKid[] =>
       })
     : [];
 
-// PINs of kids created in this browser, so a judge who just made a kid sees its PIN on the pad.
 const PINS_KEY = "maybee:judgePins";
 
 const readPins = (): Record<string, string> => {
@@ -51,11 +44,10 @@ export const rememberJudgePin = (childId: string, pin: string) => {
   try {
     localStorage.setItem(PINS_KEY, JSON.stringify({ ...readPins(), [childId]: pin }));
   } catch {
-    /* private mode: nothing to remember */
+    /* ignore */
   }
 };
 
-/** The PIN to show judges for a kid, if we know it. */
 export const judgePinFor = (childId: string): string | null => {
   if (!JUDGE_MODE) return null;
   return demoKids().find((k) => k.payload.child === childId)?.pin ?? readPins()[childId] ?? null;

@@ -15,7 +15,6 @@ import { Category, type ChildProfile, type Position } from "@/lib/maybee/types";
 
 import type { Refusal } from "./RefusalModal";
 
-/** A "who will…?" family question. Picking an option is a YES on that option's own question. */
 export function ChoiceCard({
   group,
   child,
@@ -89,7 +88,7 @@ export function ChoiceCard({
       <div className={`flex flex-1 flex-col px-6 pb-6 ${featured ? "md:grid md:grid-cols-[1fr_1.15fr] md:items-start md:gap-10" : ""}`}>
         <div>
           <h3 className={`mt-1 font-display leading-[1.1] font-bold ${featured ? "text-[2.1rem]" : "text-[1.6rem]"}`}>{group.stem}</h3>
-          <p className="font-hand mt-1 text-base text-ink-soft">Pick one. A grown-up names the winner.</p>
+          <p className="font-hand mt-1 text-base text-ink-soft">Pick one. A parent names the winner.</p>
           {pick && (
             <p className="font-hand mt-3 text-lg text-yes-deep">
               ✓ Your pick: {pick.option} with {positions[positionKey(pick.market.id, child.id)]?.amount} points

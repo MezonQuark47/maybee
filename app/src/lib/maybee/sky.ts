@@ -1,8 +1,5 @@
 "use client";
 
-// The app's sky follows the family's local clock, and the kid zone turns it to night at bedtime
-// (outside the play hours a parent set), so the play-hours rule is something kids can see.
-
 import { useSyncExternalStore } from "react";
 
 import { useNow } from "./hooks";
@@ -23,7 +20,6 @@ export const PHASE_LABEL: Record<SkyPhase, string> = {
 let override: SkyPhase | null = null;
 const listeners = new Set<() => void>();
 
-/** Forces a phase (the kid zone uses "night" at bedtime); null goes back to the clock. */
 export const setSkyOverride = (phase: SkyPhase | null) => {
   if (override === phase) return;
   override = phase;

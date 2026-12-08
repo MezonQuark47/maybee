@@ -1,6 +1,3 @@
-//! Maybee program tests on LiteSVM: happy paths for every instruction and one
-//! test per parent rule, so each refusal is proven to be enforced on-chain.
-
 use {
     anchor_lang::{
         prelude::Pubkey,
@@ -15,11 +12,10 @@ use {
     solana_transaction::versioned::VersionedTransaction,
 };
 
-const BASE_TS: i64 = 1_796_634_000; // 2026-12-07 12:00 in Turkey (UTC+3)
-const NIGHT_TS: i64 = 1_796_673_600; // 2026-12-07 23:00 in Turkey
+const BASE_TS: i64 = 1_796_634_000;
+const NIGHT_TS: i64 = 1_796_673_600;
 const SOL: u64 = 1_000_000_000;
 
-// Error codes: 6000 + index in MaybeeError.
 const CATEGORY_NOT_ALLOWED: u32 = 6000;
 const STAKE_TOO_HIGH: u32 = 6001;
 const WEEKLY_LOSS_CAP: u32 = 6002;
@@ -82,7 +78,6 @@ fn limit_pda(child: &Pubkey, nonce: u32) -> Pubkey {
 
 fn default_policy() -> Policy {
     Policy {
-        // Weather, Space, Animals, Movies, Family, Goals on; Sports and Money off.
         allowed_categories: 0b1100_1111,
         max_stake_per_market: 20,
         weekly_loss_cap: 100,
@@ -305,8 +300,6 @@ fn parent_goal(env: &mut Env, data: impl InstructionData, market: Pubkey) -> Res
     send(&mut env.svm, &[i], &parent, &[])
 }
 
-// --- Happy paths -----------------------------------------------------------------
-
 #[test]
 fn create_child_registers_signer_and_funds_fees() {
     let env = setup();
@@ -331,7 +324,6 @@ fn predict_resolve_claim_pays_parimutuel_with_seed() {
     let curator = env.curator.insecure_clone();
     resolve_manual(&mut env, &curator, market, true).unwrap();
     claim(&mut env, market).unwrap();
-    // 10 * 210 / 110 = 19 (rounded down)
     let child = child_state(&env);
     assert_eq!(child.points, 109);
     assert_eq!((child.stats.wins, child.stats.current_streak, child.stats.open_positions), (1, 1, 0));
@@ -347,7 +339,6 @@ fn losing_side_gets_nothing_and_winning_no_side_is_paid() {
     let curator = env.curator.insecure_clone();
     resolve_manual(&mut env, &curator, market, false).unwrap();
     claim(&mut env, market).unwrap();
-    // 20 * 220 / 120 = 36
     assert_eq!(child_state(&env).points, 80 + 36);
 }
 
@@ -383,8 +374,6 @@ fn weekly_allowance_once_per_week() {
     send(&mut env.svm, &[i()], &kid, &[]).unwrap();
     assert_eq!(child_state(&env).points, 200);
 }
-
-// --- Refusals: one test per rule ---------------------------------------------------
 
 #[test]
 fn refuses_disabled_category() {
@@ -496,7 +485,6 @@ fn goal_stake_cannot_grow_after_approval() {
     let mut env = setup();
     let goal = propose_goal(&mut env, 10);
     parent_goal(&mut env, maybee::instruction::ApproveGoal { match_bps: 20_000 }, goal).unwrap();
-    // More points would grow the 2x bonus the parent approved for 10 points.
     expect_code(predict(&mut env, goal, true, 5), GOAL_STAKE_LOCKED);
     assert_eq!(child_state(&env).points, 90);
     let m: Market = load(&env.svm, &goal);
@@ -560,8 +548,6 @@ fn child_cannot_call_parent_instructions() {
     assert_eq!(child_state(&env).points, 100);
 }
 
-// --- Goals ---------------------------------------------------------------------
-
 #[test]
 fn goal_achieved_pays_stake_plus_match() {
     let mut env = setup();
@@ -584,7 +570,6 @@ fn goal_missed_refunds_parent_share() {
     claim(&mut env, goal).unwrap();
     let child = child_state(&env);
     assert_eq!(child.points, 90 + 5);
-    // A missed goal never starts the loss cooldown.
     assert_eq!(child.stats.cooldown_until, 0);
 }
 
@@ -608,8 +593,6 @@ fn rejected_goal_returns_stake() {
     assert_eq!(m.status, MarketStatus::Cancelled);
     assert_eq!(child_state(&env).points, 100);
 }
-
-// --- Ask my parent -------------------------------------------------------------------
 
 fn request(env: &mut Env, kind: u8, value: u64) -> Pubkey {
     let nonce = child_state(env).limit_nonce;
@@ -651,27 +634,23 @@ fn limit_request_approve_and_deny() {
     assert_eq!(load::<LimitRequest>(&env.svm, &bigger).status, 2);
 }
 
-// --- Pyth -------------------------------------------------------------------------
-
-/// The sponsored push account of a feed (shard 0), as on devnet.
 fn sponsored(feed: &[u8; 32]) -> Pubkey {
     Pubkey::find_program_address(&[&0u16.to_le_bytes(), feed], &PYTH_PUSH_ORACLE).0
 }
 
-/// Writes a PriceUpdateV2 account owned by the Pyth receiver, like the sponsored devnet feeds.
 fn set_price(env: &mut Env, address: Pubkey, price: i64, publish_time: i64) {
     let mut data = vec![34u8, 241, 35, 99, 157, 126, 244, 205];
-    data.extend_from_slice(&[0u8; 32]); // write authority
-    data.push(1); // verification level: Full
+    data.extend_from_slice(&[0u8; 32]);
+    data.push(1);
     data.extend_from_slice(&SOL_FEED);
     data.extend_from_slice(&price.to_le_bytes());
-    data.extend_from_slice(&1_000_000u64.to_le_bytes()); // confidence
+    data.extend_from_slice(&1_000_000u64.to_le_bytes());
     data.extend_from_slice(&(-8i32).to_le_bytes());
     data.extend_from_slice(&publish_time.to_le_bytes());
-    data.extend_from_slice(&publish_time.to_le_bytes()); // prev publish time
-    data.extend_from_slice(&price.to_le_bytes()); // ema price
-    data.extend_from_slice(&1_000_000u64.to_le_bytes()); // ema conf
-    data.extend_from_slice(&0u64.to_le_bytes()); // posted slot
+    data.extend_from_slice(&publish_time.to_le_bytes());
+    data.extend_from_slice(&price.to_le_bytes());
+    data.extend_from_slice(&1_000_000u64.to_le_bytes());
+    data.extend_from_slice(&0u64.to_le_bytes());
     data.push(0);
     let account = solana_account::Account {
         lamports: 2_000_000,
@@ -689,7 +668,7 @@ fn pyth_resolution_is_permissionless_and_checks_freshness() {
     update_policy(&mut env, Policy { allowed_categories: default_policy().allowed_categories | (1 << CAT_MONEY), ..default_policy() });
     let source = ResolutionSource::Pyth {
         feed_id: SOL_FEED,
-        threshold: 6_100_000_000, // $61.00 with expo -8
+        threshold: 6_100_000_000,
         expo: -8,
         comparator: 0,
         max_age_secs: 120,
@@ -707,17 +686,13 @@ fn pyth_resolution_is_permissionless_and_checks_freshness() {
         )
     };
 
-    // The deadline is BASE_TS + 7_200 and the settlement window is 120 s.
-    // A price from before the deadline is refused.
     set_time(&mut env.svm, BASE_TS + 7_300);
     set_price(&mut env, price_account, 6_200_000_000, BASE_TS + 7_100);
     expect_code(send(&mut env.svm, &[resolve(market)], &anyone, &[]), PYTH_STALE);
 
-    // So is a price from after the window: nobody can wait for a better one.
     set_price(&mut env, price_account, 6_200_000_000, BASE_TS + 7_321);
     expect_code(send(&mut env.svm, &[resolve(market)], &anyone, &[]), PYTH_WINDOW_MISSED);
 
-    // A price inside the window settles it, signed by a random wallet.
     set_price(&mut env, price_account, 6_200_000_000, BASE_TS + 7_250);
     send(&mut env.svm, &[resolve(market)], &anyone, &[]).unwrap();
     let m: Market = load(&env.svm, &market);
@@ -743,11 +718,9 @@ fn missed_pyth_window_lets_anyone_cancel_for_refunds() {
         maybee::accounts::CancelMarket { authority: anyone.pubkey(), config: config_pda(), market },
     );
 
-    // While a settlement price could still exist (deadline + 2 x window), only the curator may cancel.
     set_time(&mut env.svm, BASE_TS + 7_200 + 240);
     expect_code(send(&mut env.svm, &[cancel.clone()], &anyone, &[]), UNAUTHORIZED);
 
-    // After that, anyone can cancel, and the stake comes back on claim.
     set_time(&mut env.svm, BASE_TS + 7_200 + 241);
     send(&mut env.svm, &[cancel], &anyone, &[]).unwrap();
     let m: Market = load(&env.svm, &market);
@@ -762,8 +735,6 @@ fn pyth_refuses_a_self_posted_price_account() {
     let source = ResolutionSource::Pyth { feed_id: SOL_FEED, threshold: 1, expo: -8, comparator: 0, max_age_secs: 120 };
     let market = create_market_as(&mut env, false, CAT_MONEY, source);
     set_time(&mut env.svm, BASE_TS + 7_300);
-    // A real, verified price from inside the window, but posted to an account of the caller's own:
-    // they could have picked whichever price in the window suits them.
     let own_account = Pubkey::new_unique();
     set_price(&mut env, own_account, 6_200_000_000, BASE_TS + 7_250);
     let anyone = Keypair::new();
@@ -805,7 +776,6 @@ fn resolver_key_settles_weather_markets_only() {
     set_time(&mut env.svm, BASE_TS + 7_200);
     let resolver = env.resolver.insecure_clone();
     let curator = env.curator.insecure_clone();
-    // The curator cannot use the weather path, and the robot cannot fake a manual market.
     let by = |signer: &Keypair, m: Pubkey| {
         ix(
             maybee::instruction::ResolveByResolver { outcome: false, evidence_uri: "https://api.open-meteo.com/v1/forecast".into() },

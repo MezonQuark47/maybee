@@ -3,11 +3,7 @@ import { Connection, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction, se
 import { faucetKeypair, SERVER_RPC } from "@/lib/maybee/server/keys";
 import { clientIp, isSameOrigin, RateLimit } from "@/lib/maybee/server/limits";
 
-// Sends a little devnet SOL to a "try without a wallet" parent key.
-// The faucet is a small, separate key, and these limits keep a script from emptying it:
-// one top-up per address every 10 minutes, four per IP every 6 hours, 40 an hour overall.
 const AMOUNT_SOL = 0.3;
-// Waiting for a devnet confirmation can take longer than a host's default function time.
 export const maxDuration = 60;
 const perAddress = new RateLimit(1, 10 * 60_000);
 const perIp = new RateLimit(4, 6 * 3_600_000);

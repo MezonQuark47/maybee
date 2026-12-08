@@ -7,7 +7,6 @@ import { CLOUD_PATH } from "./Cloud";
 
 const INK = "#33261d";
 
-// Everything here is decoration: positions are fixed so the scene renders the same on server and client.
 const CLOUDS = [
   { top: "9vh", width: 220, dur: "150s", delay: "-20s" },
   { top: "17vh", width: 150, dur: "115s", delay: "-70s" },
@@ -59,8 +58,6 @@ function Flower({ x, y, c, i }: { x: number; y: number; c: string; i: number }) 
   );
 }
 
-/** The living meadow behind every app page: sky for the time of day, drifting clouds, layered
- *  hills that move a little as you scroll, flowers, pollen (fireflies at night) and a passing bee. */
 export function SkyBackdrop({ phase }: { phase: SkyPhase }) {
   return (
     <div className="scene" data-phase={phase} aria-hidden>

@@ -1,6 +1,3 @@
-// Every rule violation has its own code (mirrored by the Anchor program's
-// error enum) and a friendly message for kids.
-
 import { categoryInfo } from "./categories";
 import { Category, LimitKind } from "./types";
 
@@ -56,7 +53,6 @@ export interface KidMessage {
   emoji: string;
   title: string;
   body: string;
-  /** The limit change to suggest when the kid taps "Ask my parent". */
   ask?: { kind: LimitKind; label: string };
 }
 
@@ -86,7 +82,7 @@ export const kidMessage = (
       return {
         emoji: "📅",
         title: "This week's limit is used up",
-        body: `You've used this week's points-at-risk limit. A new week starts in ${p.daysLeft} day${p.daysLeft === 1 ? "" : "s"}.`,
+        body: `You've reached this week's limit. A new week starts in ${p.daysLeft} day${p.daysLeft === 1 ? "" : "s"}.`,
         ask: { kind: LimitKind.WeeklyLossCap, label: "Ask for more this week" },
       };
     case "TooManyOpenPredictions":
@@ -123,7 +119,7 @@ export const kidMessage = (
     case "GoalYesOnly":
       return {
         emoji: "💪",
-        title: "Believe in yourself!",
+        title: "Goals only take YES",
         body: "You can only back your own goal with YES.",
       };
     case "GoalStakeLocked":
@@ -155,7 +151,6 @@ export const kidMessage = (
   }
 };
 
-/** Fixed reasons a kid can pick when asking for a change (never free text). */
 export const REASONS = [
   "I want to try a new topic",
   "I want to predict more this week",

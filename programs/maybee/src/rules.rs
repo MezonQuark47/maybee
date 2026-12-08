@@ -1,6 +1,3 @@
-//! Parent rules and payout math. The web app runs the same checks before it
-//! sends a transaction, so kids get a friendly explanation instead of an error.
-
 use anchor_lang::prelude::*;
 
 use crate::constants::*;
@@ -11,7 +8,6 @@ pub fn week_index(ts: i64) -> u64 {
     (ts.max(0) / WEEK_SECONDS) as u64
 }
 
-/// Resets the weekly counters lazily when a new week starts.
 pub fn roll_week(stats: &mut Stats, ts: i64) {
     let week = week_index(ts);
     if stats.week_index != week {
@@ -59,7 +55,6 @@ pub fn check_text(text: &str, max_chars: usize, max_bytes: usize) -> Result<()> 
     Ok(())
 }
 
-/// Every rule from the parent's policy, in the order the app explains them.
 pub fn check_prediction(
     child: &ChildProfile,
     child_key: &Pubkey,
@@ -82,8 +77,6 @@ pub fn check_prediction(
         Scope::Goal { child: owner, .. } => {
             require_keys_eq!(*owner, *child_key, MaybeeError::NotYourGoal);
             require!(side, MaybeeError::GoalYesOnly);
-            // The stake is fixed when the goal is proposed. The parent approved a bonus on that
-            // amount, so adding points later would grow the bonus without the parent's say.
             return err!(MaybeeError::GoalStakeLocked);
         }
     }
@@ -104,7 +97,6 @@ pub fn check_prediction(
     if existing.is_none() {
         require!(stats.open_positions < p.max_open_positions, MaybeeError::TooManyOpenPredictions);
     }
-    // Goal stakes are not "at risk" in the gambling sense (see DECISIONS.md).
     if !is_goal(market) {
         let week_total = stats
             .week_at_risk
@@ -130,8 +122,6 @@ pub fn check_goal_proposal(child: &ChildProfile, stake: u64, ts: i64) -> Result<
     Ok(())
 }
 
-/// Parimutuel payout: amount * (yes_pool + no_pool) / winning_pool, rounded down.
-/// Goals pay stake + bonus when achieved, or the parent's refund share when not.
 pub fn settled_payout(market: &Market, position: &Position, refund_on_fail_bps: u16) -> Result<u64> {
     match market.status {
         MarketStatus::Cancelled => Ok(position.amount),
@@ -161,7 +151,6 @@ pub fn settled_payout(market: &Market, position: &Position, refund_on_fail_bps: 
     }
 }
 
-/// Wins, streaks, the loss cooldown and weekly accounting after a claim.
 pub fn apply_claim_stats(child: &mut ChildProfile, market: &Market, position: &Position, ts: i64) {
     let goal = is_goal(market);
     let policy = child.policy;
@@ -184,7 +173,6 @@ pub fn apply_claim_stats(child: &mut ChildProfile, market: &Market, position: &P
     }
     stats.losses = stats.losses.saturating_add(1);
     stats.current_streak = 0;
-    // A missed goal never triggers the gambling-style cooldown or weekly cap.
     if goal {
         return;
     }
@@ -196,7 +184,6 @@ pub fn apply_claim_stats(child: &mut ChildProfile, market: &Market, position: &P
     }
 }
 
-/// Applies an approved "Ask my parent" request to the child's policy.
 pub fn apply_limit(child: &mut ChildProfile, kind: u8, value: u64) -> Result<()> {
     let p = &mut child.policy;
     match kind {

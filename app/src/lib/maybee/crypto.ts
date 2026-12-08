@@ -1,22 +1,16 @@
-// Child keys: created in the parent's browser, encrypted with the child's PIN
-// and carried in the invite link's #fragment, so no server ever sees them.
-
 import { Keypair, PublicKey } from "@solana/web3.js";
 
 export const PBKDF2_ITERATIONS = 250_000;
-// A crafted link with a huge count would freeze the kid's browser; a tiny one is never ours.
 const MIN_ITERATIONS = 100_000;
 const MAX_ITERATIONS = 2_000_000;
 
 export interface InvitePayload {
-  /** Child profile address. */
   child: string;
   nickname: string;
   avatarId: number;
   iterations: number;
   salt: string;
   iv: string;
-  /** AES-GCM ciphertext of the 64-byte secret key (base64url). */
   ek: string;
 }
 
@@ -67,7 +61,6 @@ export const encryptChildKey = async (
   };
 };
 
-/** Decrypts the child key; AES-GCM authentication fails with "WrongPin" on a bad PIN. */
 export const decryptChildKey = async (payload: InvitePayload, pin: string): Promise<Keypair> => {
   try {
     const key = await aesKeyFromPin(pin, fromB64Url(payload.salt), payload.iterations);
@@ -82,8 +75,6 @@ export const decryptChildKey = async (payload: InvitePayload, pin: string): Prom
   }
 };
 
-// Compact fragment: m1.<child>.<iterations>.<salt>.<iv>.<ek>.<avatar>.<nickname>
-// (base64url never contains ".", and the nickname goes last.)
 const PREFIX = "m1";
 
 export const inviteLink = (origin: string, p: InvitePayload) =>

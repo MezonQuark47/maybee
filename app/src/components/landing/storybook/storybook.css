@@ -1,5 +1,3 @@
-/* Concept 2, Storybook: a picture book whose pages turn as you scroll. */
-
 .sb {
   --sb-paper: #fcf6ea;
   --sb-ink: #33261d;
@@ -36,8 +34,6 @@
 .sb-hand {
   font-family: var(--font-gochi), "Comic Sans MS", cursive;
 }
-
-/* --- Navigation and buttons ------------------------------------------------ */
 
 .sb-nav {
   position: absolute;
@@ -103,20 +99,14 @@
   font-size: 15px;
 }
 
-/* --- The book (pinned) ----------------------------------------------------- */
-
 .sb-scene {
   --p: 0;
-  /* the day behind the book: morning on the cover, rain in chapter two,
-     golden hour for the rules, evening when the answer arrives */
   --sunT: clamp(0, calc(var(--p) / 0.82), 1);
   --rain: clamp(0, min(calc((var(--p) - 0.34) / 0.05), calc((0.56 - var(--p)) / 0.05)), 1);
   --evening: clamp(0, calc((var(--p) - 0.8) / 0.06), 1);
   position: relative;
   height: 760vh;
 }
-
-/* --- The sky behind the book --------------------------------------------- */
 
 .sb-sky {
   position: absolute;
@@ -349,7 +339,6 @@
   background: linear-gradient(270deg, rgba(51, 38, 29, 0.35), rgba(51, 38, 29, 0) 65%);
 }
 
-/* Cover */
 .sb-cover {
   display: flex;
   flex-direction: column;
@@ -428,7 +417,6 @@
   color: rgba(236, 200, 115, 0.8);
 }
 
-/* Page content */
 .sb-page-in {
   position: absolute;
   inset: 0;
@@ -505,7 +493,6 @@
   text-align: center;
 }
 
-/* Little UI pieces on the pages */
 .sb-qcard {
   margin-top: auto;
   padding: 1.5cqw 1.7cqw;
@@ -639,7 +626,6 @@
   font-size: 1.45cqw;
 }
 
-/* Inside cover and the rules note */
 .sb-endpaper {
   background-image:
     radial-gradient(circle at 25% 25%, rgba(242, 193, 78, 0.35) 0 0.45cqw, transparent 0.5cqw),
@@ -700,7 +686,6 @@
   transform: rotate(-8deg);
 }
 
-/* Words beside the closed book */
 .sb-intro {
   position: absolute;
   top: 50%;
@@ -745,8 +730,6 @@
   gap: 8px;
   transform: translateX(-50%);
 }
-
-/* --- Notes for grown-ups --------------------------------------------------- */
 
 .sb-notes {
   max-width: 1180px;
@@ -832,8 +815,6 @@
   opacity: 1;
   transform: none;
 }
-
-/* --- Finale: out of the book, into the sky where the app lives ------------- */
 
 .sb-finale {
   max-width: 1180px;

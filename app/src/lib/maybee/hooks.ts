@@ -8,12 +8,10 @@ import { type MaybeeState } from "./store";
 export const useMaybee = (): MaybeeState =>
   useSyncExternalStore(backend.subscribe, backend.getSnapshot, backend.getServerSnapshot);
 
-/** True once the backend has data (the first devnet read can take a moment). */
 export const useLoaded = () => useMaybee().config.seededAt > 0;
 
 const noopSubscribe = () => () => {};
 
-/** False during server render and hydration, true afterwards. */
 export const useHydrated = () =>
   useSyncExternalStore(
     noopSubscribe,
@@ -21,7 +19,6 @@ export const useHydrated = () =>
     () => false
   );
 
-/** A shared clock per tick interval: one timer, however many components read it. */
 interface Clock {
   now: number;
   subscribe: (listener: () => void) => () => void;
@@ -41,7 +38,6 @@ const clockFor = (ms: number): Clock => {
     subscribe: (listener) => {
       listeners.add(listener);
       if (listeners.size === 1) {
-        // React re-checks the snapshot right after subscribing, so this first value shows at once.
         clock.now = unixNow();
         timer = setInterval(() => {
           clock.now = unixNow();
@@ -59,7 +55,6 @@ const clockFor = (ms: number): Clock => {
   return clock;
 };
 
-/** Current unix time in seconds, ticking every `ms`. 0 during server render and hydration. */
 export const useNow = (ms = 1_000) => {
   const clock = clockFor(ms);
   return useSyncExternalStore(clock.subscribe, clock.read, () => 0);

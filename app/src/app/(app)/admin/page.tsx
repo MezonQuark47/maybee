@@ -20,7 +20,6 @@ function TemplatePicker({ curator, now }: { curator: string; now: number }) {
   const add = async (draft: MarketDraft) => {
     setError(null);
     try {
-      // Price questions use a threshold near the live devnet price.
       let d = draft;
       if (draft.source.kind === "pyth" && draft.question.includes("in 10 minutes")) {
         const p = await readPythPrice(draft.source.feedId);
@@ -65,7 +64,6 @@ function TemplatePicker({ curator, now }: { curator: string; now: number }) {
   );
 }
 
-/** One global question. Without a curator key it is read-only, except the checks anyone may run. */
 function GlobalMarketRow({ curator, m, now }: { curator: string | null; m: Market; now: number }) {
   const [evidence, setEvidence] = useState("");
   const [busy, setBusy] = useState(false);
@@ -214,7 +212,7 @@ export default function AdminPage() {
               <p className="text-sm text-ink-soft">
                 {NETWORK === "local"
                   ? "In this local demo you can make the connected wallet the curator."
-                  : `On devnet the curator is the key in the program config (${shortKey(curator)}). It adds global questions and settles the ones a grown-up decides. Anyone can check automatic results below.`}
+                  : `On devnet the curator is the key in the program config (${shortKey(curator)}). It adds global questions and settles the ones a person has to decide. Anyone can check automatic results below.`}
               </p>
             </div>
             {NETWORK === "local" && wallet && (

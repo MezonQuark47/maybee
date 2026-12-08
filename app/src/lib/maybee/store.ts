@@ -1,6 +1,3 @@
-// Local demo store: mirrors the program's instructions one-to-one, persisted in
-// localStorage. The devnet client implements the same operations on-chain.
-
 import { categoryInfo } from "./categories";
 import { MaybeeError } from "./errors";
 import { feedById } from "./feeds";
@@ -50,7 +47,6 @@ export interface MaybeeState {
   positions: Record<string, Position>;
   limitRequests: Record<string, LimitRequest>;
   activity: ActivityEvent[];
-  /** Settled guesses per child, for stats and badges (positions close on claim). */
   history: Record<string, HistoryItem[]>;
 }
 
@@ -92,8 +88,6 @@ class LocalMaybee {
   private loaded = false;
   private listeners = new Set<() => void>();
 
-  // --- React glue -----------------------------------------------------------
-
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -106,7 +100,6 @@ class LocalMaybee {
 
   getServerSnapshot = () => SERVER_SNAPSHOT;
 
-  /** Signers only matter on devnet; the local store trusts the passed keys. */
   setParentSigner() {}
   setKidSigner() {}
 
@@ -120,7 +113,6 @@ class LocalMaybee {
       this.state = emptyState();
     }
     if (!this.state.config.seededAt) {
-      // Seed silently: this runs inside a render, so listeners must not fire.
       const draft = structuredClone(this.state);
       this.seedInto(draft);
       this.state = draft;
@@ -132,7 +124,7 @@ class LocalMaybee {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      /* storage full or unavailable: keep in memory */
+      /* ignore */
     }
   }
 
@@ -164,7 +156,6 @@ class LocalMaybee {
     draft.activity = draft.activity.slice(0, 300);
   }
 
-  /** Wipes the demo data and starts again with fresh example markets. */
   reset(livePrices: Partial<Record<string, number>> = {}) {
     this.loaded = true;
     this.commit((d) => {
@@ -208,8 +199,6 @@ class LocalMaybee {
     return market;
   }
 
-  // --- Lookups --------------------------------------------------------------
-
   private child(d: MaybeeState, childId: string) {
     const c = d.children[childId];
     if (!c) throw new MaybeeError("NotFound", {}, "Child not found");
@@ -234,8 +223,6 @@ class LocalMaybee {
     return c;
   }
 
-  // --- Setup ----------------------------------------------------------------
-
   async becomeCurator(wallet: Pubkey) {
     this.commit((d) => {
       d.config.curator = wallet;
@@ -248,15 +235,13 @@ class LocalMaybee {
     });
   }
 
-  // --- Child management (parent signs) ----------------------------------------
-
   async createChild(
     parent: Pubkey,
     input: { nickname: string; avatarId: number; childSigner: Pubkey; policy: Policy; startingPoints: number }
   ): Promise<ChildProfile> {
     const nickname = input.nickname.trim();
     if (!nickname || nickname.length > NICKNAME_MAX) {
-      throw new MaybeeError("InvalidInput", {}, `Nickname must be 1-${NICKNAME_MAX} characters`);
+      throw new MaybeeError("InvalidInput", {}, `Nickname must be 1 to ${NICKNAME_MAX} characters`);
     }
     let created!: ChildProfile;
     this.commit((d) => {
@@ -320,7 +305,6 @@ class LocalMaybee {
   }
 
   async topUpChildFees(parent: Pubkey, childId: string) {
-    // Local mode has no transaction fees; only check that the kid belongs to this parent.
     this.ownedChild(this.state, parent, childId);
   }
 
@@ -333,11 +317,9 @@ class LocalMaybee {
     });
   }
 
-  // --- Markets ----------------------------------------------------------------
-
   async createMarket(creator: Pubkey, scope: "global" | "family", draft: MarketDraft) {
     if (!draft.question.trim() || draft.question.length > QUESTION_MAX) {
-      throw new MaybeeError("InvalidInput", {}, `Question must be 1-${QUESTION_MAX} characters`);
+      throw new MaybeeError("InvalidInput", {}, `Question must be 1 to ${QUESTION_MAX} characters`);
     }
     if (draft.closeTs <= nowSeconds() || draft.resolveAfterTs < draft.closeTs) {
       throw new MaybeeError("InvalidInput", {}, "Close time must be in the future and before resolution");
@@ -419,7 +401,6 @@ class LocalMaybee {
     this.log(d, "MarketResolved", `"${m.question}" was resolved: ${outcome ? "YES" : "NO"}`, { market: m.id });
   }
 
-  /** Curator for Global manual markets, the owning parent for Family markets. */
   async resolveManual(resolver: Pubkey, marketId: number, outcome: boolean, evidence: string | null) {
     this.commit((d) => {
       const m = this.market(d, marketId);
@@ -432,7 +413,6 @@ class LocalMaybee {
     });
   }
 
-  /** The weather robot's key resolves Resolver markets with an Open-Meteo evidence URL. */
   async resolveByResolver(resolver: Pubkey, marketId: number, outcome: boolean, evidence: string) {
     this.commit((d) => {
       const m = this.market(d, marketId);
@@ -441,7 +421,6 @@ class LocalMaybee {
     });
   }
 
-  /** Permissionless: anyone can settle a price market once the on-chain Pyth price is fresh. */
   async resolveByPyth(marketId: number, price: { value: number; expo: number; publishTime: number; account: string }) {
     this.commit((d) => {
       const m = this.market(d, marketId);
@@ -461,8 +440,6 @@ class LocalMaybee {
       );
     });
   }
-
-  // --- Child actions (child signer signs) ---------------------------------------
 
   async placePrediction(signer: Pubkey, childId: string, marketId: number, side: boolean, amount: number) {
     this.commit((d) => {
@@ -493,7 +470,6 @@ class LocalMaybee {
     });
   }
 
-  /** Anyone can call; the points always go to the position's child. */
   async claim(marketId: number, childId: string) {
     let payout = 0;
     this.commit((d) => {
@@ -590,12 +566,10 @@ class LocalMaybee {
     });
   }
 
-  // --- Personal Goals ---------------------------------------------------------
-
   async proposeGoal(signer: Pubkey, childId: string, title: string, deadline: number, stake: number) {
     const text = title.trim();
     if (!text || text.length > GOAL_TITLE_MAX) {
-      throw new MaybeeError("InvalidInput", {}, `Goal must be 1-${GOAL_TITLE_MAX} characters`);
+      throw new MaybeeError("InvalidInput", {}, `Goal must be 1 to ${GOAL_TITLE_MAX} characters`);
     }
     if (deadline <= nowSeconds()) throw new MaybeeError("InvalidInput", {}, "Pick a deadline in the future");
     let market!: Market;
@@ -661,7 +635,6 @@ class LocalMaybee {
       if (m.status !== "pendingApproval") throw new MaybeeError("InvalidInput", {}, "Goal is not waiting");
       const c = this.child(d, m.scope.child);
       m.status = "cancelled";
-      // The stake goes straight back; the goal never opened.
       c.points += m.goalStake;
       c.stats.openPositions = Math.max(0, c.stats.openPositions - 1);
       delete d.positions[positionKey(m.id, c.id)];

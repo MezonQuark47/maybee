@@ -412,9 +412,6 @@
         },
         {
           "name": "parent_profile",
-          "docs": [
-            "Required for Family markets: the creator's parent profile."
-          ],
           "optional": true,
           "pda": {
             "seeds": [
@@ -1145,10 +1142,7 @@
           }
         },
         {
-          "name": "price_update",
-          "docs": [
-            "verification and feed are checked in the handler."
-          ]
+          "name": "price_update"
         }
       ],
       "args": []
@@ -2150,9 +2144,6 @@
     },
     {
       "name": "ChildProfile",
-      "docs": [
-        "A child exists only because a parent created it: PDA [\"child\", parent, index]."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -2162,9 +2153,6 @@
           },
           {
             "name": "child_signer",
-            "docs": [
-              "The device key created by the parent's app. Only this key can act for the child."
-            ],
             "type": "pubkey"
           },
           {
@@ -2181,9 +2169,6 @@
           },
           {
             "name": "points",
-            "docs": [
-              "Play points. They can never be transferred, bought or cashed out."
-            ],
             "type": "u64"
           },
           {
@@ -2243,9 +2228,6 @@
     },
     {
       "name": "Config",
-      "docs": [
-        "Global settings: who curates global questions and which key is the weather robot."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -2307,9 +2289,6 @@
           },
           {
             "name": "family",
-            "docs": [
-              "false = Global (curator only), true = Family (the creator's own kids)."
-            ],
             "type": "bool"
           }
         ]
@@ -2369,9 +2348,6 @@
     },
     {
       "name": "LimitRequest",
-      "docs": [
-        "\"Ask my parent\": PDA [\"limit_req\", child_profile, nonce]."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -2397,9 +2373,6 @@
           },
           {
             "name": "status",
-            "docs": [
-              "0 = pending, 1 = approved, 2 = denied."
-            ],
             "type": "u8"
           },
           {
@@ -2459,9 +2432,6 @@
     },
     {
       "name": "Market",
-      "docs": [
-        "A YES/NO question with parimutuel pools. Seeds give odds before anyone predicts."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -2541,9 +2511,6 @@
           },
           {
             "name": "goal_stake",
-            "docs": [
-              "Personal Goals only."
-            ],
             "type": "u64"
           },
           {
@@ -2635,17 +2602,11 @@
     },
     {
       "name": "Policy",
-      "docs": [
-        "Rules a parent sets for one child. Only the parent can change them."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
           {
             "name": "allowed_categories",
-            "docs": [
-              "Bit i set = category i allowed."
-            ],
             "type": "u16"
           },
           {
@@ -2654,9 +2615,6 @@
           },
           {
             "name": "weekly_loss_cap",
-            "docs": [
-              "Points at risk plus points lost in one week must stay at or below this."
-            ],
             "type": "u64"
           },
           {
@@ -2665,9 +2623,6 @@
           },
           {
             "name": "cooldown_after_losses",
-            "docs": [
-              "This many losses in a row start a cooldown."
-            ],
             "type": "u8"
           },
           {
@@ -2715,9 +2670,6 @@
     },
     {
       "name": "Position",
-      "docs": [
-        "One child's stake in one market: PDA [\"position\", market, child_profile]."
-      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -2835,10 +2787,6 @@
               },
               {
                 "name": "max_age_secs",
-                "docs": [
-                  "Settlement window: the price must be published within this many seconds after",
-                  "`resolve_after_ts`. If nobody settles in time, anyone may cancel (refunds)."
-                ],
                 "type": "u32"
               }
             ]

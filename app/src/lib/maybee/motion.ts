@@ -1,13 +1,9 @@
 "use client";
 
-// Small motion helpers: pointer tilt for cards, count-up numbers and a sliding tab indicator.
-// They write to CSS variables or the DOM directly, so pointer moves never re-render React.
-
 import { useEffect, useRef, useState } from "react";
 
 const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Tilts a `.lift` card toward the pointer and moves its light spot. */
 export function useTilt<T extends HTMLElement>(max = 4) {
   const ref = useRef<T>(null);
   useEffect(() => {
@@ -36,7 +32,6 @@ export function useTilt<T extends HTMLElement>(max = 4) {
   return ref;
 }
 
-/** Shows `value`, counting smoothly from the previous value when it changes. */
 export function useCountUp(value: number, ms = 800) {
   const [shown, setShown] = useState(value);
   const from = useRef(value);
@@ -61,10 +56,6 @@ export function useCountUp(value: number, ms = 800) {
   return shown;
 }
 
-/**
- * Slides an indicator under the active item of a nav. Put `data-active="true"` on the active link
- * and render the indicator element as the nav's last child with the ref this returns.
- */
 export function useNavIndicator<T extends HTMLElement>(activeKey: string | null) {
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<T>(null);
