@@ -4,6 +4,7 @@
 
 Built for the Solana Foundation "Perps and Prediction Markets" hackathon. It runs on **Solana devnet** at zero cost and uses points only: no tokens, no money, ever.
 
+- **Live app: [maybeee.vercel.app](https://maybeee.vercel.app)** (Solana devnet)
 - Program (devnet): [`6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA`](https://explorer.solana.com/address/6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA?cluster=devnet)
 - Stack: Anchor 1.2.2 (Rust), Next.js 16 + Tailwind 4, `@anchor-lang/core`, Solana wallet adapter, Pyth on-chain price accounts, Open-Meteo
 - Design: one picture book under a living sky.
@@ -12,7 +13,7 @@ Built for the Solana Foundation "Perps and Prediction Markets" hackathon. It run
 
 ## For judges: try it in two minutes
 
-- **Kid zone:** open **Kid zone** and pick a kid from our demo family. The PIN is shown on the PIN pad while Maybee is being judged; kids normally keep it to themselves.
+- **Kid zone:** open [maybeee.vercel.app/join](https://maybeee.vercel.app/join) and pick a kid from our demo family. The PIN is shown on the PIN pad while Maybee is being judged; kids normally keep it to themselves.
   - 🦉 **Little Owl** (PIN 5678) can play any time.
   - 🦊 **Captain Honey** (PIN 1234) keeps play hours (07:00 to 23:00, Istanbul time), so at night you will meet bedtime, a rule the Solana program enforces.
 - **Parent side:** open **For parents** and choose "Try it on devnet without a wallet". The app makes a throwaway devnet key, funds it, and every action you take is a real transaction. Create a kid, then open its invite to play as that kid.
