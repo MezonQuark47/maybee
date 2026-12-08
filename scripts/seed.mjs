@@ -8,7 +8,7 @@
 //   --skip-markets  config and the demo family
 //   --quick         two questions that settle within ~10 minutes (weather + SOL), for filming
 //   --prices        only the Friday 18:00 euro and gold questions
-//   --app-url=...   base URL for the printed invite links
+//   --app-url=...   base URL for the printed invite links (default: the live site)
 // Keys live in ./keys (git-ignored): deployer.json (admin + curator), resolver.json, demo-parent.json.
 
 import { createRequire } from "node:module";
@@ -29,7 +29,7 @@ const args = Object.fromEntries(
     return [k, v ?? true];
   })
 );
-const APP_URL = (args["app-url"] || process.env.APP_URL || "http://localhost:3010").replace(/\/$/, "");
+const APP_URL = (args["app-url"] || process.env.APP_URL || "https://maybeee.vercel.app").replace(/\/$/, "");
 const RPC = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
 const idl = JSON.parse(fs.readFileSync(path.join(root, "app/src/lib/maybee/idl/maybee.json"), "utf8"));
 const PROGRAM_ID = new PublicKey(idl.address);

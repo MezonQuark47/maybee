@@ -80,7 +80,7 @@ node ../scripts/seed.mjs         # (optional, needs the deployer key) config, qu
 node ../resolver/robot.mjs       # (optional, needs the resolver key) settles weather and price questions
 ```
 
-A fresh clone talks to the deployed devnet program right away. Connect Solflare or Phantom (set to devnet) to act as a parent. The "try it without a wallet" button and the weather "Check result" need the server keys below.
+A fresh clone talks to the deployed devnet program right away. Connect Solflare or Phantom (set to devnet) to act as a parent. The "try it without a wallet" button and the weather "Check result" need the server keys below. Invites made on localhost point to the live site, which runs the same program, so a kid's phone can open them.
 
 Keys live in `keys/` (git-ignored):
 

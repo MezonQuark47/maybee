@@ -17,6 +17,7 @@ import { countdown, useMaybee, useNow } from "@/lib/maybee/hooks";
 import { rememberJudgePin } from "@/lib/maybee/judge";
 import { devnet } from "@/lib/maybee/oracles";
 import { avatarEmoji, DEFAULT_CHILD_FEE_SOL } from "@/lib/maybee/policy";
+import { shareOrigin } from "@/lib/maybee/site";
 import { backend, NETWORK } from "@/lib/maybee/backend";
 import { describeLimit, positionKey } from "@/lib/maybee/store";
 import type { ChildProfile, Market, Policy } from "@/lib/maybee/types";
@@ -258,7 +259,7 @@ function ControlsPanel({ parent, child }: { parent: string; child: ChildProfile 
       avatarId: child.avatarId,
     });
     rememberJudgePin(child.id, pin);
-    setInvite(inviteLink(window.location.origin, payload));
+    setInvite(inviteLink(shareOrigin(), payload));
     setRotateOpen(false);
     setPin("");
   };

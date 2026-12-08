@@ -15,6 +15,7 @@ import {
 } from "@/lib/maybee/policy";
 import { backend } from "@/lib/maybee/backend";
 import { rememberJudgePin } from "@/lib/maybee/judge";
+import { shareOrigin } from "@/lib/maybee/site";
 import type { Policy } from "@/lib/maybee/types";
 
 import { LimitEditor, TopicToggles } from "./PolicyEditor";
@@ -48,7 +49,11 @@ export function InviteCard({ link, nickname, avatar, onDone }: { link: string; n
               {copied ? "Copied ✓" : "Copy"}
             </Button>
           </div>
-          <a href={link} className="mt-2 inline-block text-sm font-bold text-grape underline-offset-4 hover:underline">
+          {/* The link and QR code are for the kid's device; this opens the invite on the current site. */}
+          <a
+            href={`/join${new URL(link).hash}`}
+            className="mt-2 inline-block text-sm font-bold text-grape underline-offset-4 hover:underline"
+          >
             Kid uses this device? Open the invite here →
           </a>
           <p className="mt-3 rounded-2xl bg-honey-soft px-4 py-3 text-sm font-bold">
@@ -99,7 +104,7 @@ export function CreateChildWizard({ parent, onClose }: { parent: string; onClose
         avatarId,
       });
       rememberJudgePin(child.id, pin);
-      setInvite(inviteLink(window.location.origin, payload));
+      setInvite(inviteLink(shareOrigin(), payload));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {

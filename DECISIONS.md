@@ -116,3 +116,7 @@ Choices made where the spec was impossible, ambiguous or needed a simpler path. 
     - Little Owl plays any time (play hours 0 to 24), so a judge in any time zone can guess. Captain Honey keeps 07:00 to 23:00, so bedtime is there to see.
     - A kid created in this browser also gets its PIN shown on the pad, for a judge who made one a minute ago.
     - `NEXT_PUBLIC_MAYBEE_JUDGE_MODE=off` hides all of it.
+
+26. **Invites made on a local dev server open on the live site.**
+    - An invite is opened on the kid's own device, which can't reach the parent's `localhost`. So the link and QR code of an invite made on localhost point to maybeee.vercel.app, which runs the same program on devnet and knows the new kid. "Open the invite here" stays on the current site.
+    - On the live site, invites always used its own address. An app set to another program, or to the in-browser demo store, keeps the current address too.

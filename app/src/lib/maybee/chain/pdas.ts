@@ -3,9 +3,10 @@
 import { Buffer } from "buffer";
 import { PublicKey } from "@solana/web3.js";
 
-export const PROGRAM_ID = new PublicKey(
-  process.env.NEXT_PUBLIC_MAYBEE_PROGRAM_ID?.trim() || "6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA"
-);
+/** The program the live site runs on devnet. */
+export const DEFAULT_PROGRAM_ID = "6Xj8LgtBeTzALR5pABgjBiqdFNhi8pRf5bkva6CGEsWA";
+
+export const PROGRAM_ID = new PublicKey(process.env.NEXT_PUBLIC_MAYBEE_PROGRAM_ID?.trim() || DEFAULT_PROGRAM_ID);
 
 const find = (seeds: (Buffer | Uint8Array)[]) => PublicKey.findProgramAddressSync(seeds, PROGRAM_ID)[0];
 
