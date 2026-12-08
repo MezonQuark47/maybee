@@ -1,13 +1,14 @@
 import { Connection, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 
-import { DEVNET_RPC } from "@/lib/maybee/oracles";
-import { faucetKeypair } from "@/lib/maybee/server/keys";
+import { faucetKeypair, SERVER_RPC } from "@/lib/maybee/server/keys";
 import { clientIp, isSameOrigin, RateLimit } from "@/lib/maybee/server/limits";
 
 // Sends a little devnet SOL to a "try without a wallet" parent key.
 // The faucet is a small, separate key, and these limits keep a script from emptying it:
 // one top-up per address every 10 minutes, four per IP every 6 hours, 40 an hour overall.
 const AMOUNT_SOL = 0.3;
+// Waiting for a devnet confirmation can take longer than a host's default function time.
+export const maxDuration = 60;
 const perAddress = new RateLimit(1, 10 * 60_000);
 const perIp = new RateLimit(4, 6 * 3_600_000);
 const overall = new RateLimit(40, 3_600_000);
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
     return refuse("Invalid address", 400);
   }
 
-  const connection = new Connection(DEVNET_RPC, "confirmed");
+  const connection = new Connection(SERVER_RPC, "confirmed");
   const balance = await connection.getBalance(address);
   if (balance >= 0.15 * LAMPORTS_PER_SOL) return Response.json({ ok: true, skipped: true });
 

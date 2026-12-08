@@ -48,6 +48,9 @@ export function InviteCard({ link, nickname, avatar, onDone }: { link: string; n
               {copied ? "Copied ✓" : "Copy"}
             </Button>
           </div>
+          <a href={link} className="mt-2 inline-block text-sm font-bold text-grape underline-offset-4 hover:underline">
+            Kid uses this device? Open the invite here →
+          </a>
           <p className="mt-3 rounded-2xl bg-honey-soft px-4 py-3 text-sm font-bold">
             ⚠️ This invite is shown only once. If it&apos;s lost, use “New device key” on the child&apos;s page.
           </p>

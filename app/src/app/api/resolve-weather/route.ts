@@ -4,8 +4,8 @@ import BN from "bn.js";
 
 import { configPda, marketPda } from "@/lib/maybee/chain/pdas";
 import idl from "@/lib/maybee/idl/maybee.json";
-import { DEVNET_RPC, weatherOutcome } from "@/lib/maybee/oracles";
-import { resolverKeypair } from "@/lib/maybee/server/keys";
+import { weatherOutcome } from "@/lib/maybee/oracles";
+import { resolverKeypair, SERVER_RPC } from "@/lib/maybee/server/keys";
 import { clientIp, RateLimit } from "@/lib/maybee/server/limits";
 import type { WeatherMetric, Comparator } from "@/lib/maybee/types";
 
@@ -14,6 +14,8 @@ import type { WeatherMetric, Comparator } from "@/lib/maybee/types";
 // One settlement per question at a time, and a per-IP limit, so nobody can make the
 // robot pay for a pile of duplicate transactions.
 const inFlight = new Set<number>();
+// Waiting for a devnet confirmation can take longer than a host's default function time.
+export const maxDuration = 60;
 const perIp = new RateLimit(20, 60_000);
 
 export async function POST(request: Request) {
@@ -29,7 +31,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid market id" }, { status: 400 });
   }
 
-  const connection = new Connection(DEVNET_RPC, "confirmed");
+  const connection = new Connection(SERVER_RPC, "confirmed");
   const provider = new AnchorProvider(connection, new Wallet(resolver), { commitment: "confirmed" });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const program = new Program(idl as Idl, provider) as any;

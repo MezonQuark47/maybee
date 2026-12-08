@@ -5,6 +5,11 @@ import { Keypair } from "@solana/web3.js";
 import fs from "node:fs";
 import path from "node:path";
 
+import { DEVNET_RPC } from "../oracles";
+
+/** RPC for the API routes. SOLANA_RPC_URL stays on the server, so a keyed RPC URL is never sent to browsers. */
+export const SERVER_RPC = process.env.SOLANA_RPC_URL?.trim() || DEVNET_RPC;
+
 const fromEnvOrFile = (envName: string, file: string): Keypair | null => {
   const raw = process.env[envName]?.trim();
   try {
