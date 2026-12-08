@@ -24,6 +24,7 @@ import {
   settledPayout,
   statsAfterClaim,
 } from "./rules";
+import { choiceQuestion, guessText } from "./choices";
 import { globalTemplates, type MarketDraft } from "./templates";
 import {
   Category,
@@ -360,6 +361,33 @@ class LocalMaybee {
     return market;
   }
 
+  async createFamilyChoice(
+    parent: Pubkey,
+    input: { stem: string; options: string[]; closeTs: number; resolveAfterTs: number }
+  ) {
+    for (const option of input.options) {
+      await this.createMarket(parent, "family", {
+        category: Category.Family,
+        question: choiceQuestion(input.stem, option),
+        closeTs: input.closeTs,
+        resolveAfterTs: input.resolveAfterTs,
+        source: { kind: "manual" },
+      });
+    }
+  }
+
+  async resolveFamilyChoice(parent: Pubkey, marketIds: number[], winnerId: number, evidence: string | null) {
+    for (const id of marketIds) {
+      if (this.state.markets[id]?.status === "open") await this.resolveManual(parent, id, id === winnerId, evidence);
+    }
+  }
+
+  async cancelFamilyChoice(parent: Pubkey, marketIds: number[]) {
+    for (const id of marketIds) {
+      if (this.state.markets[id]?.status === "open") await this.cancelMarket(parent, id);
+    }
+  }
+
   async cancelMarket(creator: Pubkey, marketId: number) {
     this.commit((d) => {
       const m = this.market(d, marketId);
@@ -459,7 +487,7 @@ class LocalMaybee {
       this.log(
         d,
         "PredictionPlaced",
-        `${c.nickname} guessed ${side ? "YES" : "NO"} with ${amount} points on "${m.question}"`,
+        guessText(c.nickname, side, amount, m.question),
         { child: childId, market: marketId, parent: c.parent }
       );
     });

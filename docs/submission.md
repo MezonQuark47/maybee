@@ -38,7 +38,7 @@ Kids grow up surrounded by guessing games built to keep them playing, and parent
 - **Results:**
   - Price questions settle permissionlessly from Pyth `PriceUpdateV2` accounts. The price must come from the feed's sponsored Pyth account, inside a fixed window right after the deadline, so nobody can wait for a better one or bring a hand-picked update. A missed window means a full refund.
   - Weather questions are settled by a robot key using Open-Meteo, with the request URL stored on-chain as evidence.
-  - Family questions are settled by the parent.
+  - Family questions are settled by the parent. "Pick one" questions ("Who will read the most books this week?") are one YES/NO question per option, created together and settled in a single transaction when the parent names the winner.
 
 ## Why Solana
 

@@ -190,24 +190,39 @@ export const globalTemplates = (now: number, livePrices: Partial<Record<string, 
 };
 
 /** Family questions a parent can start from. */
-export const familyTemplates = (now: number): MarketDraft[] => {
+/** A "pick one" family question; the form fills in the family's kids as options. */
+export interface ChoiceDraft {
+  stem: string;
+  /** Options added after the kids' nicknames. */
+  extraOptions: string[];
+  closeTs: number;
+  resolveAfterTs: number;
+}
+
+/**
+ * Family questions for parents: everyday habits, a little money sense, and "who will…?" picks.
+ * Yes/no ones name a kid when the family has some ("Will Captain Honey study for 3 hours on Saturday?").
+ */
+export const familyTemplates = (now: number, kidNames: string[] = []) => {
   const fri = daysUntil(now, 5);
-  return [
-    {
-      category: Category.Family,
-      question: "Will we have pizza on Friday night?",
-      closeTs: localAt(now, fri, 17),
-      resolveAfterTs: localAt(now, fri, 21),
-      source: manual,
-    },
-    {
-      category: Category.Family,
-      question: "Will grandpa win tonight's backgammon game?",
-      closeTs: localAt(now, 0, 20),
-      resolveAfterTs: localAt(now, 0, 22),
-      source: manual,
-    },
+  const sat = fri + 1;
+  const sun = fri + 2;
+  const kid = (i: number) => (kidNames.length ? kidNames[i % kidNames.length] : "someone in the family");
+  const yesNo: MarketDraft[] = [
+    { question: `Will ${kid(0)} study for 3 hours on Saturday?`, closeTs: localAt(now, sat, 9), resolveAfterTs: localAt(now, sat, 21) },
+    { question: `Will ${kid(1)} finish a whole book before Sunday night?`, closeTs: localAt(now, fri, 20), resolveAfterTs: localAt(now, sun, 21) },
+    { question: "Will our grocery bill this week be smaller than last week's?", closeTs: localAt(now, fri, 18), resolveAfterTs: localAt(now, sun, 20) },
+    { question: `Will ${kid(2)} save up 150 play points by next Sunday?`, closeTs: localAt(now, sun + 6, 20), resolveAfterTs: localAt(now, sun + 7, 20) },
+    { question: "Will we all be in bed by 21:30 on Friday?", closeTs: localAt(now, fri, 18), resolveAfterTs: localAt(now, sat, 9) },
+    { question: "Will we have pizza on Friday night?", closeTs: localAt(now, fri, 17), resolveAfterTs: localAt(now, fri, 21) },
+  ].map((d) => ({ ...d, category: Category.Family, source: manual }));
+  const choices: ChoiceDraft[] = [
+    { stem: "Who will read the most books this week?", extraOptions: ["A grown-up"], closeTs: localAt(now, 1, 20), resolveAfterTs: localAt(now, sun, 20) },
+    { stem: "Who will help the most with chores this weekend?", extraOptions: ["A grown-up"], closeTs: localAt(now, fri, 20), resolveAfterTs: localAt(now, sun, 21) },
+    { stem: "Who will save the most play points this week?", extraOptions: [], closeTs: localAt(now, 1, 20), resolveAfterTs: localAt(now, sun, 20) },
+    { stem: "Who will have the least screen time on Saturday?", extraOptions: ["A grown-up"], closeTs: localAt(now, fri, 21), resolveAfterTs: localAt(now, sat, 22) },
   ];
+  return { yesNo, choices };
 };
 
 export const GOAL_TEMPLATES = [

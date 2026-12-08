@@ -101,3 +101,11 @@ Choices made where the spec was impossible, ambiguous or needed a simpler path. 
       - The client reads every program account each refresh. At scale this becomes filtered reads or an indexer.
       - The wallet-less test parent key sits unencrypted in the browser. On a shared family device a kid could open the parent pages, so the app says to connect a wallet there; a wallet asks for its own password before signing.
       - `initialize_config` is first-come on a fresh deployment. On devnet it was initialized at deploy time.
+
+24. **"Pick one" family questions without a program change.**
+    - Families wanted questions like "Who will read the most books this week?", with family members as the options.
+    - The program only knows YES/NO questions, so a pick-one question is one YES/NO question per option, created together, with texts that share a stem: `Who will read the most books this week? · Little Owl`. Multi-outcome markets on Polymarket are built the same way.
+    - Picking an option is a YES on that option's question, so every parent rule (topics, caps, play hours) applies unchanged. The app groups the questions back into one card by family, stem and times.
+    - The parent names the winner with one tap: the winner's question settles YES and every other option NO, all in one transaction, so a pick-one question is never half settled. Creating the options is batched the same way.
+    - Each option keeps its own seeded pool, so a right pick pays like a YES/NO question (about double), not like long odds. For kids that keeps the numbers small and easy to follow.
+    - The kid zone puts one family question first ("This week's family pick") and spreads the others through the list, so family life sits next to weather and prices.

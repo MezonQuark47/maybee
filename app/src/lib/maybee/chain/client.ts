@@ -10,11 +10,13 @@ import {
   PublicKey,
   SystemProgram,
   Transaction,
+  TransactionInstruction,
   VersionedTransaction,
 } from "@solana/web3.js";
 import BN from "bn.js";
 import { Buffer } from "buffer";
 
+import { choiceQuestion, guessText } from "../choices";
 import idlJson from "../idl/maybee.json";
 import { MaybeeError, type RefusalCode } from "../errors";
 import { feedById } from "../feeds";
@@ -497,6 +499,84 @@ export class ChainMaybee {
     );
   }
 
+  /** Sends instructions in order, packing as many into each transaction as the size limit allows. */
+  private async sendPacked(wallet: SignerWallet, ixs: TransactionInstruction[]) {
+    const provider = new AnchorProvider(this.connection, wallet, { commitment: "confirmed" });
+    const { blockhash } = await this.connection.getLatestBlockhash();
+    const fits = (list: TransactionInstruction[]) =>
+      new Transaction({ feePayer: wallet.publicKey, recentBlockhash: blockhash }).add(...list).serializeMessage().length + 65 <= 1232;
+    const chunks: TransactionInstruction[][] = [];
+    for (const ix of ixs) {
+      const last = chunks.at(-1);
+      if (last && fits([...last, ix])) last.push(ix);
+      else chunks.push([ix]);
+    }
+    for (const chunk of chunks) await this.send(() => provider.sendAndConfirm(new Transaction().add(...chunk)));
+  }
+
+  async createFamilyChoice(
+    parent: Pubkey,
+    input: { stem: string; options: string[]; closeTs: number; resolveAfterTs: number }
+  ) {
+    const wallet = this.parentSigner(parent);
+    const parentKey = new PublicKey(parent);
+    const program = this.program(wallet);
+    const first = await this.nextMarketId();
+    const ixs: TransactionInstruction[] = await Promise.all(
+      input.options.map((option, i) =>
+        program.methods
+          .createMarket({
+            category: Category.Family,
+            question: choiceQuestion(input.stem, option),
+            closeTs: new BN(input.closeTs),
+            resolveAfterTs: new BN(input.resolveAfterTs),
+            source: sourceToChain({ kind: "manual" }),
+            family: true,
+          })
+          .accountsPartial({
+            creator: parentKey,
+            config: configPda(),
+            parentProfile: parentPda(parentKey),
+            market: marketPda(first + i),
+            systemProgram: SystemProgram.programId,
+          })
+          .instruction()
+      )
+    );
+    await this.sendPacked(wallet, ixs);
+  }
+
+  async resolveFamilyChoice(parent: Pubkey, marketIds: number[], winnerId: number, evidence: string | null) {
+    const wallet = this.parentSigner(parent);
+    const program = this.program(wallet);
+    // Only options still open, so a retry after a partial failure finishes the job.
+    const ids = marketIds.filter((id) => this.state.markets[id]?.status === "open");
+    const ixs: TransactionInstruction[] = await Promise.all(
+      ids.map((id) =>
+        program.methods
+          .resolveManual(id === winnerId, evidence ?? "")
+          .accountsPartial({ resolver: new PublicKey(parent), config: configPda(), market: marketPda(id) })
+          .instruction()
+      )
+    );
+    await this.sendPacked(wallet, ixs);
+  }
+
+  async cancelFamilyChoice(parent: Pubkey, marketIds: number[]) {
+    const wallet = this.parentSigner(parent);
+    const program = this.program(wallet);
+    const ids = marketIds.filter((id) => this.state.markets[id]?.status === "open");
+    const ixs: TransactionInstruction[] = await Promise.all(
+      ids.map((id) =>
+        program.methods
+          .cancelMarket()
+          .accountsPartial({ authority: new PublicKey(parent), config: configPda(), market: marketPda(id) })
+          .instruction()
+      )
+    );
+    await this.sendPacked(wallet, ixs);
+  }
+
   /** Permissionless once a price question's settlement window has passed: every stake is refunded. */
   async cancelMissedMarket(marketId: number) {
     const wallet = this.anySigner();
@@ -701,7 +781,7 @@ const deriveActivity = (s: MaybeeState): ActivityEvent[] => {
       parent: c.parent,
       child: c.id,
       market: m.id,
-      text: `${c.nickname} guessed ${p.side ? "YES" : "NO"} with ${p.amount} points on "${m.question}"`,
+      text: guessText(c.nickname, p.side, p.amount, m.question),
     });
   }
   for (const m of Object.values(s.markets)) {

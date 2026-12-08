@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 
+import { ChoiceCard } from "@/components/kid/ChoiceCard";
 import { KidShell } from "@/components/kid/KidShell";
 import { MarketCard } from "@/components/kid/MarketCard";
 import { RefusalModal, type Refusal } from "@/components/kid/RefusalModal";
 import { Button, Card, EmptyState } from "@/components/ui";
 import { CATEGORIES, categoryInfo, isAllowed } from "@/lib/maybee/categories";
+import { choiceGroupOf, choiceWinner, groupChoices, splitChoice, type ChoiceGroup } from "@/lib/maybee/choices";
 import { celebrate } from "@/lib/maybee/confetti";
 import { clockTime, MaybeeError } from "@/lib/maybee/errors";
 import { useMaybee, useNow } from "@/lib/maybee/hooks";
@@ -21,6 +23,19 @@ const visibleTo = (m: Market, child: ChildProfile) =>
 const nextAllowanceIn = (seconds: number) => {
   const days = Math.ceil(seconds / 86_400);
   return `Next one in ${days} day${days === 1 ? "" : "s"}.`;
+};
+
+type Item = { kind: "market"; market: Market } | { kind: "choice"; group: ChoiceGroup };
+
+/** Spreads the family questions through the list: one after every few other questions. */
+const spread = <T,>(main: T[], extra: T[], every = 3) => {
+  const out: T[] = [];
+  let next = 0;
+  main.forEach((item, i) => {
+    out.push(item);
+    if (i % every === 0 && next < extra.length) out.push(extra[next++]);
+  });
+  return [...out, ...extra.slice(next)];
 };
 
 function AllowanceCard({ child, signer, now, onRefusal }: { child: ChildProfile; signer: string; now: number; onRefusal: (r: Refusal) => void }) {
@@ -72,6 +87,9 @@ function ResultsToCollect({ child }: { child: ChildProfile }) {
           const isGoal = m.scope.kind === "goal";
           const won = m.status === "resolved" && (isGoal ? m.outcome === true : p.side === m.outcome);
           const cancelled = m.status === "cancelled";
+          const choice = splitChoice(m.question);
+          const group = choice ? choiceGroupOf(m, Object.values(state.markets)) : null;
+          const winner = group ? choiceWinner(group) : null;
           const title = cancelled
             ? "This one was cancelled"
             : won
@@ -87,7 +105,13 @@ function ResultsToCollect({ child }: { child: ChildProfile }) {
               ? m.outcome
                 ? "Goal achieved"
                 : "Goal not reached"
-              : `The answer was ${m.outcome ? "YES" : "NO"}`;
+              : choice
+                ? m.outcome
+                  ? `${choice.option} won!`
+                  : winner
+                    ? `${winner.option} won this one`
+                    : `Not ${choice.option} this time`
+                : `The answer was ${m.outcome ? "YES" : "NO"}`;
           const extra = payout - p.amount;
           const line =
             cancelled || (won && extra <= 0)
@@ -110,7 +134,7 @@ function ResultsToCollect({ child }: { child: ChildProfile }) {
               <div className="font-hand text-lg text-ink-soft">
                 {categoryInfo(m.category).emoji} {label}
               </div>
-              <div className="mt-1 pr-20 font-display text-xl leading-tight font-bold">{m.question}</div>
+              <div className="mt-1 pr-20 font-display text-xl leading-tight font-bold">{choice ? choice.stem : m.question}</div>
               <div className="mt-3 font-display text-2xl font-bold">{won ? "🏆 " : cancelled ? "↩️ " : "🌱 "}{title}</div>
               <p className="font-hand text-lg text-ink-soft">
                 {line}
@@ -143,9 +167,50 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
     .sort((a, b) => a.closeTs - b.closeTs);
   const allowed = markets.filter((m) => isAllowed(child.policy.allowedCategories, m.category));
   const openNow = allowed.filter((m) => m.status === "open" && now < m.closeTs);
-  const waiting = allowed.filter(
-    (m) => m.status === "open" && now >= m.closeTs && state.positions[positionKey(m.id, child.id)]
+  // "Pick one" family questions show as one card each. One family question leads the list
+  // (a pick-one first) and the other family questions are spread between the rest.
+  const { choices: openChoices, singles: openSingles } = groupChoices(openNow);
+  const familyItems: Item[] = [
+    ...openChoices.map((group): Item => ({ kind: "choice", group })),
+    ...openSingles.filter((m) => m.scope.kind === "family").map((market): Item => ({ kind: "market", market })),
+  ];
+  const [featured, ...familyRest] = familyItems;
+  const items = spread<Item>(
+    openSingles.filter((m) => m.scope.kind !== "family").map((market): Item => ({ kind: "market", market })),
+    familyRest
   );
+  const { choices: allChoices } = groupChoices(allowed.filter((m) => m.status === "open"));
+  const inChoice = new Set(allChoices.flatMap((g) => g.options.map((o) => o.market.id)));
+  const waitingChoices = allChoices.filter(
+    (g) => now >= g.closeTs && g.options.some((o) => state.positions[positionKey(o.market.id, child.id)])
+  );
+  const waiting = allowed.filter(
+    (m) => m.status === "open" && now >= m.closeTs && !inChoice.has(m.id) && state.positions[positionKey(m.id, child.id)]
+  );
+
+  const render = (item: Item, isFeatured = false) =>
+    item.kind === "choice" ? (
+      <ChoiceCard
+        key={item.group.key}
+        group={item.group}
+        child={child}
+        positions={state.positions}
+        signer={signer}
+        now={now}
+        onRefusal={setRefusal}
+        featured={isFeatured}
+      />
+    ) : (
+      <MarketCard
+        key={item.market.id}
+        market={item.market}
+        child={child}
+        position={state.positions[positionKey(item.market.id, child.id)]}
+        signer={signer}
+        now={now}
+        onRefusal={setRefusal}
+      />
+    );
   const lockedCategories = CATEGORIES.filter(
     (c) => c.id !== Category.Goals && !isAllowed(child.policy.allowedCategories, c.id)
   );
@@ -173,38 +238,20 @@ function KidHome({ child, signer }: { child: ChildProfile; signer: string }) {
           <EmptyState emoji="🐝" title="No questions right now" body="New questions arrive soon. Check back later!" />
         ) : (
           <div className="stagger grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {openNow.map((m) => (
-              <MarketCard
-                key={m.id}
-                market={m}
-                child={child}
-                position={state.positions[positionKey(m.id, child.id)]}
-                signer={signer}
-                now={now}
-                onRefusal={setRefusal}
-              />
-            ))}
+            {featured && render(featured, true)}
+            {items.map((item) => render(item))}
           </div>
         )}
       </section>
 
-      {waiting.length > 0 && (
+      {(waiting.length > 0 || waitingChoices.length > 0) && (
         <section>
           <h2 className="mb-5 font-display text-3xl font-bold">
             <span className="ink-underline">Waiting for results</span> ⏳
           </h2>
           <div className="stagger grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {waiting.map((m) => (
-              <MarketCard
-                key={m.id}
-                market={m}
-                child={child}
-                position={state.positions[positionKey(m.id, child.id)]}
-                signer={signer}
-                now={now}
-                onRefusal={setRefusal}
-              />
-            ))}
+            {waitingChoices.map((group) => render({ kind: "choice", group }))}
+            {waiting.map((market) => render({ kind: "market", market }))}
           </div>
         </section>
       )}

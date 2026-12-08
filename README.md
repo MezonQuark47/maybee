@@ -37,13 +37,15 @@ Kids grow up surrounded by guessing games built to keep them playing, and parent
    - a break after N losses in a row;
    - play hours;
    - a weekly allowance and the refund for missed goals.
-4. Approve or deny "Ask my parent" requests with one tap. Approve goals with a 0x to 2x bonus. Write family questions.
+4. Approve or deny "Ask my parent" requests with one tap. Approve goals with a 0x to 2x bonus.
+5. Ask family questions about everyday life and money sense: yes/no ones ("Will Captain Honey study for 3 hours on Saturday?", "Will our grocery bill this week be smaller than last week's?") or "pick one" ones where the options are family members ("Who will read the most books this week?"). One tap on the winner settles every option.
 
 **For kids** (no wallet, no sign-up)
 1. Open the invite link or QR code from a parent and type the PIN. The kid's key was created in the parent's browser, is encrypted with the PIN (PBKDF2 250k plus AES-GCM) and lives in the URL `#fragment`, so no server ever sees it.
 2. Guess YES or NO with a few points: "If you're right, you get about X points." The odds move as others guess, using parimutuel pools with a house seed.
 3. When a rule says no, Maybee explains why and offers **Ask my parent**, with a reason picked from a fixed list.
 4. Propose personal goals ("I will read 20 minutes on 5 days"), back them with points and earn the parent's bonus.
+5. A family question leads the list each week ("This week's family pick"), and the others are spread between the rest.
 
 ## Why Solana
 

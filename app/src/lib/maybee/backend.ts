@@ -30,6 +30,14 @@ export interface MaybeeBackend {
   respondLimitRequest(parent: Pubkey, requestId: string, approve: boolean): Promise<void>;
   createMarket(creator: Pubkey, scope: "global" | "family", draft: MarketDraft): Promise<Market | undefined>;
   cancelMarket(authority: Pubkey, marketId: number): Promise<void>;
+  /** A "pick one" family question: one YES/NO question per option, created together. */
+  createFamilyChoice(
+    parent: Pubkey,
+    input: { stem: string; options: string[]; closeTs: number; resolveAfterTs: number }
+  ): Promise<void>;
+  /** Names the winner: that option settles YES and every other option NO. */
+  resolveFamilyChoice(parent: Pubkey, marketIds: number[], winnerId: number, evidence: string | null): Promise<void>;
+  cancelFamilyChoice(parent: Pubkey, marketIds: number[]): Promise<void>;
   /** Permissionless once a price question's settlement window has passed. */
   cancelMissedMarket(marketId: number): Promise<void>;
   resolveManual(resolver: Pubkey, marketId: number, outcome: boolean, evidence: string | null): Promise<void>;
